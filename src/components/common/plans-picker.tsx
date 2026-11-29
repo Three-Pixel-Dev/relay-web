@@ -25,6 +25,12 @@ interface PlansPickerProps {
   onPicked?: () => void
 }
 
+/**
+ * When false (default), plan click goes straight to Paddle — no Stripe|Paddle chooser.
+ * Stripe Embedded Checkout helpers stay in this file for a quick re-enable.
+ */
+const SHOW_PAYMENT_PROVIDER_MODAL = false
+
 function isCheckoutSession(value: unknown): value is CheckoutSession {
   return Boolean(
     value &&
@@ -202,11 +208,16 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
     }
 
     if (stripeOn || paddleOn) {
-      if (stripeOn && paddleOn) {
+      if (SHOW_PAYMENT_PROVIDER_MODAL && stripeOn && paddleOn) {
         openPayMethodModal(plan)
         return
       }
-      startProviderCheckout(plan, stripeOn ? "stripe" : "paddle")
+      // Prefer Paddle when enabled (hide chooser); Stripe FE path kept for modal/fallback.
+      if (paddleOn) {
+        startProviderCheckout(plan, "paddle")
+        return
+      }
+      startProviderCheckout(plan, "stripe")
       return
     }
 
@@ -289,7 +300,7 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
             </small>
           </div>
           <p className="text-[13px] text-muted-foreground">
-            No trial. Pay with Stripe or Paddle. Unlimited products.
+            No trial. Pay with Paddle. Unlimited products.
           </p>
         </button>
         <button
@@ -321,7 +332,7 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
         <ShieldIcon className="size-4 shrink-0" />
         <span>
           AI usage runs on your own keys at the providers’ prices. Marketplace fees are theirs.
-          Relay’s price is only Relay — pay with Stripe or Paddle.
+          Relay’s price is only Relay — paid via Paddle.
         </span>
       </p>
     </>
