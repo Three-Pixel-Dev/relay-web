@@ -73,6 +73,7 @@ export interface CheckoutSession {
 export interface PaymentProviders {
   defaultProvider: string
   enabled: string[]
+  paddleClientToken?: string | null
 }
 
 export type PaymentProviderId = "stripe" | "paddle"

@@ -2,6 +2,7 @@ import { ShieldIcon } from "lucide-react"
 import { useCallback, useState } from "react"
 
 import { ChipDot } from "@/components/common/spin"
+import { openPaddleOverlay } from "@/features/connections/lib/paddle-checkout"
 import { StripeEmbeddedCheckout } from "@/features/connections/components/stripe-embedded-checkout"
 import { noteClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
@@ -97,12 +98,24 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
   }
 
   function openPaddleCheckout(session: CheckoutSession) {
-    if (session.checkoutUrl) {
-      closeModal()
-      window.location.assign(session.checkoutUrl)
+    const token = session.publishableKey?.trim()
+    if (!token || !session.sessionId) {
+      showToast("Paddle checkout is missing client token or transaction id.")
       return
     }
-    showToast("Paddle checkout URL was not returned. Check Paddle price IDs and default payment link.")
+    try {
+      sessionStorage.setItem("relay-paddle-client-token", token)
+    } catch {
+      // ignore quota / private mode
+    }
+    closeModal()
+    void openPaddleOverlay({
+      clientToken: token,
+      transactionId: session.sessionId,
+      onCompleted: (transactionId) => finishPaid(transactionId),
+    }).catch((error: unknown) => {
+      showToast(error instanceof Error ? error.message : "Could not open Paddle checkout.")
+    })
   }
 
   function startProviderCheckout(plan: SubscriptionPlan, provider: PaymentProviderId) {
@@ -162,7 +175,7 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
               >
                 <b className="block text-[15px]">Pay with Paddle</b>
                 <small className="mt-0.5 block text-[12.5px] text-muted-foreground">
-                  Hosted checkout via Paddle (Merchant of Record).
+                  Paddle overlay checkout (Merchant of Record).
                 </small>
               </button>
             ) : null}

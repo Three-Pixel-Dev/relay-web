@@ -8,10 +8,15 @@ import { PlansPicker } from "@/components/common/plans-picker"
 import { ServiceMark } from "@/components/common/service-mark"
 import { BillingPanel } from "@/features/connections/components/billing-panel"
 import { openConnectModal } from "@/features/connections/components/connect-modal"
+import { openPaddleOverlay } from "@/features/connections/lib/paddle-checkout"
 import { cardClass, noteClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
 import { partnersKeys } from "@/shared/queries/partners.query"
+import {
+  useConfirmCheckoutMutation,
+  usePaymentProvidersQuery,
+} from "@/shared/queries/subscription.query"
 import {
   useDisconnectServiceMutation,
   useWorkspaceQuery,
@@ -19,6 +24,7 @@ import {
 } from "@/shared/queries/workspace.query"
 import { useUiStore } from "@/shared/stores/ui.store"
 import type { ServiceCatalogItem } from "@/shared/types/relay"
+import { apiError } from "@/util/api-error"
 
 const GROUPS = ["Sell", "Outreach", "Reach", "Leads", "AI (your keys)"] as const
 
@@ -28,10 +34,13 @@ export function ConnectionsPage() {
   const disconnect = useDisconnectServiceMutation()
   const showToast = useUiStore((state) => state.showToast)
   const queryClient = useQueryClient()
+  const confirmCheckout = useConfirmCheckoutMutation()
+  const { data: paymentProviders } = usePaymentProvidersQuery()
   const [searchParams, setSearchParams] = useSearchParams()
   const gmailResult = searchParams.get("gmail")
   const paddleResult = searchParams.get("paddle")
   const stripeResult = searchParams.get("stripe")
+  const paddleTxn = searchParams.get("_ptxn")
 
   useEffect(() => {
     if (!gmailResult) return
@@ -55,6 +64,42 @@ export function ConnectionsPage() {
     }
     setSearchParams({}, { replace: true })
   }, [paddleResult, queryClient, setSearchParams, showToast, stripeResult])
+
+  // Paddle default payment link returns here with ?_ptxn=txn_… — open overlay via Paddle.js.
+  useEffect(() => {
+    if (!paddleTxn?.startsWith("txn_")) return
+    let token = paymentProviders?.paddleClientToken?.trim() ?? ""
+    if (!token) {
+      try {
+        token = sessionStorage.getItem("relay-paddle-client-token") ?? ""
+      } catch {
+        token = ""
+      }
+    }
+    if (!token) {
+      // Wait until providers load (token comes from API) before giving up.
+      if (!paymentProviders) return
+      showToast("Open Pay with Paddle again to finish checkout (missing Paddle.js token).")
+      setSearchParams({}, { replace: true })
+      return
+    }
+    void openPaddleOverlay({
+      clientToken: token,
+      transactionId: paddleTxn,
+      onCompleted: (transactionId) => {
+        confirmCheckout.mutate(transactionId, {
+          onSuccess: () => {
+            showToast("Payment received. Plan activated.")
+            void queryClient.invalidateQueries({ queryKey: workspaceKeys.all })
+          },
+          onError: (error) => showToast(apiError(error).message),
+        })
+      },
+    }).catch((error: unknown) => {
+      showToast(error instanceof Error ? error.message : "Could not open Paddle checkout.")
+    })
+    setSearchParams({}, { replace: true })
+  }, [confirmCheckout, paddleTxn, paymentProviders, queryClient, setSearchParams, showToast])
 
   if (!catalog || !workspace) return null
 
