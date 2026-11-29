@@ -62,8 +62,17 @@ export interface SubscriptionDetail {
 
 export interface CheckoutSession {
   sessionId: string
-  clientSecret: string
-  publishableKey: string
+  clientSecret: string | null
+  publishableKey: string | null
   plan: string
   mode: string
+  provider?: string | null
+  checkoutUrl?: string | null
 }
+
+export interface PaymentProviders {
+  defaultProvider: string
+  enabled: string[]
+}
+
+export type PaymentProviderId = "stripe" | "paddle"

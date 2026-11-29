@@ -3,11 +3,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { authKeys } from "@/shared/queries/auth.query"
 import { workspaceKeys } from "@/shared/queries/workspace.query"
 import * as subscriptionService from "@/shared/services/subscription.service"
+import type { PaymentProviderId } from "@/shared/types/api"
 import type { SubscriptionPlan } from "@/shared/types/relay"
 import { useSessionStore } from "@/shared/stores/session.store"
 
 export const subscriptionKeys = {
   plans: ["subscription", "plans"] as const,
+  providers: ["subscription", "providers"] as const,
   current: ["subscription", "current"] as const,
   history: ["subscription", "history"] as const,
 }
@@ -16,6 +18,14 @@ export function usePlansQuery() {
   return useQuery({
     queryKey: subscriptionKeys.plans,
     queryFn: subscriptionService.listPlans,
+    staleTime: 60_000,
+  })
+}
+
+export function usePaymentProvidersQuery() {
+  return useQuery({
+    queryKey: subscriptionKeys.providers,
+    queryFn: subscriptionService.listPaymentProviders,
     staleTime: 60_000,
   })
 }
@@ -49,7 +59,13 @@ function invalidateBilling(queryClient: ReturnType<typeof useQueryClient>) {
 
 export function useCreateCheckoutMutation() {
   return useMutation({
-    mutationFn: (plan: SubscriptionPlan) => subscriptionService.createCheckout(plan),
+    mutationFn: ({
+      plan,
+      provider,
+    }: {
+      plan: SubscriptionPlan
+      provider?: PaymentProviderId
+    }) => subscriptionService.createCheckout(plan, provider),
   })
 }
 
