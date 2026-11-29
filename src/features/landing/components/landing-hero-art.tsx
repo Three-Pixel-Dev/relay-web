@@ -3,13 +3,21 @@ import { motion, useReducedMotion } from "framer-motion"
 import { floatTransition } from "@/shared/motion-variants"
 import { cn } from "@/lib/utils"
 
-const STICKS = [
+const STICKS: {
+  className: string
+  label: string
+  title: string
+  detail: string
+  floatY: [number, number]
+  duration: number
+  delay: number
+}[] = [
   {
     className: "top-[8%] -left-[5%] max-[900px]:left-0",
     label: "Step 5 of 7",
     title: "Manuscript",
     detail: "11 sections · 11,868 words",
-    floatY: [-6, 5] as const,
+    floatY: [-6, 5],
     duration: 3.6,
     delay: 0.1,
   },
@@ -18,7 +26,7 @@ const STICKS = [
     label: "Live on Whop",
     title: "$17 checkout",
     detail: "Files sent after payment",
-    floatY: [5, -7] as const,
+    floatY: [5, -7],
     duration: 4.2,
     delay: 0.55,
   },
@@ -27,7 +35,7 @@ const STICKS = [
     label: "AI spend so far",
     title: "$0.27",
     detail: "",
-    floatY: [-4, 6] as const,
+    floatY: [-4, 6],
     duration: 3.9,
     delay: 0.95,
   },
@@ -78,7 +86,7 @@ interface StatusStickProps {
   label: string
   title: string
   detail: string
-  floatY: readonly [number, number]
+  floatY: [number, number]
   duration: number
   delay: number
   reduceMotion: boolean
