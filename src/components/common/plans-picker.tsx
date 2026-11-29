@@ -3,18 +3,19 @@ import { useCallback, useState } from "react"
 
 import { ChipDot } from "@/components/common/spin"
 import { StripeEmbeddedCheckout } from "@/features/connections/components/stripe-embedded-checkout"
-import { noteClass, protoChip } from "@/lib/proto"
+import { noteClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
 import {
   useConfirmCheckoutMutation,
   useCreateCheckoutMutation,
+  usePaymentProvidersQuery,
   usePlansQuery,
   useSubscribeMutation,
 } from "@/shared/queries/subscription.query"
 import { useSessionStore } from "@/shared/stores/session.store"
 import { useUiStore } from "@/shared/stores/ui.store"
-import type { CheckoutSession } from "@/shared/types/api"
+import type { CheckoutSession, PaymentProviderId } from "@/shared/types/api"
 import type { SubscriptionPlan } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
 
@@ -27,15 +28,15 @@ function isCheckoutSession(value: unknown): value is CheckoutSession {
   return Boolean(
     value &&
       typeof value === "object" &&
-      "clientSecret" in value &&
-      "publishableKey" in value &&
-      "sessionId" in value,
+      "sessionId" in value &&
+      ("clientSecret" in value || "checkoutUrl" in value || "provider" in value),
   )
 }
 
 export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
   const { data: catalog } = useCatalogQuery()
   const { data: livePlans } = usePlansQuery()
+  const { data: providers } = usePaymentProvidersQuery()
   const createCheckout = useCreateCheckoutMutation()
   const confirmCheckout = useConfirmCheckoutMutation()
   const localSubscribe = useSubscribeMutation()
@@ -49,6 +50,11 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
     livePlans?.find((p) => p.plan === "SIX_MONTHS")?.priceUsd ?? catalog?.prices.six_months ?? 99
   const yearlyPrice =
     livePlans?.find((p) => p.plan === "YEARLY")?.priceUsd ?? catalog?.prices.yearly ?? 149
+
+  const enabled = providers?.enabled ?? []
+  const stripeOn = enabled.includes("stripe")
+  const paddleOn = enabled.includes("paddle")
+  const noProviders = enabled.length === 0
 
   const finishPaid = useCallback(
     (sessionId: string) => {
@@ -64,14 +70,17 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
     [closeModal, confirmCheckout, onPicked, showToast],
   )
 
-  function openCheckout(session: CheckoutSession, plan: SubscriptionPlan) {
+  function openStripeCheckout(session: CheckoutSession, plan: SubscriptionPlan) {
+    if (!session.clientSecret || !session.publishableKey) {
+      showToast("Stripe checkout is missing session secrets.")
+      return
+    }
     openModal({
       title: plan === "yearly" ? "Pay yearly with card" : "Pay 6 months with card",
+      wide: true,
       body: (
         <div className="stack" style={{ gap: 12 }}>
-          <p className="muted small">
-            Paid by card.
-          </p>
+          <p className="muted small">Paid by card via Stripe.</p>
           <StripeEmbeddedCheckout
             clientSecret={session.clientSecret}
             publishableKey={session.publishableKey}
@@ -80,7 +89,93 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
         </div>
       ),
       actions: (
-        <button type="button" className="btn ghost" onClick={closeModal}>
+        <button type="button" className={protoBtn({ variant: "ghost" })} onClick={closeModal}>
+          Cancel
+        </button>
+      ),
+    })
+  }
+
+  function openPaddleCheckout(session: CheckoutSession) {
+    if (session.checkoutUrl) {
+      closeModal()
+      window.location.assign(session.checkoutUrl)
+      return
+    }
+    showToast("Paddle checkout URL was not returned. Check Paddle price IDs and default payment link.")
+  }
+
+  function startProviderCheckout(plan: SubscriptionPlan, provider: PaymentProviderId) {
+    setPending(true)
+    createCheckout.mutate(
+      { plan, provider },
+      {
+        onSuccess: (session) => {
+          setPending(false)
+          const resolved = (session.provider ?? provider) as PaymentProviderId
+          if (resolved === "paddle" || session.mode === "redirect" || session.mode === "paddle_overlay") {
+            openPaddleCheckout(session)
+            return
+          }
+          openStripeCheckout(session, plan)
+        },
+        onError: (error) => {
+          setPending(false)
+          showToast(apiError(error).message)
+        },
+      },
+    )
+  }
+
+  function openPayMethodModal(plan: SubscriptionPlan) {
+    const label = plan === "yearly" ? "Yearly · $149" : "6 months · $99"
+    openModal({
+      title: "Choose how to pay",
+      body: (
+        <div className="grid gap-3">
+          <p className="text-[13px] text-muted-foreground">
+            Relay plan: {label}. Stripe stays available; Paddle is Merchant of Record when Stripe is
+            restricted.
+          </p>
+          <div className="grid gap-2.5">
+            {stripeOn ? (
+              <button
+                type="button"
+                className={cn(
+                  "rounded-[16px] border-[1.5px] border-border bg-card px-4 py-3.5 text-left transition-colors hover:border-border-strong",
+                )}
+                onClick={() => startProviderCheckout(plan, "stripe")}
+              >
+                <b className="block text-[15px]">Pay with Stripe</b>
+                <small className="mt-0.5 block text-[12.5px] text-muted-foreground">
+                  Card checkout stays on Relay.
+                </small>
+              </button>
+            ) : null}
+            {paddleOn ? (
+              <button
+                type="button"
+                className={cn(
+                  "rounded-[16px] border-[1.5px] border-border bg-card px-4 py-3.5 text-left transition-colors hover:border-border-strong",
+                )}
+                onClick={() => startProviderCheckout(plan, "paddle")}
+              >
+                <b className="block text-[15px]">Pay with Paddle</b>
+                <small className="mt-0.5 block text-[12.5px] text-muted-foreground">
+                  Hosted checkout via Paddle (Merchant of Record).
+                </small>
+              </button>
+            ) : null}
+            {!stripeOn && !paddleOn ? (
+              <p className="text-[13px] text-muted-foreground">
+                No payment provider is enabled on the server yet.
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ),
+      actions: (
+        <button type="button" className={protoBtn({ variant: "ghost" })} onClick={closeModal}>
           Cancel
         </button>
       ),
@@ -92,31 +187,71 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
       showToast("Sign in to choose a plan.")
       return
     }
+
+    if (stripeOn || paddleOn) {
+      if (stripeOn && paddleOn) {
+        openPayMethodModal(plan)
+        return
+      }
+      startProviderCheckout(plan, stripeOn ? "stripe" : "paddle")
+      return
+    }
+
+    // Dev fallback when no provider credentials are configured.
     setPending(true)
-    createCheckout.mutate(plan, {
-      onSuccess: (session) => {
-        setPending(false)
-        openCheckout(session, plan)
-      },
-      onError: () => {
-        // Stripe not configured → local activate (dev).
-        localSubscribe.mutate(plan, {
-          onSuccess: (result) => {
-            setPending(false)
-            if (isCheckoutSession(result)) {
-              openCheckout(result, plan)
+    if (noProviders) {
+      localSubscribe.mutate(plan, {
+        onSuccess: (result) => {
+          setPending(false)
+          if (isCheckoutSession(result)) {
+            if (result.provider === "paddle" || result.checkoutUrl) {
+              openPaddleCheckout(result)
               return
             }
-            showToast(plan === "yearly" ? "Yearly plan activated." : "6-month plan activated.")
-            onPicked?.()
-          },
-          onError: (error) => {
-            setPending(false)
-            showToast(apiError(error).message)
-          },
-        })
+            openStripeCheckout(result, plan)
+            return
+          }
+          showToast(plan === "yearly" ? "Yearly plan activated." : "6-month plan activated.")
+          onPicked?.()
+        },
+        onError: (error) => {
+          setPending(false)
+          showToast(apiError(error).message)
+        },
+      })
+      return
+    }
+
+    createCheckout.mutate(
+      { plan },
+      {
+        onSuccess: (session) => {
+          setPending(false)
+          if (session.provider === "paddle" || session.checkoutUrl) {
+            openPaddleCheckout(session)
+            return
+          }
+          openStripeCheckout(session, plan)
+        },
+        onError: () => {
+          localSubscribe.mutate(plan, {
+            onSuccess: (result) => {
+              setPending(false)
+              if (isCheckoutSession(result)) {
+                openStripeCheckout(result, plan)
+                return
+              }
+              showToast(plan === "yearly" ? "Yearly plan activated." : "6-month plan activated.")
+              onPicked?.()
+            },
+            onError: (error) => {
+              setPending(false)
+              showToast(apiError(error).message)
+            },
+          })
+        },
       },
-    })
+    )
   }
 
   const busy = pending || createCheckout.isPending || confirmCheckout.isPending || localSubscribe.isPending
@@ -141,7 +276,7 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
             </small>
           </div>
           <p className="text-[13px] text-muted-foreground">
-            No trial. Pay by card. Unlimited products.
+            No trial. Pay with Stripe or Paddle. Unlimited products.
           </p>
         </button>
         <button
@@ -165,7 +300,7 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
             </small>
           </div>
           <p className="text-[13px] text-muted-foreground">
-            Same everything, one card payment. No trial.
+            Same everything, one payment. No trial.
           </p>
         </button>
       </div>
@@ -173,7 +308,7 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
         <ShieldIcon className="size-4 shrink-0" />
         <span>
           AI usage runs on your own keys at the providers’ prices. Marketplace fees are theirs.
-          Relay’s price is only Relay — paid by card.
+          Relay’s price is only Relay — pay with Stripe or Paddle.
         </span>
       </p>
     </>

@@ -1,5 +1,11 @@
 import { apiClient } from "@/app/api/client"
-import type { CheckoutSession, PlanOption, SubscriptionDetail } from "@/shared/types/api"
+import type {
+  CheckoutSession,
+  PaymentProviderId,
+  PaymentProviders,
+  PlanOption,
+  SubscriptionDetail,
+} from "@/shared/types/api"
 import type { SubscriptionPlan } from "@/shared/types/relay"
 
 export function toApiPlan(plan: SubscriptionPlan): "SIX_MONTHS" | "YEARLY" {
@@ -18,14 +24,20 @@ export async function listPlans() {
   return data
 }
 
+export async function listPaymentProviders() {
+  const { data } = await apiClient.get<PaymentProviders>("/subscription/providers")
+  return data
+}
+
 export async function getCurrentSubscription() {
   const { data } = await apiClient.get<SubscriptionDetail>("/subscription/me")
   return data
 }
 
-export async function createCheckout(plan: SubscriptionPlan) {
+export async function createCheckout(plan: SubscriptionPlan, provider?: PaymentProviderId) {
   const { data } = await apiClient.post<CheckoutSession>("/subscription/checkout", {
     plan: toApiPlan(plan),
+    ...(provider ? { provider } : {}),
   })
   return data
 }

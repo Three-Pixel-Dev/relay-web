@@ -30,6 +30,8 @@ export function ConnectionsPage() {
   const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
   const gmailResult = searchParams.get("gmail")
+  const paddleResult = searchParams.get("paddle")
+  const stripeResult = searchParams.get("stripe")
 
   useEffect(() => {
     if (!gmailResult) return
@@ -42,6 +44,17 @@ export function ConnectionsPage() {
     }
     setSearchParams({}, { replace: true })
   }, [gmailResult, queryClient, setSearchParams, showToast])
+
+  useEffect(() => {
+    if (!paddleResult && !stripeResult) return
+    if (paddleResult === "success" || stripeResult === "success") {
+      showToast("Payment received. Refreshing your plan…")
+      void queryClient.invalidateQueries({ queryKey: workspaceKeys.all })
+    } else if (paddleResult === "cancel" || stripeResult === "cancel") {
+      showToast("Checkout cancelled.")
+    }
+    setSearchParams({}, { replace: true })
+  }, [paddleResult, queryClient, setSearchParams, showToast, stripeResult])
 
   if (!catalog || !workspace) return null
 
