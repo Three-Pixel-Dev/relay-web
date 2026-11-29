@@ -50,11 +50,24 @@ export function useSubscriptionHistoryQuery(enabled = true) {
   })
 }
 
+/** Invalidate + refetch plan/billing UI (Connections header, BillingPanel, topbar). */
+export async function refreshBilling(queryClient: ReturnType<typeof useQueryClient>) {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: subscriptionKeys.current }),
+    queryClient.invalidateQueries({ queryKey: subscriptionKeys.history }),
+    queryClient.invalidateQueries({ queryKey: authKeys.me }),
+    queryClient.invalidateQueries({ queryKey: workspaceKeys.all }),
+  ])
+  await Promise.all([
+    queryClient.refetchQueries({ queryKey: subscriptionKeys.current }),
+    queryClient.refetchQueries({ queryKey: subscriptionKeys.history }),
+    queryClient.refetchQueries({ queryKey: authKeys.me }),
+    queryClient.refetchQueries({ queryKey: workspaceKeys.all }),
+  ])
+}
+
 function invalidateBilling(queryClient: ReturnType<typeof useQueryClient>) {
-  void queryClient.invalidateQueries({ queryKey: subscriptionKeys.current })
-  void queryClient.invalidateQueries({ queryKey: subscriptionKeys.history })
-  void queryClient.invalidateQueries({ queryKey: authKeys.me })
-  void queryClient.invalidateQueries({ queryKey: workspaceKeys.all })
+  void refreshBilling(queryClient)
 }
 
 export function useCreateCheckoutMutation() {

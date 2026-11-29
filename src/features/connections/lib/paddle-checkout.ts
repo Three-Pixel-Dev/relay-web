@@ -51,6 +51,12 @@ export async function openPaddleOverlay(opts: {
 }): Promise<void> {
   activeTransactionId = opts.transactionId
   onCompletedHandler = opts.onCompleted ?? null
+  try {
+    sessionStorage.setItem("relay-paddle-txn-id", opts.transactionId)
+    sessionStorage.setItem("relay-paddle-client-token", opts.clientToken.trim())
+  } catch {
+    // ignore quota / private mode
+  }
   const paddle = await getPaddle(opts.clientToken)
   paddle.Checkout.open({
     transactionId: opts.transactionId,

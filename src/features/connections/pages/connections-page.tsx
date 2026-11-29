@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
 import { partnersKeys } from "@/shared/queries/partners.query"
 import {
+  refreshBilling,
   useConfirmCheckoutMutation,
   usePaymentProvidersQuery,
 } from "@/shared/queries/subscription.query"
@@ -25,6 +26,14 @@ import {
 import { useUiStore } from "@/shared/stores/ui.store"
 import type { ServiceCatalogItem } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
+
+function readSession(key: string): string {
+  try {
+    return sessionStorage.getItem(key) ?? ""
+  } catch {
+    return ""
+  }
+}
 
 const GROUPS = ["Sell", "Outreach", "Reach", "Leads", "AI (your keys)"] as const
 
@@ -58,23 +67,39 @@ export function ConnectionsPage() {
     if (!paddleResult && !stripeResult) return
     if (paddleResult === "success" || stripeResult === "success") {
       showToast("Payment received. Refreshing your plan…")
-      void queryClient.invalidateQueries({ queryKey: workspaceKeys.all })
+      const txnId = readSession("relay-paddle-txn-id")
+      const finish = () => {
+        void refreshBilling(queryClient).then(() => {
+          showToast("Plan updated.")
+        })
+      }
+      // Paddle successUrl often lands here before confirm — activate then refetch all billing queries.
+      if (paddleResult === "success" && txnId.startsWith("txn_")) {
+        confirmCheckout.mutate(txnId, {
+          onSuccess: finish,
+          onError: () => {
+            // Webhook may still activate; refetch a few times.
+            finish()
+            window.setTimeout(() => void refreshBilling(queryClient), 1500)
+            window.setTimeout(() => void refreshBilling(queryClient), 4000)
+          },
+        })
+      } else {
+        finish()
+        window.setTimeout(() => void refreshBilling(queryClient), 1500)
+      }
     } else if (paddleResult === "cancel" || stripeResult === "cancel") {
       showToast("Checkout cancelled.")
     }
     setSearchParams({}, { replace: true })
-  }, [paddleResult, queryClient, setSearchParams, showToast, stripeResult])
+  }, [confirmCheckout, paddleResult, queryClient, setSearchParams, showToast, stripeResult])
 
   // Paddle default payment link returns here with ?_ptxn=txn_… — open overlay via Paddle.js.
   useEffect(() => {
     if (!paddleTxn?.startsWith("txn_")) return
     let token = paymentProviders?.paddleClientToken?.trim() ?? ""
     if (!token) {
-      try {
-        token = sessionStorage.getItem("relay-paddle-client-token") ?? ""
-      } catch {
-        token = ""
-      }
+      token = readSession("relay-paddle-client-token")
     }
     if (!token) {
       // Wait until providers load (token comes from API) before giving up.
@@ -90,7 +115,7 @@ export function ConnectionsPage() {
         confirmCheckout.mutate(transactionId, {
           onSuccess: () => {
             showToast("Payment received. Plan activated.")
-            void queryClient.invalidateQueries({ queryKey: workspaceKeys.all })
+            void refreshBilling(queryClient)
           },
           onError: (error) => showToast(apiError(error).message),
         })
