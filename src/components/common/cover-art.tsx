@@ -128,7 +128,7 @@ function CoverArtSvg({
   const x = variant === 2 ? 150 : 24
 
   return (
-    <svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" className="block size-full">
       <rect width="300" height="400" fill={bg} />
       {variant === 0 ? (
         <>
@@ -182,11 +182,17 @@ function CoverArtSvg({
 
 export function PosterLite() {
   return (
-    <svg viewBox="0 0 90 120" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-      <rect width="90" height="120" className="fill-primary" />
-      <rect x="14" y="18" width="62" height="6" rx="3" className="fill-primary-foreground" />
-      <rect x="14" y="32" width="48" height="4" rx="2" className="fill-muted-foreground" />
-      <rect x="14" y="42" width="56" height="4" rx="2" className="fill-muted-foreground" />
+    <svg
+      viewBox="0 0 90 120"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+      className="block size-full"
+    >
+      {/* Same fills as prototype posterLite — stays light in both themes */}
+      <rect width="90" height="120" fill="#ececec" />
+      <rect x="14" y="18" width="62" height="6" rx="3" fill="#111111" />
+      <rect x="14" y="32" width="48" height="4" rx="2" fill="#b5b5b5" />
+      <rect x="14" y="42" width="56" height="4" rx="2" fill="#b5b5b5" />
     </svg>
   )
 }
