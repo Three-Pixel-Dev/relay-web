@@ -321,18 +321,21 @@ export function useUpdateBrandMutation() {
     mutationFn: ({
       id,
       title,
+      authorName,
       cover,
     }: {
       id: string
       title?: string
+      authorName?: string
       cover?: number
-    }) => updateBrand(id, { title, cover }),
+    }) => updateBrand(id, { title, authorName, cover }),
     onMutate: async (vars) => {
       await queryClient.cancelQueries({ queryKey: productKeys.detail(vars.id) })
       const previous = queryClient.getQueryData<Product>(productKeys.detail(vars.id))
       if (previous?.brand) {
         queryClient.setQueryData<Product>(productKeys.detail(vars.id), {
           ...previous,
+          authorName: vars.authorName !== undefined ? vars.authorName : previous.authorName,
           brand: {
             ...previous.brand,
             title: vars.title ?? previous.brand.title,

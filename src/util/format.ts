@@ -12,7 +12,26 @@ export function formatTime(value: string) {
 }
 
 export function pagesCount(words: number, sections: number) {
-  return Math.max(4, Math.round(words / 320) + sections + 2)
+  return Math.max(8, Math.round(words / 250) + sections + 2)
+}
+
+export function productPages(
+  product?: {
+    pageCount?: number | null
+    words?: number | null
+    structure?: { words?: number | null }[] | null
+  } | null
+) {
+  if (!product) return 8
+  if (product.pageCount && product.pageCount > 0) {
+    return product.pageCount
+  }
+  const sections = product.structure ?? []
+  const totalWords =
+    product.words && product.words > 0
+      ? product.words
+      : sections.reduce((sum, s) => sum + (s.words || 0), 0)
+  return pagesCount(totalWords, sections.length)
 }
 
 export function pluralize(count: number, singular: string, plural = `${singular}s`) {
@@ -31,8 +50,8 @@ export function productName(
 ) {
   if (!product) return "Untitled product"
   return (
-    product.name?.trim() ||
     product.brand?.title?.trim() ||
+    product.name?.trim() ||
     product.profile?.niche?.trim() ||
     product.pocket?.niche?.trim() ||
     "Untitled product"

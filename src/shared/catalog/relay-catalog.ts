@@ -188,6 +188,52 @@ export const SERVICE_CATALOG: ServiceCatalogItem[] = [
   },
 ]
 
+export interface ServiceKeyHelp {
+  url: string
+  linkLabel: string
+  steps: string[]
+  note?: string
+}
+
+export const SERVICE_KEY_HELP: Record<string, ServiceKeyHelp> = {
+  llm: {
+    url: "https://aistudio.google.com/apikey",
+    linkLabel: "Open Google AI Studio",
+    steps: [
+      "Sign in to Google AI Studio and click Create API key.",
+      "Copy the key (starts with AIza… or AQ.…) and paste it above.",
+      "Enable billing on the linked Google Cloud project for paid usage.",
+    ],
+  },
+  img: {
+    url: "https://aistudio.google.com/apikey",
+    linkLabel: "Open Google AI Studio",
+    steps: [
+      "Open Google AI Studio and create or copy your Gemini API key (AIza… or AQ.…).",
+      "Ensure billing is enabled so image generation requests succeed.",
+      "Paste the key above and click Test and save.",
+    ],
+  },
+  higgsfield: {
+    url: "https://cloud.higgsfield.ai",
+    linkLabel: "Open Higgsfield Console",
+    steps: [
+      "Open API Keys in the Higgsfield Console.",
+      "Copy both your Key ID and Key Secret.",
+      "Paste them above in KEY_ID:KEY_SECRET format.",
+    ],
+  },
+  elevenlabs: {
+    url: "https://elevenlabs.io/app/settings/api-keys",
+    linkLabel: "Open ElevenLabs API Keys",
+    steps: [
+      "Go to Profile → API Keys in ElevenLabs.",
+      "Create a new key and copy the xi-… token.",
+      "Paste it above and click Test and save.",
+    ],
+  },
+}
+
 export const TRENDING: TrendingIdea[] = []
 
 // Note: `pages` and `price` are deprecated for TypeCard UI (TypeCard reads live `typePriceSuggestions` only).

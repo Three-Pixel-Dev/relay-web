@@ -139,7 +139,7 @@ export async function regenerateSection(id: string, sectionId: string) {
 
 export async function updateBrand(
   id: string,
-  input: { title?: string; cover?: number }
+  input: { title?: string; authorName?: string; cover?: number }
 ) {
   const { data } = await apiClient.patch<Product>(`/products/${id}/brand`, input)
   return data

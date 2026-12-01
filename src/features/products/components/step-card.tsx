@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Check, ChevronDown, ChevronUp, Download, Paperclip, Plus, RefreshCw, Sparkles, X } from "lucide-react"
 
 import { AuthGraphic, CoverArt } from "@/components/common/cover-art"
+import { MarkdownText } from "@/components/common/markdown-text"
 import { ChipDot, Spin } from "@/components/common/spin"
 import { SourceChips } from "@/components/common/source-chips"
 import { followThreadToEnd } from "@/features/products/components/thread-pane"
@@ -28,7 +29,8 @@ import type {
   RelayCatalog,
   TypePriceSuggestion,
 } from "@/shared/types/relay"
-import { pagesCount, pluralize } from "@/util/format"
+import { pagesCount, pluralize, productPages } from "@/util/format"
+import { stripMarkdown } from "@/util/markdown"
 
 interface StepCardProps {
   product: Product
@@ -188,6 +190,7 @@ function StepBody({
                     ? pluralize(product.profile.read.videos, "video")
                     : "",
                   product.profile.read.docs ? pluralize(product.profile.read.docs, "doc") : "",
+                  product.profile.read.posts ? pluralize(product.profile.read.posts, "post") : "",
                   pluralize(product.profile.read.passages, "passage"),
                 ]
                   .filter(Boolean)
@@ -195,73 +198,90 @@ function StepBody({
               </span>
             </div>
             {product.qualityWarning ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={protoChip({ variant: "sun" })}>
-                  <ChipDot />
-                  {product.qualityWarning}
-                </span>
-              </div>
+              <p className="rounded-lg border border-border bg-background/60 px-3.5 py-2.5 text-[13px] leading-relaxed text-muted-foreground whitespace-pre-line">
+                {product.qualityWarning}
+              </p>
             ) : null}
-            {product.profile.viable === false ||
-            /no viable|not viable|cannot support a paid/i.test(product.profile.verdict || "") ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={protoChip({ variant: "sun" })}>
-                  <ChipDot />
-                  Not viable for a paid product — add more sources
-                </span>
-              </div>
-            ) : null}
-            <div className={cn(kvClass, "items-start gap-4")}>
-              <span className="w-[118px] shrink-0 text-muted-foreground max-md:w-auto">Niche</span>
-              <b className="flex-1 text-left font-medium leading-relaxed">{product.profile.niche}</b>
-            </div>
-            <div className={cn(kvClass, "items-start gap-4")}>
-              <span className="w-[118px] shrink-0 text-muted-foreground max-md:w-auto">
-                Transformation
-              </span>
-              <b className="flex-1 text-left font-medium leading-relaxed">
-                {product.profile.transformation}
-              </b>
-            </div>
-            <div className="grid gap-2">
-              {product.profile.themes.map((theme) => (
-                <div
-                  key={theme.t}
-                  className="rounded-xl border border-border bg-foreground/3 px-3.5 py-3"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3.5">
-                    <b>{theme.t}</b>
-                    <span
-                      className={protoChip({
-                        variant:
-                          theme.level === "High"
-                            ? "mint"
-                            : theme.level === "Medium"
-                              ? "outline"
-                              : "sun",
-                      })}
-                    >
-                      {theme.level}
-                    </span>
-                  </div>
-                  <small className="mt-1 block text-[12.5px] leading-relaxed text-muted-foreground">
-                    {theme.d}
-                  </small>
+            {product.profile.viable === false ? (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={protoChip({ variant: "sun" })}>
+                    <ChipDot />
+                    Not viable for a paid product — add a real content source
+                  </span>
                 </div>
-              ))}
-            </div>
-            <div className={cn(kvClass, "items-start gap-4")}>
-              <span className="w-[118px] shrink-0 text-muted-foreground max-md:w-auto">Verdict</span>
-              <b className="flex-1 text-left font-medium leading-relaxed">{product.profile.verdict}</b>
-            </div>
-            <div className={cn(kvClass, "items-start gap-4")}>
-              <span className="w-[118px] shrink-0 text-muted-foreground max-md:w-auto">Audience</span>
-              <b className="flex-1 text-left font-medium leading-relaxed">{product.profile.audience}</b>
-            </div>
-            <div className={cn(kvClass, "items-start gap-4")}>
-              <span className="w-[118px] shrink-0 text-muted-foreground max-md:w-auto">Voice</span>
-              <b className="flex-1 text-left font-medium leading-relaxed">{product.profile.voice}</b>
-            </div>
+                {product.profile.verdict ? (
+                  <p className="text-[13px] leading-relaxed text-muted-foreground">
+                    {product.profile.verdict}
+                  </p>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <div className={cn(kvClass, "items-start gap-4")}>
+                  <span className="w-[118px] shrink-0 text-muted-foreground max-md:w-auto">Niche</span>
+                  <b className="flex-1 text-left font-medium leading-relaxed">{product.profile.niche}</b>
+                </div>
+                <div className={cn(kvClass, "items-start gap-4")}>
+                  <span className="w-[118px] shrink-0 text-muted-foreground max-md:w-auto">
+                    Transformation
+                  </span>
+                  <b className="flex-1 text-left font-medium leading-relaxed">
+                    {product.profile.transformation}
+                  </b>
+                </div>
+                <div className="grid gap-2">
+                  {product.profile.themes.map((theme) => {
+                    const evidenceLabel =
+                      theme.level === "High"
+                        ? "Strong in your sources"
+                        : theme.level === "Medium-high"
+                          ? "Some support in your sources"
+                          : "Little support in your sources";
+                    return (
+                      <div
+                        key={theme.t}
+                        className="rounded-xl border border-border bg-foreground/3 px-3.5 py-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-3.5">
+                          <b>{theme.t}</b>
+                          <span
+                            className={protoChip({
+                              variant:
+                                theme.level === "High"
+                                  ? "mint"
+                                  : theme.level === "Medium"
+                                    ? "outline"
+                                    : "sun",
+                            })}
+                          >
+                            {evidenceLabel}
+                          </span>
+                        </div>
+                        <small className="mt-1 block text-[12.5px] leading-relaxed text-muted-foreground">
+                          {theme.d}
+                        </small>
+                      </div>
+                    );
+                  })}
+                  <p className="text-[12px] text-muted-foreground">
+                    These labels show how much of your upload supports each theme — not how profitable it is.
+                  </p>
+                </div>
+                <div className={cn(kvClass, "items-start gap-4")}>
+                  <span className="w-[118px] shrink-0 text-muted-foreground max-md:w-auto">Verdict</span>
+                  <b className="flex-1 text-left font-medium leading-relaxed">{product.profile.verdict}</b>
+                </div>
+                <div className={cn(kvClass, "items-start gap-4")}>
+                  <span className="w-[118px] shrink-0 text-muted-foreground max-md:w-auto">Audience</span>
+                  <b className="flex-1 text-left font-medium leading-relaxed">{product.profile.audience}</b>
+                </div>
+                <div className={cn(kvClass, "items-start gap-4")}>
+                  <span className="w-[118px] shrink-0 text-muted-foreground max-md:w-auto">Voice</span>
+                  <b className="flex-1 text-left font-medium leading-relaxed">{product.profile.voice}</b>
+                </div>
+              </>
+            )}
           </div>
         ) : null}
       </>
@@ -321,7 +341,7 @@ function ReadyStepBody({ product, catalog }: { product: Product; catalog: RelayC
     <>
       <p className="text-[13.5px] leading-relaxed text-muted-foreground">
         {files.length
-          ? "Pages laid out and files packaged. Download any format below — they are yours."
+          ? `Pages laid out (${pluralize(productPages(product), "page")}) and files packaged. Download any format below — they are yours.`
           : "Relay lays out your pages and packages US Letter PDF, A4 PDF, EPUB, DOCX, mockups, and a Canva-editable HTML pack."}
       </p>
       {step.progress ? <ProgressLines lines={step.progress} /> : null}
@@ -376,11 +396,11 @@ function ReadyStepBody({ product, catalog }: { product: Product; catalog: RelayC
                         )}
                         style={{ color: palette.cols[4] }}
                       >
-                        {sec.text || sec.moment || "Laid out page"}
+                        {stripMarkdown(sec.text || sec.moment || "Laid out page")}
                       </p>
                     </div>
                     <span className="text-[8px]" style={{ color: palette.cols[4] }}>
-                      p. {idx + 2}
+                      Section {idx + 1}
                     </span>
                   </div>
                 )
@@ -416,12 +436,11 @@ function BrandingStepBody({ product, catalog }: { product: Product; catalog: Rel
   const step = product.steps[5]
   const updateBrand = useUpdateBrandMutation()
   const brand = product.brand
-  const [titleDraft, setTitleDraft] = useState(brand?.title ?? "")
+  const [titleDraft, setTitleDraft] = useState<string | null>(null)
+  const [authorDraft, setAuthorDraft] = useState<string | null>(null)
   const canEdit = product.stage === "build" && product.cur === 5 && step.status === "review"
-
-  useEffect(() => {
-    setTitleDraft(brand?.title ?? "")
-  }, [brand?.title])
+  const titleValue = titleDraft ?? (brand?.title ?? "")
+  const authorValue = authorDraft ?? (product.authorName ?? "")
 
   const palette = resolveBrandPalette(brand, catalog.palettes)
 
@@ -443,9 +462,19 @@ function BrandingStepBody({ product, catalog }: { product: Product; catalog: Rel
 
   function saveTitle(e: React.FormEvent) {
     e.preventDefault()
-    const trimmed = titleDraft.trim()
+    const trimmed = titleValue.trim()
     if (!trimmed || !canEdit || trimmed === brand?.title) return
-    updateBrand.mutate({ id: product.id, title: trimmed })
+    updateBrand.mutate({ id: product.id, title: trimmed }, { onSuccess: () => setTitleDraft(null) })
+  }
+
+  function saveAuthor(e: React.FormEvent) {
+    e.preventDefault()
+    const trimmed = authorValue.trim()
+    if (!canEdit || trimmed === (product.authorName ?? "").trim()) return
+    updateBrand.mutate(
+      { id: product.id, authorName: trimmed },
+      { onSuccess: () => setAuthorDraft(null) }
+    )
   }
 
   return (
@@ -465,7 +494,7 @@ function BrandingStepBody({ product, catalog }: { product: Product; catalog: Rel
             <CoverArt
               palette={palette}
               variant={brand.cover}
-              title={titleDraft || brand.title}
+              title={titleValue || brand.title}
               imageUrl={previewImageUrl(brand.cover)}
             />
           </div>
@@ -477,11 +506,34 @@ function BrandingStepBody({ product, catalog }: { product: Product; catalog: Rel
                 <input
                   type="text"
                   className={cn(fieldClass, "flex-1 py-2 text-[13px]")}
-                  value={titleDraft}
+                  value={titleValue}
                   disabled={!canEdit}
                   onChange={(e) => setTitleDraft(e.target.value)}
                 />
-                {canEdit && titleDraft.trim() && titleDraft.trim() !== brand.title ? (
+                {canEdit && titleValue.trim() && titleValue.trim() !== brand.title ? (
+                  <button
+                    type="submit"
+                    className={protoBtn({ variant: "soft" })}
+                    disabled={updateBrand.isPending}
+                  >
+                    Save
+                  </button>
+                ) : null}
+              </div>
+            </form>
+
+            <form onSubmit={saveAuthor} className="grid gap-1.5">
+              <span className="text-xs font-semibold text-muted-foreground">Author name</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  placeholder="Optional byline for covers & export"
+                  className={cn(fieldClass, "flex-1 py-2 text-[13px]")}
+                  value={authorValue}
+                  disabled={!canEdit}
+                  onChange={(e) => setAuthorDraft(e.target.value)}
+                />
+                {canEdit && authorValue.trim() !== (product.authorName ?? "").trim() ? (
                   <button
                     type="submit"
                     className={protoBtn({ variant: "soft" })}
@@ -542,7 +594,7 @@ function BrandingStepBody({ product, catalog }: { product: Product; catalog: Rel
                       <CoverArt
                         palette={palette}
                         variant={variant}
-                        title={titleDraft || brand.title}
+                        title={titleValue || brand.title}
                         imageUrl={previewImageUrl(variant)}
                       />
                     </button>
@@ -566,7 +618,7 @@ function ManuscriptStepBody({ product }: { product: Product }) {
   const doneCount = sections.filter((s) => s.status === "done").length
   const totalWords =
     product.words || sections.reduce((sum, s) => sum + (s.words || 0), 0)
-  const estPages = pagesCount(totalWords, sections.length)
+  const estPages = productPages(product)
   const canRegenerate =
     product.stage === "build" &&
     product.cur === 4 &&
@@ -662,8 +714,8 @@ function ManuscriptStepBody({ product }: { product: Product }) {
                   </div>
                 ) : focused.text ? (
                   <>
-                    <div className="mt-3 max-h-[360px] overflow-y-auto whitespace-pre-wrap text-[13px] leading-relaxed text-foreground">
-                      {focused.text}
+                    <div className="mt-3 max-h-[360px] overflow-y-auto pr-1">
+                      <MarkdownText>{focused.text}</MarkdownText>
                     </div>
                     {focused.cites && focused.cites.length > 0 ? (
                       <div className="mt-3 border-t border-border pt-2.5 text-xs text-muted-foreground">
@@ -712,11 +764,19 @@ function StructureStepBody({ product }: { product: Product }) {
     )
   }
 
+  const structureEstPages = product.structure.length
+    ? product.pageCount && product.pageCount > 0
+      ? product.pageCount
+      : product.words > 0
+        ? productPages(product)
+        : pagesCount(product.structure.length * 550, product.structure.length)
+    : 0
+
   return (
     <>
       <p className="text-[13.5px] leading-relaxed text-muted-foreground">
         {product.structure.length
-          ? `${pluralize(product.structure.length, "section")} — each owns a real moment the reader faces.`
+          ? `${pluralize(product.structure.length, "section")} · ~${pluralize(structureEstPages, "page")} — each owns a real moment the reader faces.`
           : "A table of contents where each section owns a concrete moment the reader faces."}
       </p>
       {step.progress ? <ProgressLines lines={step.progress} /> : null}
@@ -891,6 +951,38 @@ function TypeCard({ typeItem, suggestion, chosen, canPick, onPick }: TypeCardPro
   )
 }
 
+function formatPocketsIntro(product: Product, canPick: boolean): string {
+  if (!product.pockets.length) {
+    return "Relay checks active Etsy listings, Google demand, and Google Trends to propose four profitable pockets."
+  }
+  if (canPick && product.pocket) {
+    return "Pocket selected — pick another card to switch, then press Looks good, continue."
+  }
+  const cov = product.marketCoverage
+  const suffix = canPick ? " Pick one to build." : ""
+  if (!cov) {
+    return `Four pockets backed by available market data and your sources.${suffix}`
+  }
+  const active: string[] = []
+  const missing: string[] = []
+  if (cov.etsy) active.push("Etsy")
+  else missing.push("Etsy")
+  if (cov.google) active.push("Google Search")
+  else missing.push("Google Search")
+  if (cov.trends) active.push("Google Trends")
+  else missing.push("Google Trends")
+
+  if (missing.length === 0) {
+    return `Four pockets backed by live Etsy, Google Search, and Google Trends data.${suffix}`
+  }
+  const backed =
+    active.length > 0
+      ? `Backed by ${active.join(" and ")} data and your sources.`
+      : "Backed by your sources."
+  const missingText = ` ${missing.join(" and ")} ${missing.length === 1 ? "was" : "were"} not available for this run.`
+  return `${backed}${missingText}${suffix}`
+}
+
 function PocketsStepBody({ product }: { product: Product }) {
   const step = product.steps[1]
   const typeStep = product.steps[2]
@@ -905,17 +997,20 @@ function PocketsStepBody({ product }: { product: Product }) {
         !product.type &&
         !product.typePriceSuggestions))
 
+  const unavailableLines = product.marketCoverage?.unavailable ?? []
+
   return (
     <>
       <p className="text-[13.5px] leading-relaxed text-muted-foreground">
-        {product.pockets.length
-          ? canPick
-            ? product.pocket
-              ? "Pocket selected — pick another card to switch, then press Looks good, continue."
-              : "Four pockets backed by live Etsy, Google, and Google Trends data. Pick one to build."
-            : "Four pockets backed by live Etsy, Google, and Google Trends data."
-          : "Relay checks active Etsy listings, Google demand, and Google Trends to propose four profitable pockets."}
+        {formatPocketsIntro(product, canPick)}
       </p>
+      {product.pockets.length && unavailableLines.length > 0 ? (
+        <div className="mt-2 rounded-lg border border-border bg-background/60 px-3 py-2 text-[12px] leading-relaxed text-muted-foreground">
+          {unavailableLines.map((line, i) => (
+            <div key={`${line}-${i}`}>{line}</div>
+          ))}
+        </div>
+      ) : null}
       {step.progress ? <ProgressLines lines={step.progress} /> : null}
       {product.pockets.length ? (
         <div className="mt-3.5 grid gap-3">
@@ -1008,11 +1103,30 @@ function PocketCard({
       <p className="mt-1 text-[12.5px] leading-relaxed text-dim">{pocket.know}</p>
 
       <div className="mt-3 grid grid-cols-4 gap-2 max-sm:grid-cols-2">
-        <ScorePill label="Pain" value={pocket.scores.pain} />
-        <ScorePill label="Worse" value={pocket.scores.worse} />
-        <ScorePill label="Power" value={pocket.scores.power} />
-        <ScorePill label="Speed" value={pocket.scores.speed} />
+        <ScorePill
+          label="Pain"
+          value={pocket.scores.pain}
+          definition="How urgent and emotionally costly the buyer’s problem feels."
+        />
+        <ScorePill
+          label="Worse"
+          value={pocket.scores.worse}
+          definition="How much the problem compounds if they do nothing."
+        />
+        <ScorePill
+          label="Power"
+          value={pocket.scores.power}
+          definition="How willing and able buyers are to pay for a fix."
+        />
+        <ScorePill
+          label="Speed"
+          value={pocket.scores.speed}
+          definition="How quickly they can see a tangible result after buying."
+        />
       </div>
+      <p className="mt-1.5 text-[11px] text-dim">
+        Scores are 0–100 computed from available market data and your sources.
+      </p>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         <button
@@ -1036,28 +1150,66 @@ function PocketCard({
       </div>
 
       {expanded ? (
-        <ul className="mt-2.5 grid gap-1.5 rounded-lg border border-border bg-card/70 p-3 text-xs leading-relaxed text-muted-foreground">
-          {pocket.src.length ? (
-            pocket.src.map((line, i) => (
-              <li key={`${line}-${i}`} className="flex gap-2">
-                <span className="text-primary">•</span>
-                <span>{line}</span>
-              </li>
-            ))
-          ) : (
-            <li className="text-dim">No evidence bullets recorded.</li>
-          )}
-        </ul>
+        <div className="mt-2.5 grid gap-2 rounded-lg border border-border bg-card/70 p-3 text-xs leading-relaxed text-muted-foreground">
+          {pocket.scores.painWhy ||
+          pocket.scores.worseWhy ||
+          pocket.scores.powerWhy ||
+          pocket.scores.speedWhy ? (
+            <div className="grid gap-1 border-b border-border pb-2 text-[11.5px]">
+              {pocket.scores.painWhy ? (
+                <div>
+                  <b className="text-foreground">Pain ({pocket.scores.pain}):</b> {pocket.scores.painWhy}
+                </div>
+              ) : null}
+              {pocket.scores.worseWhy ? (
+                <div>
+                  <b className="text-foreground">Worse ({pocket.scores.worse}):</b> {pocket.scores.worseWhy}
+                </div>
+              ) : null}
+              {pocket.scores.powerWhy ? (
+                <div>
+                  <b className="text-foreground">Power ({pocket.scores.power}):</b> {pocket.scores.powerWhy}
+                </div>
+              ) : null}
+              {pocket.scores.speedWhy ? (
+                <div>
+                  <b className="text-foreground">Speed ({pocket.scores.speed}):</b> {pocket.scores.speedWhy}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          <ul className="grid gap-1.5">
+            {pocket.src.length ? (
+              pocket.src.map((line, i) => (
+                <li key={`${line}-${i}`} className="flex gap-2">
+                  <span className="text-primary">•</span>
+                  <span>{line}</span>
+                </li>
+              ))
+            ) : (
+              <li className="text-dim">No evidence bullets recorded.</li>
+            )}
+          </ul>
+        </div>
       ) : null}
     </div>
   )
 }
 
-function ScorePill({ label, value }: { label: string; value: number }) {
+function ScorePill({
+  label,
+  value,
+  definition,
+}: {
+  label: string
+  value: number
+  definition: string
+}) {
   return (
-    <div className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-center">
-      <span className="block text-[11px] text-muted-foreground">{label}</span>
+    <div className="rounded-lg border border-border bg-card px-2.5 py-2 text-center">
+      <span className="block text-[11px] font-medium text-muted-foreground">{label}</span>
       <b className="text-sm font-bold text-foreground">{value}</b>
+      <span className="mt-0.5 block text-[10px] leading-tight text-dim">{definition}</span>
     </div>
   )
 }

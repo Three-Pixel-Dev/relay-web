@@ -1,5 +1,16 @@
 import axios from "axios"
 
+function friendlyFallbackMessage(raw: string): string {
+  const text = raw.trim()
+  if (/402|billing|insufficient_quota|payment required/i.test(text)) {
+    return "Your AI credit has run out. Top up your provider account, then press Retry."
+  }
+  if (/429|rate.?limit|quota|resource_exhausted|too many requests/i.test(text)) {
+    return "Your AI provider is rate-limited right now. Wait a minute, then press Retry."
+  }
+  return text
+}
+
 export function apiError(error: unknown) {
   if (axios.isAxiosError(error) && error.response?.data) {
     const data = error.response.data as {
@@ -10,11 +21,11 @@ export function apiError(error: unknown) {
     }
     const rawCode = data.code ?? data.meta?.code
     return {
-      message: data.message ?? error.message,
+      message: friendlyFallbackMessage(data.message ?? error.message),
       code: rawCode != null ? String(rawCode) : undefined,
       service: data.service ?? data.meta?.service,
     }
   }
-  if (error instanceof Error) return { message: error.message }
+  if (error instanceof Error) return { message: friendlyFallbackMessage(error.message) }
   return { message: "Something went wrong." }
 }

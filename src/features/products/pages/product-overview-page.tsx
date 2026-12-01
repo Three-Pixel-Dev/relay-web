@@ -20,7 +20,7 @@ import { downloadProductFile } from "@/shared/services/product.service"
 import { useUiStore } from "@/shared/stores/ui.store"
 import type { ProductFile } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
-import { formatDate, money, pagesCount, pluralize, productName } from "@/util/format"
+import { formatDate, money, pluralize, productName, productPages } from "@/util/format"
 
 const FILE_TYPE_LABELS: Record<string, string> = {
   pdf_letter: "PDF Letter",
@@ -138,7 +138,7 @@ export function ProductOverviewPage() {
           <h3>Files</h3>
           <p className="mt-2.5 text-[13px] text-muted-foreground">
             {product.structure.length
-              ? `${pluralize(product.structure.length, "section")} · ${pluralize(product.words, "word")} · ${pluralize(pagesCount(product.words, product.structure.length), "page")}`
+              ? `${pluralize(product.structure.length, "section")} · ${pluralize(product.words, "word")} · ${pluralize(productPages(product), "page")}`
               : "Exports (PDF, EPUB, DOCX, Mockups) are generated in the Ready step."}
           </p>
           {files.length > 0 ? (

@@ -252,7 +252,7 @@ export function BuildPage() {
               </p>
             )}
           </div>
-          {product.pocket ? (
+          {product.pocket && product.profile?.viable !== false ? (
             <div className={cn(cardClass, "mb-3.5")}>
               <h3>Pocket</h3>
               <p className="mt-2 text-[13px] text-muted-foreground">{product.pocket.h}</p>

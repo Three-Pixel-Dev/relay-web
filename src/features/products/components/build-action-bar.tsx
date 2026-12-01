@@ -148,7 +148,9 @@ export function BuildActionBar({ product, catalog }: BuildActionBarProps) {
     return (
       <div className={actionBarClass}>
         <span className={hintClass}>
-          {nonTeachable ? "Add teachable sources to continue." : "Add more sources or continue anyway."}
+          {nonTeachable
+            ? "Add a real content source (not an invoice, receipt, or CV) to continue."
+            : "Add more sources or continue anyway."}
         </span>
         <button
           type="button"
@@ -215,39 +217,34 @@ export function BuildActionBar({ product, catalog }: BuildActionBarProps) {
   }
 
   if (step.status === "review") {
-    if (i === 0 && product.profile) {
-      const notViable =
-        product.profile.viable === false ||
-        /no viable|not viable|cannot support a paid/i.test(product.profile.verdict || "")
-      if (notViable) {
-        return (
-          <div className={actionBarClass}>
-            <span className={hintClass}>
-              These sources cannot support a paid product yet. Add more sources to continue.
-            </span>
-            <button
-              type="button"
-              className={protoBtn()}
-              onClick={() =>
-                openSourceDialog({
-                  sources: product.sources,
-                  onChange: (sources) => {
-                    const added = sources.filter(
-                      (s) => !product.sources.some((p) => p.id === s.id)
-                    )
-                    if (added.length) {
-                      followThreadToEnd()
-                      addSources.mutate({ id: product.id, sources: added })
-                    }
-                  },
-                })
-              }
-            >
-              <Paperclip className="size-3.5" /> Add sources
-            </button>
-          </div>
-        )
-      }
+    if (i === 0 && product.profile && product.profile.viable === false) {
+      return (
+        <div className={actionBarClass}>
+          <span className={hintClass}>
+            These sources cannot support a paid product yet. Add a real content source to continue.
+          </span>
+          <button
+            type="button"
+            className={protoBtn()}
+            onClick={() =>
+              openSourceDialog({
+                sources: product.sources,
+                onChange: (sources) => {
+                  const added = sources.filter(
+                    (s) => !product.sources.some((p) => p.id === s.id)
+                  )
+                  if (added.length) {
+                    followThreadToEnd()
+                    addSources.mutate({ id: product.id, sources: added })
+                  }
+                },
+              })
+            }
+          >
+            <Paperclip className="size-3.5" /> Add sources
+          </button>
+        </div>
+      )
     }
     if (i === 1) {
       const hasPocket = Boolean(product.pocket)
@@ -372,13 +369,16 @@ export function BuildActionBar({ product, catalog }: BuildActionBarProps) {
           : null
   const service = need ? catalog.services.find((item) => item.id === need) : undefined
   const missing = Boolean(need && !connected(need))
+  const hasLastError = Boolean(product.lastError?.message)
 
   return (
     <div className={actionBarClass}>
-      <span className={hintClass}>
+      <span className={cn(hintClass, hasLastError && !missing && "text-destructive")}>
         {missing
           ? `Relay needs your ${service?.name} key for this step.`
-          : `Relay will do step ${i + 1}: ${catalog.buildSteps[i].toLowerCase()}.`}
+          : hasLastError
+            ? product.lastError?.message
+            : `Relay will do step ${i + 1}: ${catalog.buildSteps[i].toLowerCase()}.`}
       </span>
       <button
         type="button"
@@ -401,20 +401,27 @@ export function BuildActionBar({ product, catalog }: BuildActionBarProps) {
           Add {service.name} key
         </button>
       ) : (
-        <button
-          type="button"
-          className={protoBtn()}
-          disabled={proceed.isPending}
-          onClick={() => {
-            if (proceed.isPending) return
-            followThreadToEnd()
-            proceed.mutate(product.id, {
-              onError: (err) => showToast(apiError(err).message),
-            })
-          }}
-        >
-          <Bolt className="size-4" /> Proceed
-        </button>
+        <>
+          {product.lastError?.code === "AUTH" ? (
+            <Link to={ROUTES.connections} className={protoBtn({ variant: "soft" })}>
+              Open Connections
+            </Link>
+          ) : null}
+          <button
+            type="button"
+            className={protoBtn()}
+            disabled={proceed.isPending}
+            onClick={() => {
+              if (proceed.isPending) return
+              followThreadToEnd()
+              proceed.mutate(product.id, {
+                onError: (err) => showToast(apiError(err).message),
+              })
+            }}
+          >
+            <Bolt className="size-4" /> {hasLastError ? "Retry" : "Proceed"}
+          </button>
+        </>
       )}
     </div>
   )

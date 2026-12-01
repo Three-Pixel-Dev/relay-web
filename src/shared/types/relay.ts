@@ -98,7 +98,7 @@ export interface SourceItem {
 }
 
 export interface SourceProfile {
-  read: { videos: number; docs: number; passages: number }
+  read: { videos: number; docs: number; posts?: number; passages: number }
   niche: string
   transformation: string
   themes: { t: string; d: string; level: string; hits?: number }[]
@@ -108,6 +108,13 @@ export interface SourceProfile {
   viable?: boolean
 }
 
+export interface MarketResearchCoverage {
+  etsy: boolean
+  google: boolean
+  trends: boolean
+  unavailable: string[]
+}
+
 export interface Pocket {
   id: string
   h: string
@@ -115,7 +122,16 @@ export interface Pocket {
   niche: string
   know: string
   prob: string
-  scores: { pain: number; worse: number; power: number; speed: number }
+  scores: {
+    pain: number
+    worse: number
+    power: number
+    speed: number
+    painWhy?: string | null
+    worseWhy?: string | null
+    powerWhy?: string | null
+    speedWhy?: string | null
+  }
   src: string[]
   rec?: boolean
   grounded?: boolean
@@ -220,16 +236,19 @@ export interface Product {
   mode: BuildMode
   forElse: boolean
   client: string
+  authorName?: string
   partnerId: string | null
   sources: SourceItem[]
   profile: SourceProfile | null
   orders: Order[]
   pockets: Pocket[]
   pocket: Pocket | null
+  marketCoverage?: MarketResearchCoverage | null
   type: string | null
   typePriceSuggestions?: Record<string, TypePriceSuggestion>
   structure: ManuscriptSection[]
   words: number
+  pageCount?: number | null
   brand: ProductBrand | null
   files?: ProductFile[]
   stage: ProductStage
@@ -245,6 +264,7 @@ export interface Product {
   pricingAvailable?: boolean
   pricingMessage?: string | null
   qualityWarning?: string | null
+  lastError?: { code: string; message: string } | null
   cancelled?: boolean
   created: string
   updated: string

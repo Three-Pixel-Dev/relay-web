@@ -1,7 +1,9 @@
+import { ExternalLink } from "lucide-react"
 import { useState } from "react"
 
 import { Spin } from "@/components/common/spin"
 import { fieldClass, kvClass, labelClass, protoBtn } from "@/lib/proto"
+import { SERVICE_KEY_HELP } from "@/shared/catalog/relay-catalog"
 import { startGmailConnect } from "@/shared/services/gmail.service"
 import { startPinterestConnect } from "@/shared/services/pinterest.service"
 import { startReachConnect, type ReachPlatform } from "@/shared/services/reach.service"
@@ -68,6 +70,7 @@ function ConnectModalBody({ service }: ConnectModalBodyProps) {
   const closeModal = useUiStore((state) => state.closeModal)
   const showToast = useUiStore((state) => state.showToast)
   const [keyValue, setKeyValue] = useState("")
+  const [error, setError] = useState<string | null>(null)
   const [redirecting, setRedirecting] = useState(false)
 
   const can =
@@ -128,10 +131,11 @@ function ConnectModalBody({ service }: ConnectModalBodyProps) {
   }
 
   function finish(label: string, credential?: string) {
+    setError(null)
     connect.mutate(
       { id: service.id, label, credential },
       {
-        onError: (error) => showToast(apiError(error).message),
+        onError: (err) => setError(apiError(err).message),
         onSuccess: () => {
           closeModal()
           showToast(`${service.name} connected.`)
@@ -214,9 +218,38 @@ function ConnectModalBody({ service }: ConnectModalBodyProps) {
                       : "sk-…"
           }
           value={keyValue}
-          onChange={(event) => setKeyValue(event.target.value)}
+          onChange={(event) => {
+            setKeyValue(event.target.value)
+            if (error) setError(null)
+          }}
         />
+        {error ? (
+          <p role="alert" className="mt-1.5 text-[12.5px] font-medium text-destructive">
+            {error}
+          </p>
+        ) : null}
       </div>
+      {SERVICE_KEY_HELP[service.id] ? (
+        <div className="mt-3 rounded-lg border border-border bg-muted/60 p-3 text-[12px] text-muted-foreground">
+          <div className="flex items-center justify-between gap-2">
+            <b className="text-foreground">Where do I get this key?</b>
+            <a
+              href={SERVICE_KEY_HELP[service.id].url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+            >
+              {SERVICE_KEY_HELP[service.id].linkLabel}
+              <ExternalLink className="size-3" />
+            </a>
+          </div>
+          <ol className="mt-1.5 list-decimal space-y-1 pl-4 leading-relaxed">
+            {SERVICE_KEY_HELP[service.id].steps.map((stepText) => (
+              <li key={stepText}>{stepText}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
       <div className={actionsClass}>
         <button type="button" className={protoBtn({ variant: "ghost" })} onClick={closeModal}>
           Cancel
@@ -228,17 +261,17 @@ function ConnectModalBody({ service }: ConnectModalBodyProps) {
           onClick={() => {
             const trimmed = keyValue.trim()
             if (trimmed.length < 6) {
-              showToast("Paste a key first.")
+              setError("Paste a key first.")
               return
             }
             if ((service.id === "llm" || service.id === "img") && trimmed.startsWith("sk-")) {
-              showToast(
+              setError(
                 "Requires a Google Gemini API key (AIza… or AQ.…), not an OpenAI sk-… key."
               )
               return
             }
             if (service.id === "higgsfield" && !trimmed.includes(":") && !trimmed.includes("/")) {
-              showToast("Paste KEY_ID:KEY_SECRET from the Higgsfield Console.")
+              setError("Paste KEY_ID:KEY_SECRET from the Higgsfield Console.")
               return
             }
             const label =
