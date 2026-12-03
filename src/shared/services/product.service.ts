@@ -172,6 +172,8 @@ export interface PublishToWhopInput {
   headline?: string
   description?: string
   affiliatePercent?: number
+  /** Base64 PNG of the template cover, sent only when no generated cover image exists. */
+  templateCoverPng?: string
 }
 
 export interface SaveWhopDraftInput {

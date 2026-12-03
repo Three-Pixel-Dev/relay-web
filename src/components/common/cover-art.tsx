@@ -96,19 +96,7 @@ export function CoverArt({ palette, variant, title, imageUrl }: CoverArtProps) {
   return svgFallback
 }
 
-function CoverArtSvg({
-  palette,
-  variant,
-  title,
-}: {
-  palette: Palette
-  variant: number
-  title: string
-}) {
-  useEffect(() => {
-    ensureGoogleFontLoaded(palette.display)
-  }, [palette.display])
-
+function templateCoverLayout(palette: Palette, variant: number, title: string) {
   const [page, ink, acc, tint] = palette.cols
   const words = title.split(" ")
   const lines: string[] = []
@@ -124,8 +112,103 @@ function CoverArtSvg({
   if (current.trim()) lines.push(current.trim())
   const bg = variant === 1 ? ink : page
   const textFill = variant === 1 ? page : ink
-  const anchor = variant === 2 ? "middle" : "start"
+  const anchor: "middle" | "start" = variant === 2 ? "middle" : "start"
   const x = variant === 2 ? 150 : 24
+  return { page, ink, acc, tint, lines, bg, textFill, anchor, x }
+}
+
+/**
+ * Renders the template cover (the same art as the SVG preview) to a PNG so it can be
+ * uploaded to Whop when no generated cover image exists. Returns base64 without a data: prefix.
+ */
+export async function renderTemplateCoverPng(
+  palette: Palette,
+  variant: number,
+  title: string,
+  scale = 3
+): Promise<string> {
+  const { ink, acc, tint, lines, bg, textFill, anchor, x } = templateCoverLayout(
+    palette,
+    variant,
+    title
+  )
+  const displayFont = `"${palette.display}", Georgia, serif`
+  ensureGoogleFontLoaded(palette.display)
+  try {
+    await document.fonts.load(`700 20px "${palette.display}"`)
+  } catch {
+    // Fall back to Georgia/serif if the web font can't load.
+  }
+
+  const canvas = document.createElement("canvas")
+  canvas.width = 300 * scale
+  canvas.height = 400 * scale
+  const ctx = canvas.getContext("2d")
+  if (!ctx) throw new Error("Canvas is not supported in this browser.")
+  ctx.scale(scale, scale)
+
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, 300, 400)
+  if (variant === 0) {
+    ctx.fillStyle = acc
+    ctx.fillRect(0, 260, 300, 140)
+    ctx.fillStyle = tint
+    ctx.beginPath()
+    ctx.arc(230, 300, 46, 0, Math.PI * 2)
+    ctx.fill()
+  } else if (variant === 1) {
+    ctx.globalAlpha = 0.9
+    ctx.fillStyle = acc
+    ctx.beginPath()
+    ctx.arc(150, 290, 90, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.globalAlpha = 1
+    ctx.fillStyle = tint
+    ctx.fillRect(24, 360, 120, 6)
+  } else {
+    ctx.fillStyle = tint
+    ctx.beginPath()
+    ctx.roundRect(24, 200, 252, 160, 12)
+    ctx.fill()
+    ctx.strokeStyle = acc
+    ctx.lineWidth = 6
+    ctx.stroke(new Path2D("M60 330c40-60 80-60 120-10s60 30 76 10"))
+  }
+
+  ctx.textAlign = anchor === "middle" ? "center" : "left"
+  ctx.textBaseline = "alphabetic"
+  ctx.fillStyle = textFill
+  ctx.font = `700 20px ${displayFont}`
+  lines.slice(0, 4).forEach((line, index) => ctx.fillText(line, x, 70 + index * 26))
+
+  ctx.globalAlpha = 0.8
+  ctx.fillStyle = variant === 1 ? tint : ink
+  ctx.font = "10px sans-serif"
+  ctx.fillText("A RELAYGUY-BUILT GUIDE", x, 380)
+  ctx.globalAlpha = 1
+
+  const dataUrl = canvas.toDataURL("image/png")
+  return dataUrl.slice(dataUrl.indexOf(",") + 1)
+}
+
+function CoverArtSvg({
+  palette,
+  variant,
+  title,
+}: {
+  palette: Palette
+  variant: number
+  title: string
+}) {
+  useEffect(() => {
+    ensureGoogleFontLoaded(palette.display)
+  }, [palette.display])
+
+  const { ink, acc, tint, lines, bg, textFill, anchor, x } = templateCoverLayout(
+    palette,
+    variant,
+    title
+  )
 
   return (
     <svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" className="block size-full">

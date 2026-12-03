@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { ArrowRight, ExternalLink, RefreshCw, Save } from "lucide-react"
 import { Link, Navigate, useParams } from "react-router"
 
-import { CoverArt, PosterLite } from "@/components/common/cover-art"
+import { CoverArt, PosterLite, renderTemplateCoverPng } from "@/components/common/cover-art"
 import { Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
@@ -59,6 +59,7 @@ export function PublishPage() {
   const [pendingSuggestion, setPendingSuggestion] = useState<ListingDraftResponse | null>(null)
   const [aiError, setAiError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [isRenderingCover, setIsRenderingCover] = useState(false)
 
   const hydratedProductRef = useRef<string | null>(null)
   const editVersionRef = useRef(0)
@@ -110,6 +111,10 @@ export function PublishPage() {
   const descriptionTooLong = description.trim().length > maxIntroLength
   const draftLoaded = Boolean(whopDraft) && !draftLoadError
   const hasCoverImage = Boolean(whopDraft?.hasCoverImage)
+  // Without a generated cover image, the preview shows the template cover; publish uploads that same art.
+  const canUseTemplateCover = Boolean(product.brand && palette)
+  const hasPublishableCover = hasCoverImage || canUseTemplateCover
+  const brand = product.brand
 
   const canSaveDraft =
     !checkoutUrl &&
@@ -124,7 +129,8 @@ export function PublishPage() {
     isConnected &&
     hasFiles &&
     draftLoaded &&
-    hasCoverImage &&
+    hasPublishableCover &&
+    !isRenderingCover &&
     !isDraftLoading &&
     priceValid &&
     affiliateState.valid &&
@@ -210,8 +216,20 @@ export function PublishPage() {
     )
   }
 
-  function handlePublish() {
+  async function handlePublish() {
     if (!canPublish) return
+    let templateCoverPng: string | undefined
+    if (!hasCoverImage && brand && palette) {
+      setIsRenderingCover(true)
+      try {
+        templateCoverPng = await renderTemplateCoverPng(palette, brand.cover, previewTitle)
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : "Could not render the cover image.")
+        return
+      } finally {
+        setIsRenderingCover(false)
+      }
+    }
     publish.mutate(
       {
         id,
@@ -220,6 +238,7 @@ export function PublishPage() {
         headline: headline.trim() || undefined,
         description: description.trim() || undefined,
         affiliatePercent: affiliateState.value,
+        templateCoverPng,
       },
       {
         onSuccess: () => {
@@ -394,7 +413,7 @@ export function PublishPage() {
         Open connections
       </Link>
     </div>
-  ) : whopDraft && !whopDraft.hasCoverImage ? (
+  ) : whopDraft && !hasPublishableCover ? (
     <div className={noteClass}>
       A cover image is required before publishing so the Whop listing matches your preview.{" "}
       <Link to={ROUTES.build(product.id)} className="font-bold text-primary">
@@ -598,7 +617,7 @@ export function PublishPage() {
             disabled={!canPublish || publish.isPending}
             onClick={handlePublish}
           >
-            {publish.isPending ? <Spin /> : null}{" "}
+            {publish.isPending || isRenderingCover ? <Spin /> : null}{" "}
             {whopDraft?.incompleteSetup ? "Retry publish" : "Approve & Publish to Whop"}
           </button>
         </div>
