@@ -294,7 +294,7 @@ export const CHANNELS: ChannelCatalogItem[] = [
     id: "seo",
     name: "Marketplace search",
     needs: [],
-    desc: "Relay rewrites your title, tags and price from what buyers type, tests two titles for 14 days, keeps the winner.",
+    desc: "Relay rewrites your title, tags and price from what buyers type, tests two titles across a timed window, keeps the winner.",
     did: "Title B is winning (+31% views). Switching all listings to it on Sunday.",
     nums: [
       ["Listing views", "412"],

@@ -238,6 +238,8 @@ export interface ChannelState {
   setting?: boolean
   week?: number
   clicks?: number
+  /** Live status from channel settings (e.g. title A/B progress). */
+  note?: string | null
 }
 
 export interface PromoVideo {
