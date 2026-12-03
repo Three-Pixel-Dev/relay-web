@@ -60,6 +60,9 @@ function bestChannelLabel(
 }
 
 function channelStatusNote(state: ChannelState) {
+  if (state.note?.trim()) {
+    return state.note.trim()
+  }
   if (state.week && state.week > 0) {
     return `Week ${state.week} approved. Numbers appear when platforms report them.`
   }
