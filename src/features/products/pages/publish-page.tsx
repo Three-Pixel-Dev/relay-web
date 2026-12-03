@@ -110,7 +110,6 @@ export function PublishPage() {
   const descriptionTooLong = description.trim().length > maxIntroLength
   const draftLoaded = Boolean(whopDraft) && !draftLoadError
   const hasCoverImage = Boolean(whopDraft?.hasCoverImage)
-  const buyerOAuthReady = Boolean(whopDraft?.buyerOAuthConfigured)
 
   const canSaveDraft =
     !checkoutUrl &&
@@ -126,7 +125,7 @@ export function PublishPage() {
     hasFiles &&
     draftLoaded &&
     hasCoverImage &&
-    buyerOAuthReady &&
+    whopDraft?.nativeDeliveryBlockedReason === null &&
     !isDraftLoading &&
     priceValid &&
     affiliateState.valid &&
@@ -336,14 +335,21 @@ export function PublishPage() {
         purchase and download their files. Sales appear on your product overview as Whop reports
         them.
       </p>
-      <a
-        href={checkoutUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="mt-3 inline-flex items-center gap-1.5 break-all text-[13.5px] font-semibold text-success"
-      >
-        {checkoutUrl} <ExternalLink className="size-3" />
-      </a>
+      <div className="mt-3 text-[13px]">
+        <span className="block font-semibold text-foreground">Product page</span>
+        <span className="text-muted-foreground">Link unavailable in Relay.</span>
+      </div>
+      <div className="mt-3 text-[13px]">
+        <span className="block font-semibold text-foreground">Checkout</span>
+        <a
+          href={checkoutUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 break-all text-[13.5px] font-semibold text-success"
+        >
+          {checkoutUrl} <ExternalLink className="size-3" />
+        </a>
+      </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span>
           Affiliate setting:{" "}
@@ -389,11 +395,13 @@ export function PublishPage() {
         Open connections
       </Link>
     </div>
-  ) : whopDraft && !whopDraft.buyerOAuthConfigured ? (
+  ) : whopDraft?.nativeDeliveryBlockedReason ? (
     <div className={noteClass}>
-      Whop buyer sign-in (<code>WHOP_OAUTH_CLIENT_ID</code> and callback URL) is not configured on
-      this server yet. Configure buyer OAuth before publishing so buyers can verify their purchase
-      and download files.
+      {whopDraft.nativeDeliveryBlockedReason}
+    </div>
+  ) : whopDraft && whopDraft.nativeDeliveryBlockedReason === undefined ? (
+    <div className={noteClass}>
+      Publishing availability could not be verified. Refresh the page or contact support.
     </div>
   ) : whopDraft && !whopDraft.hasCoverImage ? (
     <div className={noteClass}>
@@ -419,9 +427,8 @@ export function PublishPage() {
         </button>
       </div>
       <p className="mt-2.5 mb-4 text-[13px] text-muted-foreground">
-        Edit and save your listing before publishing. Relay uploads your cover and sample page,
-        creates the Whop product and one-time checkout link, and verifies buyers with Whop sign-in
-        before serving files.
+        Edit and save your listing. Publishing will be available when Whop-hosted file delivery
+        is supported.
       </p>
       {blocker}
       {draftLoadError ? (
@@ -434,9 +441,8 @@ export function PublishPage() {
           <strong>Incomplete Whop setup:</strong> Product{" "}
           <code>{whopDraft.externalProductId}</code> was created on Whop, but checkout plan setup
           did not finish.
-          {whopDraft.lastPublishError ? ` Last error: ${whopDraft.lastPublishError}` : ""} Clicking{" "}
-          <strong>Retry publish</strong> will update the existing product without creating a
-          duplicate.
+          {whopDraft.lastPublishError ? ` Last error: ${whopDraft.lastPublishError}` : ""} Publishing
+          and retries are unavailable until Whop-hosted file delivery is supported.
         </div>
       ) : null}
       {aiError ? (
