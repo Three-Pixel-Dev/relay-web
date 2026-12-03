@@ -249,7 +249,6 @@ export interface WhopDraftResponse {
   whopDescriptionLimit: number
   whopDescriptionMaxIntroLength: number
   buyerOAuthConfigured: boolean
-  nativeDeliveryBlockedReason: string | null
 }
 
 export interface PublishState {

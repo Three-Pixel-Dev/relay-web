@@ -110,6 +110,7 @@ export function PublishPage() {
   const descriptionTooLong = description.trim().length > maxIntroLength
   const draftLoaded = Boolean(whopDraft) && !draftLoadError
   const hasCoverImage = Boolean(whopDraft?.hasCoverImage)
+  const buyerOAuthReady = Boolean(whopDraft?.buyerOAuthConfigured)
 
   const canSaveDraft =
     !checkoutUrl &&
@@ -125,7 +126,7 @@ export function PublishPage() {
     hasFiles &&
     draftLoaded &&
     hasCoverImage &&
-    whopDraft?.nativeDeliveryBlockedReason === null &&
+    buyerOAuthReady &&
     !isDraftLoading &&
     priceValid &&
     affiliateState.valid &&
@@ -395,13 +396,11 @@ export function PublishPage() {
         Open connections
       </Link>
     </div>
-  ) : whopDraft?.nativeDeliveryBlockedReason ? (
+  ) : whopDraft && !whopDraft.buyerOAuthConfigured ? (
     <div className={noteClass}>
-      {whopDraft.nativeDeliveryBlockedReason}
-    </div>
-  ) : whopDraft && whopDraft.nativeDeliveryBlockedReason === undefined ? (
-    <div className={noteClass}>
-      Publishing availability could not be verified. Refresh the page or contact support.
+      Whop buyer sign-in (<code>WHOP_OAUTH_CLIENT_ID</code> and callback URL) is not configured on
+      this server yet. Configure buyer OAuth before publishing so buyers can verify their purchase
+      and download files.
     </div>
   ) : whopDraft && !whopDraft.hasCoverImage ? (
     <div className={noteClass}>
@@ -427,8 +426,9 @@ export function PublishPage() {
         </button>
       </div>
       <p className="mt-2.5 mb-4 text-[13px] text-muted-foreground">
-        Edit and save your listing. Publishing will be available when Whop-hosted file delivery
-        is supported.
+        Edit and save your listing before publishing. Relay uploads your cover and sample page,
+        creates the Whop product and one-time checkout link, and verifies buyers with Whop sign-in
+        before serving files.
       </p>
       {blocker}
       {draftLoadError ? (
@@ -441,8 +441,8 @@ export function PublishPage() {
           <strong>Incomplete Whop setup:</strong> Product{" "}
           <code>{whopDraft.externalProductId}</code> was created on Whop, but checkout plan setup
           did not finish.
-          {whopDraft.lastPublishError ? ` Last error: ${whopDraft.lastPublishError}` : ""} Publishing
-          and retries are unavailable until Whop-hosted file delivery is supported.
+          {whopDraft.lastPublishError ? ` Last error: ${whopDraft.lastPublishError}` : ""} Review
+          the setup before retrying.
         </div>
       ) : null}
       {aiError ? (
