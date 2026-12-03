@@ -221,7 +221,34 @@ export interface Listing {
 export interface ListingDraftResponse {
   title: string
   headline: string
+  description?: string | null
   price: number
+}
+
+export interface WhopDraftResponse {
+  title: string
+  headline: string
+  description: string
+  price: number | null
+  currency: string
+  affiliatePercent: number
+  hasSavedDraft: boolean
+  isLive: boolean
+  checkoutUrl: string | null
+  externalProductId: string | null
+  affiliateVerified: boolean | null
+  incompleteSetup: boolean
+  lastPublishError: string | null
+  sections: string[]
+  sampleTitle: string | null
+  sampleExcerpt: string | null
+  sampleNote: string | null
+  coverImageUrl: string | null
+  hasCoverImage: boolean
+  whopDescriptionPreview: string
+  whopDescriptionLimit: number
+  whopDescriptionMaxIntroLength: number
+  buyerOAuthConfigured: boolean
 }
 
 export interface PublishState {

@@ -14,6 +14,7 @@ import {
   deleteProduct,
   generateListingDraft,
   getProduct,
+  getWhopDraft,
   listProducts,
   patchProductPocket,
   patchProductType,
@@ -26,12 +27,14 @@ import {
   removeSection,
   renameProduct,
   resumeProduct,
+  saveWhopDraft,
   schedulePromote,
   startPromote,
   suggestProductChange,
   turnOffDistributeChannel,
   turnOnDistributeChannel,
   updateBrand,
+  type SaveWhopDraftInput,
 } from "@/shared/services/product.service"
 import type { PublishToWhopInput } from "@/shared/services/product.service"
 import { useUiStore } from "@/shared/stores/ui.store"
@@ -368,6 +371,24 @@ export function useSuggestProductMutation() {
   )
 }
 
+export function useWhopDraftQuery(id: string) {
+  return useQuery({
+    queryKey: [...productKeys.detail(id), "whop-draft"] as const,
+    queryFn: () => getWhopDraft(id),
+    enabled: Boolean(id),
+  })
+}
+
+export function useSaveWhopDraftMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...input }: { id: string } & SaveWhopDraftInput) => saveWhopDraft(id, input),
+    onSuccess: (draft, vars) => {
+      queryClient.setQueryData([...productKeys.detail(vars.id), "whop-draft"], draft)
+    },
+  })
+}
+
 export function useListingDraftMutation() {
   return useMutation({
     mutationFn: (id: string) => generateListingDraft(id),
@@ -375,9 +396,16 @@ export function useListingDraftMutation() {
 }
 
 export function useWhopPublishMutation() {
-  return useProductMutation(({ id, ...input }: { id: string } & PublishToWhopInput) =>
-    publishToWhop(id, input)
-  )
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...input }: { id: string } & PublishToWhopInput) =>
+      publishToWhop(id, input),
+    onSuccess: (product, vars) => {
+      queryClient.setQueryData(productKeys.detail(product.id), product)
+      void queryClient.invalidateQueries({ queryKey: [...productKeys.detail(vars.id), "whop-draft"] })
+      void queryClient.invalidateQueries({ queryKey: productKeys.lists() })
+    },
+  })
 }
 
 export function useDistributeChannelOnMutation() {

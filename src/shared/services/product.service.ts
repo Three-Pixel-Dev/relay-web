@@ -5,6 +5,7 @@ import type {
   Product,
   ProductSelectionResponse,
   SourceItem,
+  WhopDraftResponse,
 } from "@/shared/types/relay"
 
 export async function listProducts() {
@@ -169,7 +170,27 @@ export interface PublishToWhopInput {
   price: number
   title?: string
   headline?: string
+  description?: string
   affiliatePercent?: number
+}
+
+export interface SaveWhopDraftInput {
+  price?: number
+  currency?: string
+  title?: string
+  headline?: string
+  description?: string
+  affiliatePercent?: number
+}
+
+export async function getWhopDraft(id: string) {
+  const { data } = await apiClient.get<WhopDraftResponse>(`/whop/products/${id}/draft`)
+  return data
+}
+
+export async function saveWhopDraft(id: string, input: SaveWhopDraftInput) {
+  const { data } = await apiClient.put<WhopDraftResponse>(`/whop/products/${id}/draft`, input)
+  return data
 }
 
 export async function generateListingDraft(id: string) {

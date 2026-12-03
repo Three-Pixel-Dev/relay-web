@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { ArrowRight, ExternalLink, RefreshCw } from "lucide-react"
+import { ArrowRight, ExternalLink, RefreshCw, Save } from "lucide-react"
 import { Link, Navigate, useParams } from "react-router"
 
 import { CoverArt, PosterLite } from "@/components/common/cover-art"
@@ -12,51 +12,88 @@ import { useCatalogQuery } from "@/shared/queries/catalog.query"
 import {
   useListingDraftMutation,
   useProductQuery,
+  useSaveWhopDraftMutation,
+  useWhopDraftQuery,
   useWhopPublishMutation,
 } from "@/shared/queries/product.query"
 import { useWorkspaceQuery } from "@/shared/queries/workspace.query"
 import { useUiStore } from "@/shared/stores/ui.store"
+import type { ListingDraftResponse } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
 import { money, productName } from "@/util/format"
+
+function parseAffiliateInput(raw: string): { valid: boolean; value: number; error: string | null } {
+  const trimmed = raw.trim()
+  if (trimmed === "") {
+    return { valid: true, value: 0, error: null }
+  }
+  const num = Number(trimmed)
+  if (!Number.isFinite(num) || num < 0 || num > 100) {
+    return { valid: false, value: 0, error: "Affiliate commission must be a number between 0 and 100." }
+  }
+  return { valid: true, value: num, error: null }
+}
 
 export function PublishPage() {
   const { id = "" } = useParams()
   const { data: product, isLoading } = useProductQuery(id)
+  const {
+    data: whopDraft,
+    isLoading: isDraftLoading,
+    error: draftLoadError,
+    refetch: refetchDraft,
+  } = useWhopDraftQuery(id)
   const { data: catalog } = useCatalogQuery()
   const { data: workspace } = useWorkspaceQuery()
   const publish = useWhopPublishMutation()
-  const draft = useListingDraftMutation()
+  const saveDraft = useSaveWhopDraftMutation()
+  const aiSuggest = useListingDraftMutation()
   const showToast = useUiStore((state) => state.showToast)
 
   const [price, setPrice] = useState("")
   const [title, setTitle] = useState("")
   const [headline, setHeadline] = useState("")
-  const [affiliate, setAffiliate] = useState("30")
-  const seededRef = useRef<string | null>(null)
-  const editedRef = useRef(false)
+  const [description, setDescription] = useState("")
+  const [affiliate, setAffiliate] = useState("0")
+  const [hasUnsavedEdits, setHasUnsavedEdits] = useState(false)
+  const [pendingSuggestion, setPendingSuggestion] = useState<ListingDraftResponse | null>(null)
+  const [aiError, setAiError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
-  const checkoutUrl = product?.publish.live.whop
+  const hydratedProductRef = useRef<string | null>(null)
+  const editVersionRef = useRef(0)
+  const aiRequestSeqRef = useRef(0)
+  const saveRequestSeqRef = useRef(0)
 
+  // Hydrate persisted draft once per product without ever triggering AI on mount/revisit
+  // or overwriting edits typed by the user.
   useEffect(() => {
-    if (!product || !id || checkoutUrl) return
-    if (seededRef.current === product.id) return
-    seededRef.current = product.id
-
-    draft.mutate(id, {
-      onSuccess: (res) => {
-        if (editedRef.current) return
-        if (res.price != null && Number.isFinite(res.price)) {
-          setPrice(String(res.price))
-        }
-        if (res.title) setTitle(res.title)
-        if (res.headline) setHeadline(res.headline)
-      },
-    })
-  }, [product?.id, id, checkoutUrl])
+    if (!product || !whopDraft) return
+    if (hydratedProductRef.current === product.id) return
+    if (editVersionRef.current > 0) {
+      hydratedProductRef.current = product.id
+      return
+    }
+    hydratedProductRef.current = product.id
+    setTitle(whopDraft.title ?? "")
+    setHeadline(whopDraft.headline ?? "")
+    setDescription(whopDraft.description ?? "")
+    setPrice(whopDraft.price != null && Number.isFinite(whopDraft.price) ? String(whopDraft.price) : "")
+    setAffiliate(
+      whopDraft.affiliatePercent != null && Number.isFinite(whopDraft.affiliatePercent)
+        ? String(whopDraft.affiliatePercent)
+        : "0"
+    )
+    setHasUnsavedEdits(false)
+    setPendingSuggestion(null)
+    setAiError(null)
+    setSaveError(null)
+  }, [product?.id, whopDraft])
 
   if (isLoading || !catalog) return null
   if (!product) return <Navigate to={ROUTES.products} replace />
 
+  const checkoutUrl = product.publish.live.whop || whopDraft?.checkoutUrl || null
   const isConnected = Boolean(workspace?.services.whop)
   const hasFiles = (product.files ?? []).length > 0
   const typeSuggestionPrice = product.type
@@ -66,39 +103,132 @@ export function PublishPage() {
   const palette = product.brand ? resolveBrandPalette(product.brand, catalog.palettes) : null
 
   const parsedPrice = Number(price)
-  const parsedAffiliate = affiliate.trim() === "" ? 30 : Number(affiliate)
-  const canPublish =
-    isConnected && hasFiles && Number.isFinite(parsedPrice) && parsedPrice >= 1 && !draft.isPending
+  const priceValid = price.trim() !== "" && Number.isFinite(parsedPrice) && parsedPrice >= 1
+  const affiliateState = parseAffiliateInput(affiliate)
+  const descriptionLimit = whopDraft?.whopDescriptionLimit ?? 1500
+  const maxIntroLength = whopDraft?.whopDescriptionMaxIntroLength ?? descriptionLimit
+  const descriptionTooLong = description.trim().length > maxIntroLength
+  const draftLoaded = Boolean(whopDraft) && !draftLoadError
+  const hasCoverImage = Boolean(whopDraft?.hasCoverImage)
+  const buyerOAuthReady = Boolean(whopDraft?.buyerOAuthConfigured)
 
-  function handleRewrite() {
-    if (draft.isPending) return
-    editedRef.current = false
-    draft.mutate(id, {
+  const canSaveDraft =
+    !checkoutUrl &&
+    draftLoaded &&
+    !isDraftLoading &&
+    !saveDraft.isPending &&
+    affiliateState.valid &&
+    !descriptionTooLong &&
+    (price.trim() === "" || priceValid)
+
+  const canPublish =
+    isConnected &&
+    hasFiles &&
+    draftLoaded &&
+    hasCoverImage &&
+    buyerOAuthReady &&
+    !isDraftLoading &&
+    priceValid &&
+    affiliateState.valid &&
+    !descriptionTooLong &&
+    !aiSuggest.isPending &&
+    !saveDraft.isPending
+
+  function markEdited() {
+    editVersionRef.current += 1
+    setHasUnsavedEdits(true)
+    setSaveError(null)
+  }
+
+  function applySuggestion(res: ListingDraftResponse) {
+    editVersionRef.current += 1
+    if (res.price != null && Number.isFinite(res.price)) {
+      setPrice(String(res.price))
+    }
+    if (res.title) setTitle(res.title)
+    if (res.headline) setHeadline(res.headline)
+    if (res.description) setDescription(res.description)
+    setHasUnsavedEdits(true)
+    setPendingSuggestion(null)
+    showToast("AI suggestion applied. Review and save or publish when ready.")
+  }
+
+  function handleRequestAiSuggestion() {
+    if (aiSuggest.isPending || checkoutUrl) return
+    setAiError(null)
+    const seq = ++aiRequestSeqRef.current
+    const startEditVersion = editVersionRef.current
+
+    aiSuggest.mutate(id, {
       onSuccess: (res) => {
-        if (res.price != null && Number.isFinite(res.price)) {
-          setPrice(String(res.price))
+        // Ignore stale AI response if another request started later.
+        if (seq !== aiRequestSeqRef.current) return
+        const userEditedDuringOrBefore = hasUnsavedEdits || editVersionRef.current !== startEditVersion
+        if (userEditedDuringOrBefore || whopDraft?.hasSavedDraft) {
+          setPendingSuggestion(res)
+          return
         }
-        if (res.title) setTitle(res.title)
-        if (res.headline) setHeadline(res.headline)
-        showToast("Listing copy refreshed.")
+        applySuggestion(res)
       },
-      onError: (error) => showToast(apiError(error).message),
+      onError: (error) => {
+        if (seq !== aiRequestSeqRef.current) return
+        const msg = apiError(error).message
+        setAiError(msg)
+        showToast(msg)
+      },
     })
   }
 
+  function handleSaveDraft() {
+    if (!canSaveDraft) return
+    setSaveError(null)
+    const seq = ++saveRequestSeqRef.current
+    const versionAtSave = editVersionRef.current
+
+    saveDraft.mutate(
+      {
+        id,
+        price: priceValid ? parsedPrice : undefined,
+        title: title.trim(),
+        headline: headline.trim(),
+        description: description.trim(),
+        affiliatePercent: affiliateState.value,
+      },
+      {
+        onSuccess: () => {
+          if (seq !== saveRequestSeqRef.current) return
+          if (editVersionRef.current === versionAtSave) {
+            setHasUnsavedEdits(false)
+          }
+          showToast("Listing draft saved.")
+        },
+        onError: (error) => {
+          if (seq !== saveRequestSeqRef.current) return
+          const msg = apiError(error).message
+          setSaveError(msg)
+          showToast(msg)
+        },
+      }
+    )
+  }
+
   function handlePublish() {
-    const affiliatePercent =
-      affiliate.trim() === "" ? 30 : Number.isFinite(Number(affiliate)) ? Number(affiliate) : 30
+    if (!canPublish) return
     publish.mutate(
       {
         id,
         price: parsedPrice,
         title: title.trim() || undefined,
         headline: headline.trim() || undefined,
-        affiliatePercent,
+        description: description.trim() || undefined,
+        affiliatePercent: affiliateState.value,
       },
       {
-        onSuccess: () => showToast("Published to Whop."),
+        onSuccess: () => {
+          setHasUnsavedEdits(false)
+          setPendingSuggestion(null)
+          showToast("Published to Whop.")
+        },
         onError: (error) => showToast(apiError(error).message),
       }
     )
@@ -107,18 +237,33 @@ export function PublishPage() {
   const previewTitle = title.trim() || product.brand?.title || productName(product)
   const previewHeadline =
     headline.trim() || product.pocket?.h || "Instant-download digital product delivered after payment."
-  const coverImageUrl = product.brand?.coverImageUrls?.[product.brand.cover] ?? null
+  const previewDescription = description.trim() || whopDraft?.description || ""
+  const coverImageUrl =
+    product.brand?.coverImageUrls?.[product.brand.cover] ?? whopDraft?.coverImageUrl ?? null
+  const sections = whopDraft?.sections ?? []
+  const sampleTitle = whopDraft?.sampleTitle ?? null
+  const sampleExcerpt = whopDraft?.sampleExcerpt ?? null
+  const sampleNote = whopDraft?.sampleNote ?? null
+
+  const affiliateBadgeLabel = !affiliateState.valid
+    ? "Invalid affiliate %"
+    : affiliateState.value > 0
+      ? `${affiliateState.value}% affiliate`
+      : "0% affiliate (off)"
 
   const previewCard = (
     <div className={cardClass}>
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-1 flex items-center justify-between gap-2">
         <h3 className="text-sm">Listing preview</h3>
-        {Number.isFinite(parsedPrice) && parsedPrice >= 1 ? (
+        {priceValid ? (
           <span className={protoChip({ variant: "mint" })}>{money(parsedPrice)}</span>
         ) : (
           <span className={protoChip()}>—</span>
         )}
       </div>
+      <p className="mb-3 text-[11px] text-muted-foreground">
+        Approximation of the Whop storefront listing (exact Whop rendering depends on Whop).
+      </p>
       <div className="aspect-3/4 w-full overflow-hidden rounded-xl border border-border-strong bg-muted shadow-xs">
         {product.brand && palette ? (
           <CoverArt
@@ -134,11 +279,50 @@ export function PublishPage() {
       <div className="mt-3">
         <b className="block text-sm leading-snug text-foreground">{previewTitle}</b>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{previewHeadline}</p>
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+        {previewDescription ? (
+          <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-foreground/90">
+            {previewDescription}
+          </p>
+        ) : null}
+        {sections.length > 0 ? (
+          <div className="mt-3 border-t border-border pt-2.5">
+            <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              What&apos;s inside ({sections.length})
+            </span>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-foreground/90">
+              {sections.map((section, idx) => (
+                <li key={`${section}-${idx}`}>{section}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <div className="mt-3 border-t border-border pt-2.5">
+          <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Sample page preview
+          </span>
+          {sampleExcerpt ? (
+            <div className="mt-1.5 rounded-lg border border-border bg-muted/40 p-2.5">
+              {sampleTitle ? (
+                <b className="block text-[11.5px] text-foreground">{sampleTitle}</b>
+              ) : null}
+              <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
+                {sampleExcerpt}
+              </p>
+              {sampleNote ? (
+                <p className="mt-1.5 text-[10.5px] italic text-muted-foreground">{sampleNote}</p>
+              ) : null}
+            </div>
+          ) : (
+            <p className="mt-1 text-[11.5px] text-muted-foreground">
+              {sampleNote || "No partial sample page available yet."}
+            </p>
+          )}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <span className={protoChip({ variant: "outline" })}>Whop checkout</span>
-          {Number.isFinite(parsedAffiliate) && parsedAffiliate > 0 ? (
-            <span className={protoChip({ variant: "sun" })}>{parsedAffiliate}% affiliate</span>
-          ) : null}
+          <span className={protoChip({ variant: affiliateState.value > 0 ? "sun" : "outline" })}>
+            {affiliateBadgeLabel}
+          </span>
         </div>
       </div>
     </div>
@@ -148,8 +332,9 @@ export function PublishPage() {
     <div className={cardClass}>
       <h3>Live on Whop</h3>
       <p className="mt-2.5 text-[13px] text-muted-foreground">
-        Buyers pay on Whop and are sent to a page with their files straight after. Sales appear on
-        your product overview as Whop reports them.
+        Buyers pay on Whop and sign in with Whop on the Relay delivery page to verify their
+        purchase and download their files. Sales appear on your product overview as Whop reports
+        them.
       </p>
       <a
         href={checkoutUrl}
@@ -159,6 +344,21 @@ export function PublishPage() {
       >
         {checkoutUrl} <ExternalLink className="size-3" />
       </a>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <span>
+          Affiliate setting:{" "}
+          <strong className="text-foreground">
+            {whopDraft?.affiliatePercent ?? 0}%{" "}
+            {(whopDraft?.affiliatePercent ?? 0) === 0 ? "(disabled)" : ""}
+          </strong>
+        </span>
+        <span>·</span>
+        <span>
+          {whopDraft?.affiliateVerified === true
+            ? "Confirmed by Whop API"
+            : "Stored locally — confirm in Whop dashboard"}
+        </span>
+      </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <Link to={ROUTES.product(product.id)} className={protoBtn({ variant: "ghost" })}>
           Product overview
@@ -168,7 +368,9 @@ export function PublishPage() {
         </Link>
       </div>
       <p className="mt-3 text-[12.5px] text-muted-foreground">
-        Listed. Now get it seen — turn on channels and approve a weekly batch.
+        Listed. Now get it seen — turn on channels and approve a weekly batch. Already-live Whop
+        listings are not edited automatically by Relay; make any post-publish updates directly in
+        Whop.
       </p>
     </div>
   ) : null
@@ -187,6 +389,19 @@ export function PublishPage() {
         Open connections
       </Link>
     </div>
+  ) : whopDraft && !whopDraft.buyerOAuthConfigured ? (
+    <div className={noteClass}>
+      Whop buyer sign-in (<code>WHOP_OAUTH_CLIENT_ID</code> and callback URL) is not configured on
+      this server yet. Configure buyer OAuth before publishing so buyers can verify their purchase
+      and download files.
+    </div>
+  ) : whopDraft && !whopDraft.hasCoverImage ? (
+    <div className={noteClass}>
+      A cover image is required before publishing so the Whop listing matches your preview.{" "}
+      <Link to={ROUTES.build(product.id)} className="font-bold text-primary">
+        Add cover in Build
+      </Link>
+    </div>
   ) : null
 
   const form = (
@@ -196,18 +411,65 @@ export function PublishPage() {
         <button
           type="button"
           className={protoBtn({ variant: "soft" })}
-          disabled={draft.isPending}
-          onClick={handleRewrite}
+          disabled={aiSuggest.isPending || isDraftLoading}
+          onClick={handleRequestAiSuggestion}
         >
-          {draft.isPending ? <Spin /> : <RefreshCw className="size-3.5" />}
-          {draft.isPending ? "Drafting…" : "Rewrite listing"}
+          {aiSuggest.isPending ? <Spin /> : <RefreshCw className="size-3.5" />}
+          {aiSuggest.isPending ? "Suggesting…" : "Suggest copy with AI"}
         </button>
       </div>
       <p className="mt-2.5 mb-4 text-[13px] text-muted-foreground">
-        Relay creates the Whop product and a one-time checkout link. After payment, buyers land on a
-        Relay page where they download the files.
+        Edit and save your listing before publishing. Relay uploads your cover and sample page,
+        creates the Whop product and one-time checkout link, and verifies buyers with Whop sign-in
+        before serving files.
       </p>
       {blocker}
+      {draftLoadError ? (
+        <div className={`${noteClass} mt-3`}>
+          Could not load saved draft: {apiError(draftLoadError).message}
+        </div>
+      ) : null}
+      {whopDraft?.incompleteSetup ? (
+        <div className={`${noteClass} mt-3`}>
+          <strong>Incomplete Whop setup:</strong> Product{" "}
+          <code>{whopDraft.externalProductId}</code> was created on Whop, but checkout plan setup
+          did not finish.
+          {whopDraft.lastPublishError ? ` Last error: ${whopDraft.lastPublishError}` : ""} Clicking{" "}
+          <strong>Retry publish</strong> will update the existing product without creating a
+          duplicate.
+        </div>
+      ) : null}
+      {aiError ? (
+        <div className={`${noteClass} mt-3`}>AI suggestion failed: {aiError}</div>
+      ) : null}
+      {pendingSuggestion ? (
+        <div className={`${noteClass} mt-3`}>
+          <p className="font-semibold text-foreground">AI suggestion ready</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Title: <strong>{pendingSuggestion.title}</strong> · Headline:{" "}
+            {pendingSuggestion.headline} · Price: {money(pendingSuggestion.price)}
+          </p>
+          {pendingSuggestion.description ? (
+            <p className="mt-1 text-xs text-muted-foreground">{pendingSuggestion.description}</p>
+          ) : null}
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={protoBtn({ variant: "soft" })}
+              onClick={() => applySuggestion(pendingSuggestion)}
+            >
+              Replace my current fields
+            </button>
+            <button
+              type="button"
+              className={protoBtn({ variant: "ghost" })}
+              onClick={() => setPendingSuggestion(null)}
+            >
+              Keep my edits
+            </button>
+          </div>
+        </div>
+      ) : null}
       <div className="mt-4 grid gap-3.5">
         <div>
           <label className={labelClass} htmlFor="publish-price">
@@ -220,51 +482,74 @@ export function PublishPage() {
             min={1}
             step="0.01"
             inputMode="decimal"
-            disabled={draft.isPending}
             placeholder={typeSuggestionPrice ? `Suggested ${typeSuggestionPrice}` : "19"}
             value={price}
             onChange={(event) => {
-              editedRef.current = true
+              markEdited()
               setPrice(event.target.value)
             }}
           />
         </div>
         <div>
           <label className={labelClass} htmlFor="publish-title">
-            Title (optional)
+            Title
           </label>
           <input
             id="publish-title"
             className={fieldClass}
             maxLength={80}
-            disabled={draft.isPending}
             placeholder={productName(product)}
             value={title}
             onChange={(event) => {
-              editedRef.current = true
+              markEdited()
               setTitle(event.target.value)
             }}
           />
         </div>
         <div>
           <label className={labelClass} htmlFor="publish-headline">
-            Short description (optional)
+            Short headline
           </label>
           <input
             id="publish-headline"
             className={fieldClass}
             maxLength={80}
-            disabled={draft.isPending}
             value={headline}
             onChange={(event) => {
-              editedRef.current = true
+              markEdited()
               setHeadline(event.target.value)
             }}
           />
         </div>
         <div>
+          <div className="flex items-center justify-between gap-2">
+            <label className={labelClass} htmlFor="publish-description">
+              Description (sections are appended automatically on Whop)
+            </label>
+            <span className="text-[11px] text-muted-foreground">
+              {description.trim().length} / {maxIntroLength}
+            </span>
+          </div>
+          <textarea
+            id="publish-description"
+            className={`${fieldClass} min-h-[100px] resize-y`}
+            maxLength={maxIntroLength}
+            value={description}
+            onChange={(event) => {
+              markEdited()
+              setDescription(event.target.value)
+            }}
+          />
+          {descriptionTooLong ? (
+            <p className="mt-1 text-xs text-destructive">
+              Description plus included sections exceeds Whop&apos;s {descriptionLimit}-character
+              limit. Keep the description at or under {maxIntroLength} characters.
+            </p>
+          ) : null}
+        </div>
+        <div>
           <label className={labelClass} htmlFor="publish-affiliate">
-            Affiliate commission % (optional — 0 to disable)
+            Affiliate commission % (0 = disabled)
           </label>
           <input
             id="publish-affiliate"
@@ -272,26 +557,80 @@ export function PublishPage() {
             type="number"
             min={0}
             max={100}
-            inputMode="numeric"
-            placeholder="30"
+            step="1"
+            inputMode="decimal"
+            placeholder="0"
             value={affiliate}
-            onChange={(event) => setAffiliate(event.target.value)}
+            onChange={(event) => {
+              markEdited()
+              setAffiliate(event.target.value)
+            }}
           />
+          {affiliateState.error ? (
+            <p className="mt-1 text-xs text-destructive">{affiliateState.error}</p>
+          ) : (
+            <p className="mt-1 text-[11.5px] text-muted-foreground">
+              Defaults to 0% (affiliates explicitly disabled on Whop).
+            </p>
+          )}
         </div>
       </div>
+      {saveError ? (
+        <p className="mt-3 text-xs text-destructive">Could not save draft: {saveError}</p>
+      ) : null}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         {whopFeeText ? (
           <small className="text-xs text-muted-foreground">{whopFeeText}.</small>
         ) : (
           <span />
         )}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className={protoBtn({ variant: "ghost" })}
+            disabled={!canSaveDraft}
+            onClick={handleSaveDraft}
+          >
+            {saveDraft.isPending ? <Spin /> : <Save className="size-3.5" />}
+            {saveDraft.isPending ? "Saving…" : hasUnsavedEdits ? "Save draft" : "Draft saved"}
+          </button>
+          <button
+            type="button"
+            className={protoBtn()}
+            disabled={!canPublish || publish.isPending}
+            onClick={handlePublish}
+          >
+            {publish.isPending ? <Spin /> : null}{" "}
+            {whopDraft?.incompleteSetup ? "Retry publish" : "Approve & Publish to Whop"}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+
+  const loadingDraftCard = (
+    <div className={cardClass}>
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Spin /> Loading saved listing draft…
+      </div>
+    </div>
+  )
+
+  const draftErrorCard = (
+    <div className={cardClass}>
+      <h3>Could not load saved listing draft</h3>
+      <p className="mt-2 text-[13px] text-muted-foreground">
+        {draftLoadError ? apiError(draftLoadError).message : "Unable to load your saved draft."} To
+        avoid overwriting an existing draft, editing and publishing are disabled until the draft
+        loads.
+      </p>
+      <div className="mt-4">
         <button
           type="button"
-          className={protoBtn()}
-          disabled={!canPublish || publish.isPending}
-          onClick={handlePublish}
+          className={protoBtn({ variant: "soft" })}
+          onClick={() => void refetchDraft()}
         >
-          {publish.isPending ? <Spin /> : null} Publish to Whop
+          <RefreshCw className="size-3.5" /> Retry loading draft
         </button>
       </div>
     </div>
@@ -304,8 +643,10 @@ export function PublishPage() {
         <h1 className="text-[30px]">Publish</h1>
         <p className="text-[13px] text-muted-foreground">{productName(product)}</p>
       </div>
-      <div className="grid max-w-[960px] grid-cols-[minmax(0,1fr)_280px] items-start gap-6 max-lg:grid-cols-1">
-        <div>{liveCard ?? form}</div>
+      <div className="grid max-w-[1020px] grid-cols-[minmax(0,1fr)_320px] items-start gap-6 max-lg:grid-cols-1">
+        <div>
+          {liveCard ?? (isDraftLoading ? loadingDraftCard : draftLoaded ? form : draftErrorCard)}
+        </div>
         {previewCard}
       </div>
     </>
