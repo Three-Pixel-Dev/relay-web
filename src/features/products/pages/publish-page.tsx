@@ -110,7 +110,6 @@ export function PublishPage() {
   const descriptionTooLong = description.trim().length > maxIntroLength
   const draftLoaded = Boolean(whopDraft) && !draftLoadError
   const hasCoverImage = Boolean(whopDraft?.hasCoverImage)
-  const buyerOAuthReady = Boolean(whopDraft?.buyerOAuthConfigured)
 
   const canSaveDraft =
     !checkoutUrl &&
@@ -126,7 +125,6 @@ export function PublishPage() {
     hasFiles &&
     draftLoaded &&
     hasCoverImage &&
-    buyerOAuthReady &&
     !isDraftLoading &&
     priceValid &&
     affiliateState.valid &&
@@ -395,12 +393,6 @@ export function PublishPage() {
       <Link to={ROUTES.connections} className="font-bold text-primary">
         Open connections
       </Link>
-    </div>
-  ) : whopDraft && !whopDraft.buyerOAuthConfigured ? (
-    <div className={noteClass}>
-      Whop buyer sign-in (<code>WHOP_OAUTH_CLIENT_ID</code> and callback URL) is not configured on
-      this server yet. Configure buyer OAuth before publishing so buyers can verify their purchase
-      and download files.
     </div>
   ) : whopDraft && !whopDraft.hasCoverImage ? (
     <div className={noteClass}>
