@@ -86,6 +86,31 @@ export interface RelayCatalog {
   prices: { six_months: number; yearly: number }
 }
 
+export interface InstagramCoverage {
+  status: "complete" | "partial" | "unknown"
+  postPageCaptionsRead?: number | null
+  knownPostPageCaptionsRead?: number | null
+  readySourcesCount: number
+  knownSourcesCount: number
+  multipleSources: boolean
+}
+
+export interface YoutubeMissingVideo {
+  videoId: string
+  title: string
+  reason: string
+}
+
+export interface YoutubeCoverage {
+  isChannel: boolean
+  videosChecked: number
+  videosWithText: number
+  captionedVideos: number
+  transcribedVideos: number
+  missingVideos: YoutubeMissingVideo[]
+  warnings: string[]
+}
+
 export interface SourceItem {
   id: string
   kind: SourceKind
@@ -94,11 +119,20 @@ export interface SourceItem {
   size?: number
   status?: string
   error?: string
+  youtubeCoverage?: YoutubeCoverage | null
   file?: File
 }
 
 export interface SourceProfile {
-  read: { videos: number; docs: number; posts?: number; passages: number }
+  read: {
+    videos: number
+    docs: number
+    posts?: number | null
+    passages: number
+    videosChecked?: number | null
+    videosCaptioned?: number | null
+    videosTranscribed?: number | null
+  }
   niche: string
   transformation: string
   themes: { t: string; d: string; level: string; hits?: number }[]
@@ -240,6 +274,7 @@ export interface Product {
   partnerId: string | null
   sources: SourceItem[]
   profile: SourceProfile | null
+  instagramCoverage?: InstagramCoverage | null
   orders: Order[]
   pockets: Pocket[]
   pocket: Pocket | null

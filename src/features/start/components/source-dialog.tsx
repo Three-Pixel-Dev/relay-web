@@ -109,9 +109,13 @@ function SourceDialogBody({ sources, late, onChange }: SourceDialogProps) {
         <p className={noteClass}>
           <ShieldIcon className="size-4 shrink-0" />
           <span>
-            Your sources are private to your account and never used to train anything. Instagram
-            is read from the public bio and post captions only (private accounts can’t be read);
-            YouTube and web pages are read from the link.
+            Your sources are private to your account and never used to train anything. YouTube
+            captions are read regardless of video length; when captions are missing or short, audio
+            transcription supports up to 60 minutes for single video links (and uploaded audio or
+            video) and up to 30 minutes per video for channels (up to 30 videos checked). If a video
+            is longer or can’t be read, upload a transcript or trimmed media file above. Instagram
+            reads public bio text, public post-page captions (which may be partial metadata), and
+            search snippet fallbacks; private accounts can’t be read and reels are not transcribed.
           </span>
         </p>
       </div>

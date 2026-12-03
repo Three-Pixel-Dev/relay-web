@@ -21,6 +21,7 @@ import {
   publishToWhop,
   redoPromote,
   regenerateSection,
+  reingestProductSources,
   removeProductSource,
   removeSection,
   renameProduct,
@@ -158,6 +159,10 @@ export function useRenameProductMutation() {
 
 export function useProceedProductMutation() {
   return useProductMutation((id: string) => proceedProduct(id))
+}
+
+export function useReingestSourcesMutation() {
+  return useProductMutation((id: string) => reingestProductSources(id))
 }
 
 export function useContinueQualityProductMutation() {

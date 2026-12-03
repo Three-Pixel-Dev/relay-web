@@ -16,10 +16,13 @@ import {
   usePatchProductPocketMutation,
   usePatchProductTypeMutation,
   useRegenerateSectionMutation,
+  useReingestSourcesMutation,
   useRemoveSectionMutation,
   useRemoveSourceMutation,
   useUpdateBrandMutation,
 } from "@/shared/queries/product.query"
+import { useUiStore } from "@/shared/stores/ui.store"
+import { apiError } from "@/util/api-error"
 import { downloadProductFile } from "@/shared/services/product.service"
 import type {
   Pocket,
@@ -125,8 +128,21 @@ function StepBody({
   const step = product.steps[index]
   const addSources = useAddSourcesMutation()
   const removeSource = useRemoveSourceMutation()
+  const reingestSources = useReingestSourcesMutation()
+  const showToast = useUiStore((state) => state.showToast)
 
   if (index === 0) {
+    const youtubeSources = product.sources.filter((s) => s.kind === "youtube")
+    const coveredYoutubeSources = youtubeSources.filter((s) => Boolean(s.youtubeCoverage))
+    const hasLegacyYoutubeSource =
+      Boolean(product.profile) &&
+      youtubeSources.some((s) => s.status === "ready" && !s.youtubeCoverage)
+    const canReingest =
+      product.stage === "build" &&
+      product.cur === 0 &&
+      step.status !== "running" &&
+      step.status !== "done"
+
     return (
       <>
         <p className="text-[13.5px] leading-relaxed text-muted-foreground">
@@ -149,6 +165,110 @@ function StepBody({
                 : (id) => removeSource.mutate({ id: product.id, sourceId: id })
             }
           />
+        ) : null}
+        {coveredYoutubeSources.length > 0 ? (
+          <div className="mt-3 grid gap-2">
+            {coveredYoutubeSources.map((source) => {
+              const cov = source.youtubeCoverage!
+              return (
+                <div
+                  key={`yt-cov-${source.id}`}
+                  className="grid gap-1.5 rounded-md border border-border bg-muted/60 px-3.5 py-2.5 text-[12.5px]"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <b className="truncate font-medium text-foreground">{source.name}</b>
+                    <span className="font-medium text-foreground">
+                      Videos with text: {cov.videosWithText} / {cov.videosChecked}
+                    </span>
+                  </div>
+                  <div className="text-muted-foreground">
+                    YouTube captions: {cov.captionedVideos} · Audio transcribed:{" "}
+                    {cov.transcribedVideos}
+                  </div>
+                  {cov.missingVideos.length > 0 ? (
+                    <div className="mt-1 grid gap-1 rounded border border-border bg-background/70 px-2.5 py-2 text-[12px] text-muted-foreground">
+                      <b className="font-medium text-foreground">
+                        Missing text ({cov.missingVideos.length}{" "}
+                        {cov.missingVideos.length === 1 ? "video" : "videos"})
+                      </b>
+                      <ul className="grid gap-0.5 pl-4 list-disc">
+                        {cov.missingVideos.slice(0, 5).map((mv) => (
+                          <li key={`${source.id}-${mv.videoId}`}>
+                            <span className="font-medium text-foreground">{mv.title}</span>:{" "}
+                            {mv.reason}
+                          </li>
+                        ))}
+                      </ul>
+                      {cov.missingVideos.length > 5 ? (
+                        <span>
+                          …and {cov.missingVideos.length - 5} more videos without captions or
+                          transcripts.
+                        </span>
+                      ) : null}
+                      <span>
+                        Upload audio, video, or a transcript file (.mp3, .mp4, .srt, .txt) using{" "}
+                        <b>Add sources</b> to include missing videos.
+                      </span>
+                    </div>
+                  ) : null}
+                  {cov.warnings.length > 0 ? (
+                    <div className="text-[12px] text-muted-foreground">
+                      {cov.warnings.slice(0, 2).map((w, wIdx) => (
+                        <p key={`${source.id}-warn-${wIdx}`}>{w}</p>
+                      ))}
+                      {cov.warnings.length > 2 ? (
+                        <p>+{cov.warnings.length - 2} more short-caption warnings.</p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              )
+            })}
+          </div>
+        ) : null}
+        {hasLegacyYoutubeSource ? (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/50 px-3.5 py-2.5 text-[12.5px] text-muted-foreground">
+            <span>
+              Caption coverage wasn’t recorded when this YouTube source was originally read.
+              Re-read sources to index verified captions or audio transcripts.
+            </span>
+            {canReingest ? (
+              <button
+                type="button"
+                className={cn(protoBtn({ variant: "soft" }), "text-xs")}
+                disabled={reingestSources.isPending}
+                onClick={() => {
+                  followThreadToEnd()
+                  reingestSources.mutate(product.id, {
+                    onError: (err) => showToast(apiError(err).message),
+                  })
+                }}
+              >
+                <RefreshCw className="size-3.5" />
+                {reingestSources.isPending ? "Re-reading…" : "Re-read sources"}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {product.instagramCoverage ? (
+          <div className="mt-3 grid gap-1 rounded-md border border-border bg-muted/60 px-3.5 py-2.5 text-[12.5px]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <b className="font-medium text-foreground">Instagram post-page captions read</b>
+              <span className="font-medium text-foreground">
+                {product.instagramCoverage.status === "complete"
+                  ? product.instagramCoverage.postPageCaptionsRead ?? 0
+                  : product.instagramCoverage.status === "partial"
+                    ? `Incomplete (${product.instagramCoverage.knownPostPageCaptionsRead ?? 0} from ${product.instagramCoverage.knownSourcesCount} of ${product.instagramCoverage.readySourcesCount} sources)`
+                    : "Unavailable (recorded before caption tracking)"}
+              </span>
+            </div>
+            <span className="text-[12px] text-muted-foreground">
+              Public post metadata may contain partial captions, and reels are not transcribed.
+              {product.instagramCoverage.multipleSources
+                ? " Counts are summed across Instagram sources without cross-source deduplication."
+                : ""}
+            </span>
+          </div>
         ) : null}
         {step.status !== "done" && step.status !== "running" ? (
           <button
@@ -174,7 +294,7 @@ function StepBody({
         ) : null}
         {step.progress ? <ProgressLines lines={step.progress} /> : null}
         {step.status === "quality_gate" ? (
-          <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 whitespace-pre-line text-[13.5px] leading-relaxed text-muted-foreground">
             {product.qualityWarning ||
               step.qualityWarning ||
               "This source is too thin to build a product from. Add more sources or tell us what you know."}
@@ -186,11 +306,16 @@ function StepBody({
               <b>{product.forElse ? "Creator overview" : "What your sources say"}</b>
               <span className="text-[13px] text-muted-foreground">
                 {[
-                  product.profile.read.videos
-                    ? pluralize(product.profile.read.videos, "video")
-                    : "",
+                  product.profile.read.videosChecked != null &&
+                  product.profile.read.videosChecked > 0
+                    ? `Videos with text: ${product.profile.read.videos} / ${product.profile.read.videosChecked} (YouTube captions: ${product.profile.read.videosCaptioned ?? 0} · Audio transcribed: ${product.profile.read.videosTranscribed ?? 0})`
+                    : product.profile.read.videos
+                      ? pluralize(product.profile.read.videos, "video")
+                      : "",
                   product.profile.read.docs ? pluralize(product.profile.read.docs, "doc") : "",
-                  product.profile.read.posts ? pluralize(product.profile.read.posts, "post") : "",
+                  !product.instagramCoverage && product.profile.read.posts
+                    ? pluralize(product.profile.read.posts, "post")
+                    : "",
                   pluralize(product.profile.read.passages, "passage"),
                 ]
                   .filter(Boolean)

@@ -85,6 +85,11 @@ export async function removeProductSource(id: string, sourceId: string) {
   return data
 }
 
+export async function reingestProductSources(id: string) {
+  const { data } = await apiClient.post<Product>(`/products/${id}/sources/reingest`)
+  return data
+}
+
 export async function proceedProduct(id: string) {
   const { data } = await apiClient.post<Product>(`/products/${id}/proceed`)
   return data
