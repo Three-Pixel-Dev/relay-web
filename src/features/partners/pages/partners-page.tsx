@@ -14,6 +14,7 @@ import { ROUTES } from "@/constants/routes"
 import { openConnectModal } from "@/features/connections/components/connect-modal"
 import { cardClass, fieldClass, labelClass, noteClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
+import { useMeQuery } from "@/shared/queries/auth.query"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
 import {
   useAddFromScoutMutation,
@@ -31,7 +32,7 @@ import { useWorkspaceQuery } from "@/shared/queries/workspace.query"
 import { useUiStore } from "@/shared/stores/ui.store"
 import type { OutreachTemplate, Partner, PartnerStatus, ScoutResult } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
-import { fillMessage } from "@/util/outreach"
+import { fillMessage, greetingFirstName } from "@/util/outreach"
 
 const STATUS_META: Record<PartnerStatus, { label: string; variant: "sun" | "outline" | "mint" | "lilac" | "default" }> = {
   queued: { label: "Ready to send", variant: "sun" },
@@ -71,11 +72,14 @@ export function PartnersPage() {
   const navigate = useNavigate()
   const { data: overview, isLoading } = usePartnersOverviewQuery()
   const { data: workspace } = useWorkspaceQuery()
+  const { data: me } = useMeQuery()
   const { data: catalog } = useCatalogQuery()
   const { data: products = [] } = useProductsQuery()
   const showToast = useUiStore((s) => s.showToast)
   const openModal = useUiStore((s) => s.openModal)
   const closeModal = useUiStore((s) => s.closeModal)
+  const yourName =
+    me?.name?.trim() || (me?.email?.includes("@") ? me.email.slice(0, me.email.indexOf("@")) : "") || "You"
 
   const scoutMutation = useScoutMutation()
   const addFromScout = useAddFromScoutMutation()
@@ -238,11 +242,11 @@ export function PartnersPage() {
           </p>
           <div className="rounded-md border border-border bg-muted p-3.5">
             <small className="text-muted-foreground">
-              To {first.name} &lt;{first.email}&gt;
+              To {first.name?.trim() || first.handle || "creator"} &lt;{first.email}&gt;
             </small>
-            <b className="mt-1 block">{fillMessage(outreach.subject, first, outreach)}</b>
+            <b className="mt-1 block">{fillMessage(outreach.subject, first, outreach, yourName)}</b>
             <p className="mt-2 whitespace-pre-wrap text-sm">
-              {fillMessage(outreach.body, first, outreach)}
+              {fillMessage(outreach.body, first, outreach, yourName)}
             </p>
           </div>
         </>
@@ -279,7 +283,7 @@ export function PartnersPage() {
   function openPartnerModal(partner: Partner) {
     if (!outreach) return
     openModal({
-      title: partner.name,
+      title: partner.name?.trim() || partner.handle || partner.email,
       body: (
         <>
           <p className="mb-3 text-[13px] text-muted-foreground">
@@ -293,14 +297,14 @@ export function PartnersPage() {
             ) : null}
           </p>
           <div className="rounded-md border border-border bg-muted p-3.5">
-            <small className="text-muted-foreground">You</small>
+            <small className="text-muted-foreground">{yourName}</small>
             <p className="mt-1 whitespace-pre-wrap text-sm">
-              {fillMessage(outreach.body, partner, outreach)}
+              {fillMessage(outreach.body, partner, outreach, yourName)}
             </p>
           </div>
           {partner.reply ? (
             <div className="mt-2.5 rounded-md border border-success/40 bg-muted p-3.5">
-              <small className="text-muted-foreground">{partner.name.split(" ")[0]}</small>
+              <small className="text-muted-foreground">{greetingFirstName(partner)}</small>
               <p className="mt-1 whitespace-pre-wrap text-sm">{partner.reply}</p>
             </div>
           ) : null}
@@ -483,7 +487,7 @@ export function PartnersPage() {
                     }}
                   />
                   <div className="min-w-[180px] flex-1">
-                    <b>{c.name}</b>{" "}
+                    <b>{c.name?.trim() || c.handle || c.email}</b>{" "}
                     <span className="text-[13px] text-muted-foreground">
                       {c.handle} · {c.plat === "youtube" ? "YouTube" : "Instagram"} · {c.followers}
                     </span>
@@ -609,12 +613,18 @@ export function PartnersPage() {
               </span>
             </div>
             <div className="rounded-md border border-border bg-muted p-3.5">
-              <small className="text-muted-foreground">Preview to {previewCreator.name}</small>
+              <small className="text-muted-foreground">
+                Preview to{" "}
+                {previewCreator.name?.trim() ||
+                  ("handle" in previewCreator ? previewCreator.handle : "") ||
+                  previewCreator.email ||
+                  "creator"}
+              </small>
               <b className="mt-1 block">
-                {fillMessage(outreach.subject, previewCreator as Partner | ScoutResult, outreach)}
+                {fillMessage(outreach.subject, previewCreator as Partner | ScoutResult, outreach, yourName)}
               </b>
               <p className="mt-2 whitespace-pre-wrap text-sm">
-                {fillMessage(outreach.body, previewCreator as Partner | ScoutResult, outreach)}
+                {fillMessage(outreach.body, previewCreator as Partner | ScoutResult, outreach, yourName)}
               </p>
               <small className="mt-2 block text-[11px] text-muted-foreground">
                 Unsubscribe line and your address are added automatically.
@@ -663,7 +673,7 @@ export function PartnersPage() {
                   className="flex flex-wrap items-center gap-3 px-3 py-3"
                 >
                   <div className="min-w-[160px] flex-1">
-                    <b>{c.name}</b>{" "}
+                    <b>{c.name?.trim() || c.handle || c.email}</b>{" "}
                     <span className="text-[13px] text-muted-foreground">
                       {c.handle || c.email}
                       {c.followers ? ` · ${c.followers}` : ""}
