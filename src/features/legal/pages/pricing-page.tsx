@@ -20,7 +20,7 @@ export function PricingPage() {
         </p>
       }
     >
-      <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="mb-10 grid max-w-[720px] grid-cols-1 gap-4 sm:grid-cols-2">
         <PlanCard
           name="6 months"
           price="$99"
@@ -62,7 +62,7 @@ export function PricingPage() {
         </p>
       </LegalSection>
 
-      <p className="mt-8 border-t border-border pt-5 text-center text-[13px] text-muted-foreground">
+      <p className="mt-8 max-w-[70ch] border-t border-border pt-5 text-[13px] text-muted-foreground">
         Questions?{" "}
         <a className={linkClass} href="mailto:support@relayguy.com">
           support@relayguy.com
