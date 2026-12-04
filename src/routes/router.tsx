@@ -8,7 +8,9 @@ import { ResetPasswordPage } from "@/features/auth/pages/reset-password-page"
 import { SignupPage } from "@/features/auth/pages/signup-page"
 import { RequireAuth } from "@/features/auth/components/require-auth"
 import { LandingPage } from "@/constants/lazyload"
+import { PricingPage } from "@/features/legal/pages/pricing-page"
 import { PrivacyPage } from "@/features/legal/pages/privacy-page"
+import { RefundPage } from "@/features/legal/pages/refund-page"
 import { TermsPage } from "@/features/legal/pages/terms-page"
 import { appRoutes } from "@/routes/app-routes"
 
@@ -34,6 +36,8 @@ export const router = createBrowserRouter([
       },
       { path: "privacy", element: <PrivacyPage /> },
       { path: "terms", element: <TermsPage /> },
+      { path: "pricing", element: <PricingPage /> },
+      { path: "refund", element: <RefundPage /> },
       {
         element: <RequireAuth />,
         children: [
