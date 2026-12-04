@@ -153,7 +153,7 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
       body: (
         <div className="grid gap-3">
           <p className="text-[13px] text-muted-foreground">
-            Relay plan: {label}. Stripe stays available; Paddle is Merchant of Record when Stripe is
+            RelayGuy plan: {label}. Stripe stays available; Paddle is Merchant of Record when Stripe is
             restricted.
           </p>
           <div className="grid gap-2.5">
@@ -167,7 +167,7 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
               >
                 <b className="block text-[15px]">Pay with Stripe</b>
                 <small className="mt-0.5 block text-[12.5px] text-muted-foreground">
-                  Card checkout stays on Relay.
+                  Card checkout stays on RelayGuy.
                 </small>
               </button>
             ) : null}
@@ -332,7 +332,7 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
         <ShieldIcon className="size-4 shrink-0" />
         <span>
           AI usage runs on your own keys at the providers’ prices. Marketplace fees are theirs.
-          Relay’s price is only Relay — paid via Paddle.
+          RelayGuy’s price is only RelayGuy — paid via Paddle.
         </span>
       </p>
     </>

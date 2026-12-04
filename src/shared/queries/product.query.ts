@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import axios from "axios"
 
 import { subscribeProductEvents } from "@/shared/services/product-events"
 import {
@@ -64,6 +65,13 @@ export function useProductQuery(id: string | undefined) {
     queryKey: productKeys.detail(id ?? ""),
     queryFn: () => getProduct(id!),
     enabled: Boolean(id),
+    retry: (failureCount, error) => {
+      if (axios.isAxiosError(error)) {
+        const status = error.response?.status
+        if (status === 401 || status === 403 || status === 404) return false
+      }
+      return failureCount < 2
+    },
   })
 }
 

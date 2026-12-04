@@ -7,6 +7,7 @@ import { CoverArt, PosterLite } from "@/components/common/cover-art"
 import { Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
+import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { resolveBrandPalette } from "@/lib/brand-palette"
 import { actionBarClass, cardClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
@@ -44,7 +45,7 @@ function estimateHint(pr: PromoteState) {
     return `10 flip-through Shorts from the pages, first one stops for approval. About ${money(total)} in video.`
   }
   if (pr.status === "gate" && next != null) {
-    return `Approve the look and Relay makes the other 9 the same way. About ${money(next)} more.`
+    return `Approve the look and RelayGuy makes the other 9 the same way. About ${money(next)} more.`
   }
   return null
 }
@@ -71,7 +72,7 @@ export function PromotePage() {
   }, [id, promoteStatus, queryClient])
 
   if (isLoading || !catalog) return null
-  if (!product) return <Navigate to={ROUTES.products} replace />
+  if (!product) return <ProductAccessDenied />
 
   const built = product.stage !== "build" && product.stage !== "paused"
   const isPublished = Object.keys(product.publish?.live ?? {}).length > 0
@@ -161,7 +162,7 @@ export function PromotePage() {
     action = (
       <div className={actionBarClass}>
         <span className="text-[13px] text-muted-foreground">
-          {hint ?? "Approve the look and Relay makes the other 9 the same way."}
+          {hint ?? "Approve the look and RelayGuy makes the other 9 the same way."}
         </span>
         <button type="button" className={protoBtn({ variant: "ghost" })} disabled={busy} onClick={onRedo}>
           {redo.isPending ? <Spin /> : null}

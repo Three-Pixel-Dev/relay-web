@@ -13,11 +13,11 @@ export function TermsPage() {
       lastUpdated={LAST_UPDATED}
       intro={
         <p>
-          These terms govern your use of RelayGuy (“Relay”), operated by{" "}
-          <span className="text-foreground">San San Win, living in Bangkok, Thailand</span> (“we”,
-          “us”). They cover how Relay works today — sign-in, paid plans, product build, Connections,
+          These terms govern your use of RelayGuy, operated by{" "}
+          <span className="text-foreground">San San Win, Bangkok, Thailand</span> (“we”,
+          “us”). They cover how RelayGuy works today — sign-in, paid plans, product build, Connections,
           publishing, outreach, and promotion — not features that are still coming soon. By creating
-          an account or using Relay, you agree to these terms and our{" "}
+          an account or using RelayGuy, you agree to these terms and our{" "}
           <Link to={ROUTES.privacy} className={linkClass}>
             Privacy Policy
           </Link>
@@ -29,7 +29,7 @@ export function TermsPage() {
         <p>
           RelayGuy helps you build digital products, publish them (for example on Whop), distribute
           and promote them, and run partnership outreach. The service is operated by San San Win,
-          living in Bangkok, Thailand.
+          Bangkok, Thailand.
         </p>
         <p>
           Questions about these terms:{" "}

@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from "react-router"
 import { ChipDot, Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
+import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { cardClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
@@ -80,7 +81,7 @@ export function DistributePage() {
   const showToast = useUiStore((state) => state.showToast)
 
   if (isLoading || !catalog) return null
-  if (!product) return <Navigate to={ROUTES.products} replace />
+  if (!product) return <ProductAccessDenied />
 
   const built = product.stage !== "build" && product.stage !== "paused"
   const isPublished = Object.keys(product.publish?.live ?? {}).length > 0
@@ -142,7 +143,7 @@ export function DistributePage() {
           <p className="text-[13px] text-muted-foreground">{product.brand?.title || productName(product)}</p>
           <h1 className="text-[30px]">Distribute</h1>
           <p className="mt-1.5 max-w-[60ch] text-[13.5px] leading-relaxed text-muted-foreground">
-            Relay runs the channels; the numbers are yours to see. Turn a channel on, approve the
+            RelayGuy runs the channels; the numbers are yours to see. Turn a channel on, approve the
             week's batch, watch clicks and leads come back from the connected accounts.
           </p>
         </div>

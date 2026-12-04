@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react"
 import { ArrowRight, ExternalLink, RefreshCw, Save } from "lucide-react"
-import { Link, Navigate, useParams } from "react-router"
+import { Link, useParams } from "react-router"
 
 import { CoverArt, PosterLite, renderTemplateCoverPng } from "@/components/common/cover-art"
 import { Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
+import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { resolveBrandPalette } from "@/lib/brand-palette"
 import { cardClass, fieldClass, labelClass, noteClass, protoBtn, protoChip } from "@/lib/proto"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
@@ -92,7 +93,7 @@ export function PublishPage() {
   }, [product?.id, whopDraft])
 
   if (isLoading || !catalog) return null
-  if (!product) return <Navigate to={ROUTES.products} replace />
+  if (!product) return <ProductAccessDenied />
 
   const checkoutUrl = product.publish.live.whop || whopDraft?.checkoutUrl || null
   const isConnected = Boolean(workspace?.services.whop)
@@ -349,13 +350,13 @@ export function PublishPage() {
     <div className={cardClass}>
       <h3>Live on Whop</h3>
       <p className="mt-2.5 text-[13px] text-muted-foreground">
-        Buyers pay on Whop and sign in with Whop on the Relay delivery page to verify their
+        Buyers pay on Whop and sign in with Whop on the RelayGuy delivery page to verify their
         purchase and download their files. Sales appear on your product overview as Whop reports
         them.
       </p>
       <div className="mt-3 text-[13px]">
         <span className="block font-semibold text-foreground">Product page</span>
-        <span className="text-muted-foreground">Link unavailable in Relay.</span>
+        <span className="text-muted-foreground">Link unavailable in RelayGuy.</span>
       </div>
       <div className="mt-3 text-[13px]">
         <span className="block font-semibold text-foreground">Checkout</span>
@@ -393,7 +394,7 @@ export function PublishPage() {
       </div>
       <p className="mt-3 text-[12.5px] text-muted-foreground">
         Listed. Now get it seen — turn on channels and approve a weekly batch. Already-live Whop
-        listings are not edited automatically by Relay; make any post-publish updates directly in
+        listings are not edited automatically by RelayGuy; make any post-publish updates directly in
         Whop.
       </p>
     </div>
@@ -408,7 +409,7 @@ export function PublishPage() {
     </div>
   ) : !isConnected ? (
     <div className={noteClass}>
-      Connect Whop first so Relay can create the product for you.{" "}
+      Connect Whop first so RelayGuy can create the product for you.{" "}
       <Link to={ROUTES.connections} className="font-bold text-primary">
         Open connections
       </Link>
@@ -437,7 +438,7 @@ export function PublishPage() {
         </button>
       </div>
       <p className="mt-2.5 mb-4 text-[13px] text-muted-foreground">
-        Edit and save your listing before publishing. Relay uploads your cover and sample page,
+        Edit and save your listing before publishing. RelayGuy uploads your cover and sample page,
         creates the Whop product and one-time checkout link, and verifies buyers with Whop sign-in
         before serving files.
       </p>

@@ -1,7 +1,7 @@
 import { RelayGuyMark } from "@/components/common/relayguy-mark"
 import { ThreadText } from "@/components/common/thread-text"
 import { cn } from "@/lib/utils"
-import { formatTime } from "@/util/format"
+import { formatDateTime } from "@/util/format"
 
 interface ThreadMessageProps {
   who: "you" | "relay"
@@ -38,7 +38,7 @@ export function ThreadMessage({ who, text, at }: ThreadMessageProps) {
             isYou && "text-right"
           )}
         >
-          {formatTime(at)}
+          {formatDateTime(at)}
         </small>
       </div>
     </div>

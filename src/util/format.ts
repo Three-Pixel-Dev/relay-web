@@ -11,6 +11,19 @@ export function formatTime(value: string) {
   return new Date(value).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
 }
 
+export function formatDateTime(value: string) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ""
+  const sameYear = date.getFullYear() === new Date().getFullYear()
+  const datePart = date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" }),
+  })
+  const timePart = date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+  return `${datePart}, ${timePart}`
+}
+
 export function pagesCount(words: number, sections: number) {
   return Math.max(8, Math.round(words / 250) + sections + 2)
 }

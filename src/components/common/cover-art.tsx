@@ -181,12 +181,6 @@ export async function renderTemplateCoverPng(
   ctx.font = `700 20px ${displayFont}`
   lines.slice(0, 4).forEach((line, index) => ctx.fillText(line, x, 70 + index * 26))
 
-  ctx.globalAlpha = 0.8
-  ctx.fillStyle = variant === 1 ? tint : ink
-  ctx.font = "10px sans-serif"
-  ctx.fillText("A RELAYGUY-BUILT GUIDE", x, 380)
-  ctx.globalAlpha = 1
-
   const dataUrl = canvas.toDataURL("image/png")
   return dataUrl.slice(dataUrl.indexOf(",") + 1)
 }
@@ -248,17 +242,6 @@ function CoverArtSvg({
           {line}
         </text>
       ))}
-      <text
-        x={x}
-        y="380"
-        fontFamily="sans-serif"
-        fontSize="10"
-        fill={variant === 1 ? tint : ink}
-        textAnchor={anchor}
-        opacity=".8"
-      >
-        A RELAYGUY-BUILT GUIDE
-      </text>
     </svg>
   )
 }

@@ -74,7 +74,7 @@ export function ResetPasswordPage() {
     <div>
       <h1 className="mb-1.5 text-2xl">Set a new password</h1>
       <p className="mb-[18px] text-[13px] text-muted-foreground">
-        Choose a new password for your Relay account. Links expire after about an hour.
+        Choose a new password for your RelayGuy account. Links expire after about an hour.
       </p>
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-3">

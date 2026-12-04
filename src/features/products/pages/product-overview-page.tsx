@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Download, ExternalLink, Pencil } from "lucide-react"
-import { Link, Navigate, useParams } from "react-router"
+import { Link, useParams } from "react-router"
 
 import { ChipDot } from "@/components/common/spin"
 import { CoverArt } from "@/components/common/cover-art"
@@ -8,6 +8,7 @@ import { ServiceLabel } from "@/components/common/service-mark"
 import { SourceChips } from "@/components/common/source-chips"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
+import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { resolveBrandPalette } from "@/lib/brand-palette"
 import { cardClass, fieldClass, protoBtn, protoChip } from "@/lib/proto"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
@@ -46,7 +47,7 @@ export function ProductOverviewPage() {
   useProductEvents(id, isRunning)
 
   if (isLoading || !catalog) return null
-  if (!product) return <Navigate to={ROUTES.products} replace />
+  if (!product) return <ProductAccessDenied />
 
   const palette = product.brand ? resolveBrandPalette(product.brand, catalog.palettes) : null
   const whop = product.publish.live.whop

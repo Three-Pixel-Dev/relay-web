@@ -148,8 +148,8 @@ function StepBody({
         <p className="text-[13.5px] leading-relaxed text-muted-foreground">
           {product.input ||
             (product.sources.length
-              ? "Relay takes the subject from the sources."
-              : "No input given; Relay proposes from what sells.")}
+              ? "RelayGuy takes the subject from the sources."
+              : "No input given; RelayGuy proposes from what sells.")}
           {product.forElse ? (
             <span className={cn(protoChip({ variant: "lilac" }), "ml-1.5")}>
               Built for {product.client || "a client"}
@@ -467,7 +467,7 @@ function ReadyStepBody({ product, catalog }: { product: Product; catalog: RelayC
       <p className="text-[13.5px] leading-relaxed text-muted-foreground">
         {files.length
           ? `Pages laid out (${pluralize(productPages(product), "page")}) and files packaged. Download any format below — they are yours.`
-          : "Relay lays out your pages and packages US Letter PDF, A4 PDF, EPUB, DOCX, mockups, and a Canva-editable HTML pack."}
+          : "RelayGuy lays out your pages and packages US Letter PDF, A4 PDF, EPUB, DOCX, mockups, and a Canva-editable HTML pack."}
       </p>
       {step.progress ? <ProgressLines lines={step.progress} /> : null}
       {files.length > 0 ? (
@@ -607,7 +607,7 @@ function BrandingStepBody({ product, catalog }: { product: Product; catalog: Rel
       <p className="text-[13.5px] leading-relaxed text-muted-foreground">
         {brand
           ? "Custom cover title, AI-designed color palette, typography, and three cover options."
-          : "Relay designs a custom color palette, font pairing, cover title, and three cover options for your product."}
+          : "RelayGuy designs a custom color palette, font pairing, cover title, and three cover options for your product."}
       </p>
       {step.progress ? <ProgressLines lines={step.progress} /> : null}
       {product.qualityWarning && product.cur === 5 ? (
@@ -762,7 +762,7 @@ function ManuscriptStepBody({ product }: { product: Product }) {
   return (
     <>
       <p className="text-[13.5px] leading-relaxed text-muted-foreground">
-        Written one section at a time, citing your indexed sources. Relay stops after the first
+        Written one section at a time, citing your indexed sources. RelayGuy stops after the first
         section so you can approve the voice before writing the rest.
       </p>
       {step.progress ? <ProgressLines lines={step.progress} /> : null}
@@ -1078,7 +1078,7 @@ function TypeCard({ typeItem, suggestion, chosen, canPick, onPick }: TypeCardPro
 
 function formatPocketsIntro(product: Product, canPick: boolean): string {
   if (!product.pockets.length) {
-    return "Relay checks active Etsy listings, Google demand, and Google Trends to propose four profitable pockets."
+    return "RelayGuy checks active Etsy listings, Google demand, and Google Trends to propose four profitable pockets."
   }
   if (canPick && product.pocket) {
     return "Pocket selected — pick another card to switch, then press Looks good, continue."
@@ -1260,7 +1260,7 @@ function PocketCard({
           onClick={onToggleEvidence}
         >
           {expanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
-          Why these scores ({pocket.src.length})
+          Why these scores
         </button>
 
         {canPick && !chosen ? (
@@ -1303,18 +1303,25 @@ function PocketCard({
               ) : null}
             </div>
           ) : null}
-          <ul className="grid gap-1.5">
+          <div className="grid gap-1.5">
             {pocket.src.length ? (
-              pocket.src.map((line, i) => (
-                <li key={`${line}-${i}`} className="flex gap-2">
-                  <span className="text-primary">•</span>
-                  <span>{line}</span>
-                </li>
-              ))
-            ) : (
-              <li className="text-dim">No evidence bullets recorded.</li>
-            )}
-          </ul>
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-dim">
+                Evidence ({pocket.src.length})
+              </div>
+            ) : null}
+            <ul className="grid gap-1.5">
+              {pocket.src.length ? (
+                pocket.src.map((line, i) => (
+                  <li key={`${line}-${i}`} className="flex gap-2">
+                    <span className="text-primary">•</span>
+                    <span>{line}</span>
+                  </li>
+                ))
+              ) : (
+                <li className="text-dim">No evidence bullets recorded.</li>
+              )}
+            </ul>
+          </div>
         </div>
       ) : null}
     </div>

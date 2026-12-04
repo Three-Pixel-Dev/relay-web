@@ -133,7 +133,7 @@ export function BuildActionBar({ product, catalog }: BuildActionBarProps) {
     return (
       <div className={actionBarClass}>
         <span className={cn(hintClass, "inline-flex items-center gap-2")}>
-          <Spin /> Relay is working on step {i + 1}.
+          <Spin /> RelayGuy is working on step {i + 1}.
         </span>
         <button type="button" className={protoBtn({ variant: "ghost" })} onClick={askCancel}>
           Stop
@@ -375,10 +375,10 @@ export function BuildActionBar({ product, catalog }: BuildActionBarProps) {
     <div className={actionBarClass}>
       <span className={cn(hintClass, hasLastError && !missing && "text-destructive")}>
         {missing
-          ? `Relay needs your ${service?.name} key for this step.`
+          ? `RelayGuy needs your ${service?.name} key for this step.`
           : hasLastError
             ? product.lastError?.message
-            : `Relay will do step ${i + 1}: ${catalog.buildSteps[i].toLowerCase()}.`}
+            : `RelayGuy will do step ${i + 1}: ${catalog.buildSteps[i].toLowerCase()}.`}
       </span>
       <button
         type="button"

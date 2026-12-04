@@ -16,7 +16,7 @@ export const SERVICE_CATALOG: ServiceCatalogItem[] = [
     kind: "key",
     group: "Sell",
     main: true,
-    does: "Your main store. Relay creates the product and checkout link, hands buyers their files after payment, and records every sale.",
+    does: "Your main store. RelayGuy creates the product and checkout link, hands buyers their files after payment, and records every sale.",
     price: "Whop’s own fee per sale (about 3% plus card processing)",
   },
   {
@@ -49,7 +49,7 @@ export const SERVICE_CATALOG: ServiceCatalogItem[] = [
     kind: "guided",
     group: "Sell",
     comingSoon: true,
-    does: "No API. Relay prepares files and copy; you upload with a guide.",
+    does: "No API. RelayGuy prepares files and copy; you upload with a guide.",
     price: "5% per sale",
   },
   {
@@ -60,7 +60,7 @@ export const SERVICE_CATALOG: ServiceCatalogItem[] = [
     kind: "guided",
     group: "Sell",
     comingSoon: true,
-    does: "No API. Relay prepares print-ready files; you upload with a guide.",
+    does: "No API. RelayGuy prepares print-ready files; you upload with a guide.",
     price: "Royalty-based",
   },
   {
@@ -111,7 +111,7 @@ export const SERVICE_CATALOG: ServiceCatalogItem[] = [
     kind: "key",
     group: "Leads",
     does: "Hosts your list, landing page and email sequences. Paste an API key from beehiiv Settings → API.",
-    price: "Free to 2,500 subscribers",
+    price: "Paid plan required for API",
   },
   {
     id: "convertkit",
@@ -294,7 +294,7 @@ export const CHANNELS: ChannelCatalogItem[] = [
     id: "seo",
     name: "Marketplace search",
     needs: [],
-    desc: "Relay rewrites your title, tags and price from what buyers type, tests two titles across a timed window, keeps the winner.",
+    desc: "RelayGuy rewrites your title, tags and price from what buyers type, tests two titles across a timed window, keeps the winner.",
     did: "Title B is winning (+31% views). Switching all listings to it on Sunday.",
     nums: [
       ["Listing views", "412"],
@@ -328,9 +328,9 @@ export const CHANNELS: ChannelCatalogItem[] = [
   },
   {
     id: "relay",
-    name: "Relay discovery",
+    name: "RelayGuy discovery",
     needs: [],
-    desc: "Your product in Relay’s weekly “new products” email and storefront, credited to you.",
+    desc: "Your product in RelayGuy’s weekly “new products” email and storefront, credited to you.",
     did: "Featured in this Thursday’s issue (position 4 of 12).",
     nums: [
       ["Issue readers", "8,200"],

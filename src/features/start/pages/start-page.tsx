@@ -49,7 +49,7 @@ export function StartPage() {
       body: (
         <>
           <p className="mb-4 text-muted-foreground">
-            Tell Relay what you know. Add your documents or a creator’s YouTube or Instagram
+            Tell RelayGuy what you know. Add your documents or a creator’s YouTube or Instagram
             link. It finds the profitable pocket, writes and designs the product from those
             sources, sells it through Whop, and runs the channels that bring people. You
             proceed, suggest or cancel at each step.
@@ -192,7 +192,7 @@ export function StartPage() {
             </button>
           </span>
           <span className="text-[13px] text-muted-foreground">
-            {mode === "guided" ? "Relay asks before each step" : "Relay runs to the first draft, then asks"}
+            {mode === "guided" ? "RelayGuy asks before each step" : "RelayGuy runs to the first draft, then asks"}
           </span>
           <button
             type="button"
@@ -210,7 +210,7 @@ export function StartPage() {
       <StartOpt
         icon={<Paperclip className="size-[18px]" />}
         title="Add sources"
-        body="Upload documents, notes, transcripts, audio, or video, or paste a YouTube, Instagram or web link. Relay writes from them and cites them."
+        body="Upload documents, notes, transcripts, audio, or video, or paste a YouTube, Instagram or web link. RelayGuy writes from them and cites them."
         onClick={() => openSourceDialog({ sources, onChange: setSources })}
       />
       <StartOpt
@@ -249,12 +249,12 @@ export function StartPage() {
             </span>
           </>
         }
-        body="Paste a creator’s YouTube or Instagram link. Relay studies their content and builds the product in their voice."
+        body="Paste a creator’s YouTube or Instagram link. RelayGuy studies their content and builds the product in their voice."
         onClick={openAgency}
       />
       <p className="mt-[30px] text-xs text-dim">
         Describe what you know or attach your sources and press Start. Leave the name blank and it
-        stays Untitled until Relay finds a niche.
+        stays Untitled until RelayGuy finds a niche.
       </p>
     </section>
   )
@@ -305,7 +305,7 @@ function AgencyForm({ onStart }: AgencyFormProps) {
   return (
     <>
       <p className="mb-3 text-[13px] text-muted-foreground">
-        Add at least one link or document. Relay studies their content, shows you what it found,
+        Add at least one link or document. RelayGuy studies their content, shows you what it found,
         then builds in their voice. The product lives in your workspace.
       </p>
       <div className="grid gap-3.5">

@@ -14,7 +14,7 @@ export function PrivacyPage() {
       intro={
         <p>
           This policy explains what RelayGuy collects and why. RelayGuy is operated by{" "}
-          <span className="text-foreground">San San Win, living in Bangkok, Thailand</span>. It is
+          <span className="text-foreground">San San Win, Bangkok, Thailand</span>. It is
           written for how RelayGuy works today — sign-in, subscriptions, product build, Connections,
           outreach, and promotion — not for features that are still coming soon.
         </p>
@@ -24,7 +24,7 @@ export function PrivacyPage() {
         <p>
           RelayGuy helps you build digital products, publish them (for example on Whop), distribute
           and promote them, and run partnership outreach. The service is operated by San San Win,
-          living in Bangkok, Thailand (“we”, “us”).
+          Bangkok, Thailand (“we”, “us”).
         </p>
         <p>
           Privacy questions:{" "}

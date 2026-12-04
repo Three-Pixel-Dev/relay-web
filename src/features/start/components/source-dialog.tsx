@@ -40,7 +40,7 @@ function SourceDialogBody({ sources, late, onChange }: SourceDialogProps) {
   return (
     <>
       <p className="mb-3.5 text-[13px] text-muted-foreground">
-        Relay reads these, indexes every passage, and writes the product from them. Each section
+        RelayGuy reads these, indexes every passage, and writes the product from them. Each section
         shows which source it came from.{" "}
         {late
           ? "Sources added now are used for sections written or regenerated from here on."
