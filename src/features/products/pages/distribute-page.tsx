@@ -269,6 +269,22 @@ export function DistributePage() {
                   <div className="rounded-lg bg-muted px-2.5 py-2 text-[12.5px] text-foreground">
                     {channelStatusNote(state)}
                   </div>
+                  {channel.id === "seo" && state.clickUrl ? (
+                    <div className="mt-2 rounded-lg border border-border/70 bg-background px-2.5 py-2 text-[12px] leading-relaxed text-muted-foreground">
+                      <div className="mb-1 font-medium text-foreground">Tracked checkout link</div>
+                      <a
+                        href={state.clickUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="break-all text-foreground underline-offset-2 hover:underline"
+                      >
+                        {state.clickUrl}
+                      </a>
+                      <p className="mt-1">
+                        Open this URL to bump clicks for the SEO title A/B (redirects to Whop).
+                      </p>
+                    </div>
+                  ) : null}
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"
