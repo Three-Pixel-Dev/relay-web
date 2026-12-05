@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Check } from "lucide-react"
 import { Link, Navigate, useParams } from "react-router"
 
@@ -30,6 +31,8 @@ type ChannelGate =
   | { kind: "ok" }
   | { kind: "connect"; serviceId: string; name: string }
   | { kind: "comingSoon"; serviceId: string; name: string }
+
+const EMPTY_METRICS = { sales: 0, revenue: 0, leads: 0, visits: 0 }
 
 function resolveChannelGate(
   channel: ChannelCatalogItem,
@@ -79,6 +82,7 @@ export function DistributePage() {
   const turnOff = useDistributeChannelOffMutation()
   const approveWeek = useDistributeWeekMutation()
   const showToast = useUiStore((state) => state.showToast)
+  const [channelErrors, setChannelErrors] = useState<Record<string, string>>({})
 
   if (isLoading || !catalog) return null
   if (!product) return <ProductAccessDenied />
@@ -102,25 +106,45 @@ export function DistributePage() {
         ? turnOff.variables.channel
         : null
 
+  function clearChannelError(channelId: string) {
+    setChannelErrors((prev) => {
+      if (!(channelId in prev)) return prev
+      const next = { ...prev }
+      delete next[channelId]
+      return next
+    })
+  }
+
   function handleOn(channelId: string) {
+    clearChannelError(channelId)
     turnOn.mutate(
       { id, channel: channelId },
       {
         onSuccess: () => {
+          clearChannelError(channelId)
           const name = channels.find((c) => c.id === channelId)?.name ?? channelId
           showToast(`${name} is on.`)
         },
-        onError: (error) => showToast(apiError(error).message),
+        onError: (error) => {
+          const message = apiError(error).message
+          setChannelErrors((prev) => ({ ...prev, [channelId]: message }))
+          showToast(message)
+        },
       }
     )
   }
 
   function handleOff(channelId: string) {
+    clearChannelError(channelId)
     turnOff.mutate(
       { id, channel: channelId },
       {
         onSuccess: () => showToast("Channel turned off."),
-        onError: (error) => showToast(apiError(error).message),
+        onError: (error) => {
+          const message = apiError(error).message
+          setChannelErrors((prev) => ({ ...prev, [channelId]: message }))
+          showToast(message)
+        },
       }
     )
   }
@@ -133,7 +157,7 @@ export function DistributePage() {
     })
   }
 
-  const m = product.metrics
+  const m = product.metrics ?? EMPTY_METRICS
 
   return (
     <>
@@ -165,14 +189,14 @@ export function DistributePage() {
       <div className="mb-[18px] grid grid-cols-4 gap-2.5 max-md:grid-cols-2">
         <MetricCard
           label="Visits (30 d)"
-          value={m.visits.toLocaleString()}
+          value={(m.visits ?? 0).toLocaleString()}
           hint="all channels"
         />
-        <MetricCard label="Leads" value={String(m.leads)} hint="email subscribers" />
+        <MetricCard label="Leads" value={String(m.leads ?? 0)} hint="email subscribers" />
         <MetricCard
           label="Sales"
-          value={String(m.sales)}
-          hint={money(m.revenue)}
+          value={String(m.sales ?? 0)}
+          hint={money(m.revenue ?? 0)}
         />
         <MetricCard
           label="Best channel"
@@ -188,13 +212,15 @@ export function DistributePage() {
           const isOn = Boolean(state.on)
           const isSetting = Boolean(state.setting) || pendingChannel === channel.id
           const channelBusy = pendingChannel === channel.id
+          const errorMessage = channelErrors[channel.id]
 
           return (
             <div
               key={channel.id}
               className={cn(
                 "rounded-2xl border-[1.5px] border-border bg-card p-4",
-                isOn && "border-success/50"
+                isOn && "border-success/50",
+                errorMessage && !isOn && "border-destructive/50"
               )}
             >
               <header className="mb-2 flex items-center justify-between gap-2.5">
@@ -207,11 +233,22 @@ export function DistributePage() {
                   <span className={protoChip({ variant: "sun" })}>
                     <Spin /> Setting up
                   </span>
+                ) : errorMessage ? (
+                  <span className={protoChip({ variant: "coral" })}>Needs attention</span>
                 ) : (
                   <span className={protoChip()}>Off</span>
                 )}
               </header>
               <p className="text-[12.5px] leading-relaxed text-muted-foreground">{channel.desc}</p>
+
+              {errorMessage ? (
+                <div
+                  className="mt-3 rounded-lg bg-destructive/10 px-2.5 py-2 text-[12.5px] leading-relaxed text-destructive"
+                  role="alert"
+                >
+                  {errorMessage}
+                </div>
+              ) : null}
 
               {isOn ? (
                 <>
@@ -265,7 +302,7 @@ export function DistributePage() {
                       onClick={() => handleOn(channel.id)}
                     >
                       {channelBusy && turnOn.isPending ? <Spin /> : null}
-                      Turn on
+                      {errorMessage ? "Try again" : "Turn on"}
                     </button>
                   )}
                 </div>
