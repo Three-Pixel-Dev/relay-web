@@ -127,7 +127,7 @@ export async function renderTemplateCoverPng(
   title: string,
   scale = 3
 ): Promise<string> {
-  const { ink, acc, tint, lines, bg, textFill, anchor, x } = templateCoverLayout(
+  const { acc, tint, lines, bg, textFill, anchor, x } = templateCoverLayout(
     palette,
     variant,
     title
@@ -198,7 +198,7 @@ function CoverArtSvg({
     ensureGoogleFontLoaded(palette.display)
   }, [palette.display])
 
-  const { ink, acc, tint, lines, bg, textFill, anchor, x } = templateCoverLayout(
+  const { acc, tint, lines, bg, textFill, anchor, x } = templateCoverLayout(
     palette,
     variant,
     title

@@ -25,7 +25,9 @@ export const useUiStore = create<UiState>((set) => ({
   showToast: (message) => {
     window.clearTimeout(toastTimer)
     set({ toast: message })
-    toastTimer = window.setTimeout(() => set({ toast: null }), 2800)
+    // Longer messages (API 422s) need more time to read before dismiss.
+    const ms = message.length > 80 ? 6500 : 2800
+    toastTimer = window.setTimeout(() => set({ toast: null }), ms)
   },
   openModal: (modal) => set({ modal }),
   closeModal: () => set({ modal: null }),

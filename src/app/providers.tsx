@@ -2,9 +2,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 
 import type { ReactNode } from "react"
 
-import { AppModal } from "@/components/common/app-modal"
-import { AppToast } from "@/components/common/app-toast"
-
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -19,11 +16,5 @@ interface AppProvidersProps {
 }
 
 export function AppProviders({ children }: AppProvidersProps) {
-  return (
-    <QueryClientProvider client={queryClient}>
-      {children}
-      <AppModal />
-      <AppToast />
-    </QueryClientProvider>
-  )
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 }
