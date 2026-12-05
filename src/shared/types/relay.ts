@@ -267,6 +267,8 @@ export interface ChannelState {
   clicks?: number
   /** Live status from channel settings (e.g. title A/B progress). */
   note?: string | null
+  /** Marketplace SEO tracked URL (`/api/go/{channelId}`) — open to increment clicks. */
+  clickUrl?: string | null
 }
 
 export interface PromoVideo {
