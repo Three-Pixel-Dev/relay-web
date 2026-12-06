@@ -276,6 +276,22 @@ export interface PromoVideo {
   url?: string | null
 }
 
+export interface PromoPin {
+  id: string
+  title: string
+  url: string
+  caption?: string | null
+  status: string
+}
+
+export interface PromotePins {
+  total: number
+  ready: number
+  running: number
+  status: string
+  samples: PromoPin[]
+}
+
 export interface PromoteState {
   videos: PromoVideo[]
   status: string
@@ -284,6 +300,12 @@ export interface PromoteState {
   estimateUsd?: number | null
   /** Cost of the next promote action (USD). */
   nextSpendUsd?: number | null
+  /** Grounded media summary used for generation (e.g. "cover + 3 pages"). */
+  groundingSummary?: string | null
+  /** Most recent actionable generation error, if any. */
+  lastError?: string | null
+  /** Generated Pinterest pin graphics readiness & sample previews. */
+  pins?: PromotePins | null
 }
 
 export interface Order {

@@ -13,6 +13,7 @@ import {
   createProduct,
   deleteProduct,
   generateListingDraft,
+  generatePromotePins,
   getProduct,
   getWhopDraft,
   listProducts,
@@ -438,6 +439,10 @@ export function usePromoteRedoMutation() {
 
 export function usePromoteScheduleMutation() {
   return useProductMutation((id: string) => schedulePromote(id))
+}
+
+export function usePromoteGeneratePinsMutation() {
+  return useProductMutation((id: string) => generatePromotePins(id))
 }
 
 export function useCancelProductMutation() {

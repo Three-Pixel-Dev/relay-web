@@ -3,18 +3,19 @@ import { Check, Zap } from "lucide-react"
 import { Link, Navigate, useParams } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { CoverArt, PosterLite } from "@/components/common/cover-art"
+import { AuthGraphic, CoverArt, PosterLite } from "@/components/common/cover-art"
 import { Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
 import { resolveBrandPalette } from "@/lib/brand-palette"
-import { actionBarClass, cardClass, protoBtn, protoChip } from "@/lib/proto"
+import { actionBarClass, cardClass, noteClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
 import {
   productKeys,
   useProductQuery,
   usePromoteApproveMutation,
+  usePromoteGeneratePinsMutation,
   usePromoteRedoMutation,
   usePromoteScheduleMutation,
   usePromoteStartMutation,
@@ -59,16 +60,18 @@ export function PromotePage() {
   const approve = usePromoteApproveMutation()
   const redo = usePromoteRedoMutation()
   const schedule = usePromoteScheduleMutation()
+  const generatePins = usePromoteGeneratePinsMutation()
   const showToast = useUiStore((state) => state.showToast)
 
   const promoteStatus = product?.promote?.status
+  const pinsStatus = product?.promote?.pins?.status
   useEffect(() => {
-    if (!id || promoteStatus !== "running") return
+    if (!id || (promoteStatus !== "running" && pinsStatus !== "running")) return
     const timer = window.setInterval(() => {
       void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })
     }, 3000)
     return () => window.clearInterval(timer)
-  }, [id, promoteStatus, queryClient])
+  }, [id, promoteStatus, pinsStatus, queryClient])
 
   if (isLoading || !catalog) return null
   if (!product) return <Navigate to={ROUTES.products} replace />
@@ -92,7 +95,13 @@ export function PromotePage() {
   })
   const pinterestOn = Boolean(product.distribute?.pinterest?.on)
   const palette = product.brand ? resolveBrandPalette(product.brand, catalog.palettes) : null
-  const busy = start.isPending || approve.isPending || redo.isPending || schedule.isPending
+  const busy =
+    start.isPending ||
+    approve.isPending ||
+    redo.isPending ||
+    schedule.isPending ||
+    generatePins.isPending
+  const pins = pr.pins ?? { total: 0, ready: 0, running: 0, status: "todo", samples: [] }
 
   function onStart() {
     start.mutate(id, {
@@ -118,6 +127,13 @@ export function PromotePage() {
   function onSchedule() {
     schedule.mutate(id, {
       onSuccess: () => showToast("Scheduled: one video a day for 10 days to your connected accounts."),
+      onError: (error) => showToast(apiError(error).message),
+    })
+  }
+
+  function onGeneratePins() {
+    generatePins.mutate(id, {
+      onSuccess: () => showToast("Generating Pinterest pin graphics from your product pages…"),
       onError: (error) => showToast(apiError(error).message),
     })
   }
@@ -220,12 +236,20 @@ export function PromotePage() {
       </div>
 
       <div className={cardClass}>
-        <div className="flex items-center justify-between gap-2">
-          <h3>Flip-through Shorts</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3>Flip-through Shorts</h3>
+            <span className={protoChip({ variant: "outline" })}>
+              {pr.groundingSummary ? `Using ${pr.groundingSummary}` : "Using cover + 3 pages"}
+            </span>
+          </div>
           <span className={protoChip({ variant: pr.status === "done" || pr.scheduled ? "mint" : "sun" })}>
             {statusLabel(pr)}
           </span>
         </div>
+        {pr.lastError ? (
+          <div className={`${noteClass} mt-3`}>Last generation issue: {pr.lastError}</div>
+        ) : null}
         {videos.length ? (
           <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2.5">
             {videos.map((video, index) => {
@@ -291,16 +315,60 @@ export function PromotePage() {
 
       <div className="mt-3.5 grid grid-cols-2 gap-3.5 max-md:grid-cols-1">
         <div className={cardClass}>
-          <h3>Pin graphics</h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3>Pin graphics</h3>
+            <span className={protoChip({ variant: pins.ready > 0 ? "mint" : "sun" })}>
+              {pins.ready > 0
+                ? `${pins.ready} ready`
+                : pins.status === "running"
+                  ? "Generating"
+                  : pinterestOn
+                    ? "Pending"
+                    : "Off"}
+            </span>
+          </div>
           <p className="mt-1.5 text-[13px] text-muted-foreground">
-            {pinterestOn
-              ? "Pinterest is on in Distribute. Pin graphics will appear when the pin worker ships."
-              : "40 pins, made when you turn Pinterest on in Distribute."}
+            {pins.ready > 0
+              ? `${pins.ready} vertical 2:3 pin graphics generated from your product pages.`
+              : pins.status === "running"
+                ? "Generating 40 Pinterest pin graphics from your product pages…"
+                : pinterestOn
+                  ? "Pinterest is on in Distribute. Generate 40 pin graphics from your product pages."
+                  : "40 pins, generated automatically when you turn Pinterest on in Distribute."}
           </p>
+          {pins.samples.length > 0 ? (
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {pins.samples.slice(0, 6).map((pin) => (
+                <div
+                  key={pin.id}
+                  className="overflow-hidden rounded-lg border border-border bg-muted"
+                  style={{ aspectRatio: "2 / 3" }}
+                  title={pin.title}
+                >
+                  <AuthGraphic
+                    imageUrl={pin.url}
+                    alt={pin.title}
+                    className="h-full w-full object-cover"
+                    showSkeleton
+                  />
+                </div>
+              ))}
+            </div>
+          ) : null}
           {!pinterestOn ? (
             <Link to={ROUTES.distribute(product.id)} className={cn(protoBtn({ variant: "soft" }), "mt-3")}>
               Open Distribute
             </Link>
+          ) : pins.total === 0 ? (
+            <button
+              type="button"
+              className={cn(protoBtn({ variant: "soft" }), "mt-3")}
+              disabled={busy}
+              onClick={onGeneratePins}
+            >
+              {generatePins.isPending ? <Spin /> : null}
+              Generate pin graphics
+            </button>
           ) : null}
         </div>
         <div className={cardClass}>

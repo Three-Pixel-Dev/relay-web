@@ -230,6 +230,11 @@ export function DistributePage() {
                   </div>
                   <div className="rounded-lg bg-muted px-2.5 py-2 text-[12.5px] text-foreground">
                     {channelStatusNote(state)}
+                    {channel.id === "pinterest" && product.promote?.pins?.ready ? (
+                      <span className="mt-1 block text-[11.5px] text-muted-foreground">
+                        {product.promote.pins.ready} pin graphics ready in Promote.
+                      </span>
+                    ) : null}
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button

@@ -240,6 +240,11 @@ export async function schedulePromote(id: string) {
   return data
 }
 
+export async function generatePromotePins(id: string) {
+  const { data } = await apiClient.post<Product>(`/products/${id}/promote/pins/generate`)
+  return data
+}
+
 export async function downloadProductFile(
   productId: string,
   fileId: string,
