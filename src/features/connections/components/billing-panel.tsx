@@ -1,4 +1,5 @@
-import { protoBtn } from "@/lib/proto"
+import { useState } from "react"
+import { linkClass, protoBtn } from "@/lib/proto"
 import { fromApiPlan } from "@/shared/services/subscription.service"
 import {
   useCancelSubscriptionMutation,
@@ -8,7 +9,10 @@ import {
 } from "@/shared/queries/subscription.query"
 import { useSessionStore } from "@/shared/stores/session.store"
 import { useUiStore } from "@/shared/stores/ui.store"
+import type { SubscriptionDetail } from "@/shared/types/api"
 import { apiError } from "@/util/api-error"
+
+const HISTORY_PREVIEW_COUNT = 4
 
 export function BillingPanel() {
   const accessToken = useSessionStore((s) => s.accessToken)
@@ -17,6 +21,7 @@ export function BillingPanel() {
   const cancel = useCancelSubscriptionMutation()
   const resume = useResumeSubscriptionMutation()
   const showToast = useUiStore((s) => s.showToast)
+  const [historyExpanded, setHistoryExpanded] = useState(false)
 
   if (!accessToken) {
     return <p className="text-[13px] text-muted-foreground">Sign in to manage billing.</p>
@@ -81,17 +86,49 @@ export function BillingPanel() {
       )}
 
       {history.data && history.data.length > 0 ? (
-        <div className="mt-3.5">
-          <h4 className="mb-2">History</h4>
-          <ul className="grid list-disc gap-1.5 pl-[18px]">
-            {history.data.map((row) => (
-              <li key={row.id} className="text-[13px] text-muted-foreground">
-                {fromApiPlan(row.plan) === "yearly" ? "Yearly" : "6 months"} · {row.status}
-                {row.createdAt ? ` · ${new Date(row.createdAt).toLocaleDateString()}` : ""}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <BillingHistoryList
+          rows={history.data}
+          expanded={historyExpanded}
+          onToggle={() => setHistoryExpanded((open) => !open)}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+function BillingHistoryList({
+  rows,
+  expanded,
+  onToggle,
+}: {
+  rows: SubscriptionDetail[]
+  expanded: boolean
+  onToggle: () => void
+}) {
+  const canCollapse = rows.length > HISTORY_PREVIEW_COUNT
+  const visible = expanded || !canCollapse ? rows : rows.slice(0, HISTORY_PREVIEW_COUNT)
+  const hiddenCount = rows.length - HISTORY_PREVIEW_COUNT
+
+  return (
+    <div className="mt-3.5">
+      <h4 className="mb-2">History</h4>
+      <ul className="grid list-disc gap-1.5 pl-[18px]">
+        {visible.map((row) => (
+          <li key={row.id} className="text-[13px] text-muted-foreground">
+            {fromApiPlan(row.plan) === "yearly" ? "Yearly" : "6 months"} · {row.status}
+            {row.createdAt ? ` · ${new Date(row.createdAt).toLocaleDateString()}` : ""}
+          </li>
+        ))}
+      </ul>
+      {canCollapse ? (
+        <button
+          type="button"
+          className={`${linkClass} mt-2 min-h-11 touch-manipulation sm:min-h-0`}
+          aria-expanded={expanded}
+          onClick={onToggle}
+        >
+          {expanded ? "Show less" : `Show more (${hiddenCount})`}
+        </button>
       ) : null}
     </div>
   )
