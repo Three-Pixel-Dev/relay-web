@@ -1,5 +1,5 @@
-import { type ReactNode, useEffect } from "react"
-import { Check, Zap } from "lucide-react"
+import { type ReactNode, useEffect, useState } from "react"
+import { Check, ExternalLink, RefreshCw, Zap } from "lucide-react"
 import { Link, Navigate, useParams } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
 
@@ -266,13 +266,21 @@ export function PromotePage() {
                   style={{ aspectRatio: "9 / 16" }}
                 >
                   {playable ? (
-                    <video
-                      className="h-full w-full object-cover"
-                      src={video.url!}
-                      muted
-                      playsInline
-                      controls
-                      preload="metadata"
+                    <PromoVideoPlayer
+                      url={video.url!}
+                      title={video.title}
+                      posterFallback={
+                        product.brand && palette ? (
+                          <CoverArt
+                            palette={palette}
+                            variant={(product.brand.cover + index) % 3}
+                            title={video.title}
+                            imageUrl={coverUrl}
+                          />
+                        ) : (
+                          <PosterLite />
+                        )
+                      }
                     />
                   ) : product.brand && palette ? (
                     <CoverArt
@@ -289,14 +297,14 @@ export function PromotePage() {
                       <Spin />
                     </span>
                   ) : null}
-                  <span className="absolute right-2 bottom-2 rounded bg-black/55 px-1.5 py-0.5 text-[11px] font-semibold text-white">
+                  <span className="pointer-events-none absolute top-2 right-2 rounded bg-black/55 px-1.5 py-0.5 text-[11px] font-semibold text-white">
                     {video.dur || "0:20"}
                   </span>
                   {video.status === "review" ? (
                     <span
                       className={cn(
                         protoChip({ variant: "sun" }),
-                        "absolute bottom-2 left-2 bg-primary/90 text-primary-foreground"
+                        "pointer-events-none absolute top-2 left-2 bg-primary/90 text-primary-foreground"
                       )}
                     >
                       Approve?
@@ -407,6 +415,72 @@ export function PromotePage() {
 
       <HiggsfieldFootnote service={higgsfield} />
     </>
+  )
+}
+
+function PromoVideoPlayer({
+  url,
+  title,
+  posterFallback,
+}: {
+  url: string
+  title: string
+  posterFallback: ReactNode
+}) {
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    setFailed(false)
+    setAttempt(0)
+  }, [url])
+
+  if (failed) {
+    return (
+      <div className="relative h-full w-full">
+        <div className="h-full w-full opacity-45">{posterFallback}</div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/65 p-2 text-center text-white">
+          <p className="text-[11px] leading-snug font-medium">Preview unavailable in this browser</p>
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setFailed(false)
+                setAttempt((n) => n + 1)
+              }}
+              className="inline-flex items-center gap-1 rounded bg-white/15 px-2 py-1 text-[11px] font-medium text-white hover:bg-white/25"
+            >
+              <RefreshCw className="size-3" />
+              Retry
+            </button>
+            <a
+              href={url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 rounded bg-white/15 px-2 py-1 text-[11px] font-medium text-white hover:bg-white/25"
+            >
+              <ExternalLink className="size-3" />
+              Open
+            </a>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <video
+      key={`${url}-${attempt}`}
+      className="h-full w-full object-cover"
+      aria-label={title || "Promo video"}
+      muted
+      playsInline
+      controls
+      preload="metadata"
+      onError={() => setFailed(true)}
+    >
+      <source src={url} type="video/mp4" />
+    </video>
   )
 }
 
