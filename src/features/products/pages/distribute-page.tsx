@@ -1,9 +1,11 @@
+import { useState } from "react"
 import { Check } from "lucide-react"
 import { Link, Navigate, useParams } from "react-router"
 
 import { ChipDot, Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
+import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { cardClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
@@ -29,6 +31,8 @@ type ChannelGate =
   | { kind: "ok" }
   | { kind: "connect"; serviceId: string; name: string }
   | { kind: "comingSoon"; serviceId: string; name: string }
+
+const EMPTY_METRICS = { sales: 0, revenue: 0, leads: 0, visits: 0 }
 
 function resolveChannelGate(
   channel: ChannelCatalogItem,
@@ -78,9 +82,10 @@ export function DistributePage() {
   const turnOff = useDistributeChannelOffMutation()
   const approveWeek = useDistributeWeekMutation()
   const showToast = useUiStore((state) => state.showToast)
+  const [channelErrors, setChannelErrors] = useState<Record<string, string>>({})
 
   if (isLoading || !catalog) return null
-  if (!product) return <Navigate to={ROUTES.products} replace />
+  if (!product) return <ProductAccessDenied />
 
   const built = product.stage !== "build" && product.stage !== "paused"
   const isPublished = Object.keys(product.publish?.live ?? {}).length > 0
@@ -101,25 +106,45 @@ export function DistributePage() {
         ? turnOff.variables.channel
         : null
 
+  function clearChannelError(channelId: string) {
+    setChannelErrors((prev) => {
+      if (!(channelId in prev)) return prev
+      const next = { ...prev }
+      delete next[channelId]
+      return next
+    })
+  }
+
   function handleOn(channelId: string) {
+    clearChannelError(channelId)
     turnOn.mutate(
       { id, channel: channelId },
       {
         onSuccess: () => {
+          clearChannelError(channelId)
           const name = channels.find((c) => c.id === channelId)?.name ?? channelId
           showToast(`${name} is on.`)
         },
-        onError: (error) => showToast(apiError(error).message),
+        onError: (error) => {
+          const message = apiError(error).message
+          setChannelErrors((prev) => ({ ...prev, [channelId]: message }))
+          showToast(message)
+        },
       }
     )
   }
 
   function handleOff(channelId: string) {
+    clearChannelError(channelId)
     turnOff.mutate(
       { id, channel: channelId },
       {
         onSuccess: () => showToast("Channel turned off."),
-        onError: (error) => showToast(apiError(error).message),
+        onError: (error) => {
+          const message = apiError(error).message
+          setChannelErrors((prev) => ({ ...prev, [channelId]: message }))
+          showToast(message)
+        },
       }
     )
   }
@@ -132,7 +157,7 @@ export function DistributePage() {
     })
   }
 
-  const m = product.metrics
+  const m = product.metrics ?? EMPTY_METRICS
 
   return (
     <>
@@ -142,7 +167,7 @@ export function DistributePage() {
           <p className="text-[13px] text-muted-foreground">{product.brand?.title || productName(product)}</p>
           <h1 className="text-[30px]">Distribute</h1>
           <p className="mt-1.5 max-w-[60ch] text-[13.5px] leading-relaxed text-muted-foreground">
-            Relay runs the channels; the numbers are yours to see. Turn a channel on, approve the
+            RelayGuy runs the channels; the numbers are yours to see. Turn a channel on, approve the
             week's batch, watch clicks and leads come back from the connected accounts.
           </p>
         </div>
@@ -164,14 +189,14 @@ export function DistributePage() {
       <div className="mb-[18px] grid grid-cols-4 gap-2.5 max-md:grid-cols-2">
         <MetricCard
           label="Visits (30 d)"
-          value={m.visits.toLocaleString()}
+          value={(m.visits ?? 0).toLocaleString()}
           hint="all channels"
         />
-        <MetricCard label="Leads" value={String(m.leads)} hint="email subscribers" />
+        <MetricCard label="Leads" value={String(m.leads ?? 0)} hint="email subscribers" />
         <MetricCard
           label="Sales"
-          value={String(m.sales)}
-          hint={money(m.revenue)}
+          value={String(m.sales ?? 0)}
+          hint={money(m.revenue ?? 0)}
         />
         <MetricCard
           label="Best channel"
@@ -187,13 +212,15 @@ export function DistributePage() {
           const isOn = Boolean(state.on)
           const isSetting = Boolean(state.setting) || pendingChannel === channel.id
           const channelBusy = pendingChannel === channel.id
+          const errorMessage = channelErrors[channel.id]
 
           return (
             <div
               key={channel.id}
               className={cn(
                 "rounded-2xl border-[1.5px] border-border bg-card p-4",
-                isOn && "border-success/50"
+                isOn && "border-success/50",
+                errorMessage && !isOn && "border-destructive/50"
               )}
             >
               <header className="mb-2 flex items-center justify-between gap-2.5">
@@ -206,11 +233,22 @@ export function DistributePage() {
                   <span className={protoChip({ variant: "sun" })}>
                     <Spin /> Setting up
                   </span>
+                ) : errorMessage ? (
+                  <span className={protoChip({ variant: "coral" })}>Needs attention</span>
                 ) : (
                   <span className={protoChip()}>Off</span>
                 )}
               </header>
               <p className="text-[12.5px] leading-relaxed text-muted-foreground">{channel.desc}</p>
+
+              {errorMessage ? (
+                <div
+                  className="mt-3 rounded-lg bg-destructive/10 px-2.5 py-2 text-[12.5px] leading-relaxed text-destructive"
+                  role="alert"
+                >
+                  {errorMessage}
+                </div>
+              ) : null}
 
               {isOn ? (
                 <>
@@ -236,6 +274,22 @@ export function DistributePage() {
                       </span>
                     ) : null}
                   </div>
+                  {channel.id === "seo" && state.clickUrl ? (
+                    <div className="mt-2 rounded-lg border border-border/70 bg-background px-2.5 py-2 text-[12px] leading-relaxed text-muted-foreground">
+                      <div className="mb-1 font-medium text-foreground">Tracked checkout link</div>
+                      <a
+                        href={state.clickUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="break-all text-foreground underline-offset-2 hover:underline"
+                      >
+                        {state.clickUrl}
+                      </a>
+                      <p className="mt-1">
+                        Open this URL to bump clicks for the SEO title A/B (redirects to Whop).
+                      </p>
+                    </div>
+                  ) : null}
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -269,7 +323,7 @@ export function DistributePage() {
                       onClick={() => handleOn(channel.id)}
                     >
                       {channelBusy && turnOn.isPending ? <Spin /> : null}
-                      Turn on
+                      {errorMessage ? "Try again" : "Turn on"}
                     </button>
                   )}
                 </div>

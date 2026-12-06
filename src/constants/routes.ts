@@ -7,6 +7,8 @@ export const ROUTES = {
   resetPassword: "/reset-password",
   privacy: "/privacy",
   terms: "/terms",
+  pricing: "/pricing",
+  refund: "/refund",
   profile: "/profile",
   products: "/products",
   product: (id: string) => `/products/${id}`,

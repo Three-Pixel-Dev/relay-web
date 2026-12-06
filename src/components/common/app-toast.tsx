@@ -1,5 +1,3 @@
-import { Link } from "react-router"
-
 import { RelayGuyMark } from "@/components/common/relayguy-mark"
 import { ROUTES } from "@/constants/routes"
 import { cn } from "@/lib/utils"
@@ -22,9 +20,10 @@ export function AppToast() {
       <RelayGuyMark size={26} className="border-0" />
       <span>{toast}</span>
       {hasConnectionsHint ? (
-        <Link to={ROUTES.connections} className="ml-1 underline underline-offset-2">
+        // Plain <a> so toast never depends on Router context (safe if remounted outside).
+        <a href={ROUTES.connections} className="ml-1 underline underline-offset-2">
           Open Connections
-        </Link>
+        </a>
       ) : null}
     </div>
   )

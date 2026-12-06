@@ -1,14 +1,14 @@
 import { useState } from "react"
 import { Check, Pencil } from "lucide-react"
-import { Navigate, useParams } from "react-router"
+import { useParams } from "react-router"
 
 import type { ReactNode } from "react"
 
 import { JumpScroll } from "@/components/common/jump-scroll"
 import { SourceChips } from "@/components/common/source-chips"
 import { StageBar } from "@/components/common/stage-bar"
-import { ROUTES } from "@/constants/routes"
 import { BuildActionBar } from "@/features/products/components/build-action-bar"
+import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { StepCard } from "@/features/products/components/step-card"
 import { ThreadMessage } from "@/features/products/components/thread-message"
 import { followThreadToEnd, ThreadPane } from "@/features/products/components/thread-pane"
@@ -41,7 +41,7 @@ export function BuildPage() {
   useProductEvents(id, isRunning)
 
   if (isLoading || !catalog) return null
-  if (!product) return <Navigate to={ROUTES.products} replace />
+  if (!product) return <ProductAccessDenied />
 
   const shown = new Set<number>()
   const thread: { key: string; node: ReactNode }[] = []
@@ -158,7 +158,7 @@ export function BuildPage() {
                       : i === 5
                         ? "Image model"
                         : i === 6
-                          ? "Relay"
+                          ? "RelayGuy"
                           : "Text model"
                 return (
                   <div
@@ -248,7 +248,7 @@ export function BuildPage() {
               </>
             ) : (
               <p className="mt-2 text-[13px] text-muted-foreground">
-                None. Relay writes from research and what you typed.
+                None. RelayGuy writes from research and what you typed.
               </p>
             )}
           </div>

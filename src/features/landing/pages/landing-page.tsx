@@ -4,13 +4,14 @@ import { useRef } from "react"
 import { Link, Navigate } from "react-router"
 
 import { BrandLogo } from "@/components/common/relayguy-mark"
+import { SiteFooter } from "@/components/common/site-footer"
 import { ThemeToggle } from "@/components/common/theme-toggle"
 import { LandingHeroArt } from "@/features/landing/components/landing-hero-art"
 import { Reveal, RevealGroup, RevealItem } from "@/features/landing/components/reveal"
 import { ROUTES } from "@/constants/routes"
 import { protoBtn } from "@/lib/proto"
 import { cn } from "@/lib/utils"
-import { fadeUp, staggerContainer, staggerFast } from "@/shared/motion-variants"
+import { staggerContainer, staggerFast } from "@/shared/motion-variants"
 import { useSessionStore } from "@/shared/stores/session.store"
 import { useUiStore } from "@/shared/stores/ui.store"
 
@@ -85,7 +86,12 @@ export function LandingPage() {
           </Link>
           <nav className="flex gap-1 max-[900px]:hidden" aria-label="Landing">
             <NavScrollButton label="How it works" target="lp-how" />
-            <NavScrollButton label="Pricing" target="lp-price" />
+            <Link
+              to={ROUTES.pricing}
+              className="rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              Pricing
+            </Link>
             <NavScrollButton label="Questions" target="lp-faq" />
           </nav>
           <div className="flex items-center gap-2">
@@ -322,6 +328,19 @@ export function LandingPage() {
               </div>
             </RevealItem>
           </RevealGroup>
+          <Reveal root={scrollRef}>
+            <p className="mt-4 text-[13px] text-muted-foreground">
+              Full details on the{" "}
+              <Link to={ROUTES.pricing} className="font-semibold text-foreground underline-offset-4 hover:underline">
+                Pricing
+              </Link>{" "}
+              page · billed via Paddle · see{" "}
+              <Link to={ROUTES.refund} className="font-semibold text-foreground underline-offset-4 hover:underline">
+                Refund policy
+              </Link>
+              .
+            </p>
+          </Reveal>
         </div>
       </section>
 
@@ -349,21 +368,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      <footer className="border-t border-border">
-        <Reveal
-          root={scrollRef}
-          className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4 px-5 py-[22px] text-[13px] text-muted-foreground max-[900px]:px-4"
-          variants={fadeUp}
-        >
-          <Link to={ROUTES.landing} aria-label="RelayGuy">
-            <BrandLogo size={36} nameClassName="text-[18px]" />
-          </Link>
-          <span>relayguy.com · Build, sell, get seen</span>
-          <Link to={ROUTES.login} className={protoBtn()}>
-            Start building
-          </Link>
-        </Reveal>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

@@ -309,7 +309,7 @@ export function PartnersPage() {
             </div>
           ) : null}
           <p className="mt-2.5 text-[11px] text-muted-foreground">
-            Relay sorted this as “{STATUS_META[partner.status].label.toLowerCase()}”. Change it if
+            RelayGuy sorted this as “{STATUS_META[partner.status].label.toLowerCase()}”. Change it if
             that is wrong. Answer them from your mailbox.
           </p>
         </>
@@ -422,7 +422,7 @@ export function PartnersPage() {
         <StepHeader
           n={1}
           title="Find creators"
-          desc="Relay looks for a public mention of an email list (bio, About, link in bio, pinned comment) and a public business email."
+          desc="RelayGuy looks for a public mention of an email list (bio, About, link in bio, pinned comment) and a public business email."
         />
         <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
           <input
@@ -660,7 +660,7 @@ export function PartnersPage() {
         <StepHeader
           n={3}
           title="Replies and partners"
-          desc="Relay reads replies to these emails only and sorts them. When someone is interested, build their product with one click."
+          desc="RelayGuy reads replies to these emails only and sorts them. When someone is interested, build their product with one click."
         />
         {partners.length ? (
           <div className="mt-3.5 divide-y divide-border rounded-md border border-border">
@@ -715,25 +715,37 @@ export function PartnersPage() {
                         <Sparkles className="size-3.5" /> Build their product
                       </button>
                     ) : null}
-                    {c.status === "partnered" && product ? (
-                      <button
-                        type="button"
-                        className={protoBtn({ variant: "soft" })}
-                        onClick={() =>
-                          void navigate(
-                            product.stage === "build" || product.stage === "paused"
-                              ? ROUTES.build(product.id)
-                              : ROUTES.product(product.id)
-                          )
-                        }
-                      >
-                        {product.stage === "build"
-                          ? `Building · step ${product.cur + 1} of 7`
-                          : product.publish?.live?.whop
-                            ? "Selling on Whop"
-                            : "Built"}
-                      </button>
-                    ) : null}
+                    {c.status === "partnered" && product ? (() => {
+                      const notStartedYet =
+                        product.stage === "build" &&
+                        product.cur === 0 &&
+                        (product.steps[0]?.status ?? "todo") === "todo"
+                      return (
+                        <button
+                          type="button"
+                          className={notStartedYet ? protoBtn() : protoBtn({ variant: "soft" })}
+                          onClick={() =>
+                            void navigate(
+                              product.stage === "build" || product.stage === "paused"
+                                ? ROUTES.build(product.id)
+                                : ROUTES.product(product.id)
+                            )
+                          }
+                        >
+                          {notStartedYet ? (
+                            <>
+                              <Sparkles className="size-3.5" /> Build their product
+                            </>
+                          ) : product.stage === "build" ? (
+                            `Building · step ${product.cur + 1} of 7`
+                          ) : product.publish?.live?.whop ? (
+                            "Selling on Whop"
+                          ) : (
+                            "Built"
+                          )}
+                        </button>
+                      )
+                    })() : null}
                     {c.reply ? (
                       <button
                         type="button"
@@ -774,7 +786,7 @@ export function PartnersPage() {
       <p className={cn(noteClass, "mt-[18px]")}>
         <Shield className="size-4 shrink-0" />
         <span>
-          Relay sends one-to-one emails from your mailbox to public business addresses,{" "}
+          RelayGuy sends one-to-one emails from your mailbox to public business addresses,{" "}
           {outreach.cap} a day at most, each with an unsubscribe line. It promises creators nothing
           about income.
         </span>

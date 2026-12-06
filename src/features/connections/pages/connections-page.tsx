@@ -134,12 +134,12 @@ export function ConnectionsPage() {
     <>
       <h1 className="mb-1.5 text-[32px]">Connections</h1>
       <p className="mb-[22px] text-muted-foreground">
-        Relay works through your accounts. Connect once; every product uses them.
+        RelayGuy works through your accounts. Connect once; every product uses them.
       </p>
       <div className={cn(cardClass, "mb-[22px]")}>
         <div className="flex flex-wrap items-center justify-between gap-3.5">
           <div>
-            <h3>Relay plan</h3>
+            <h3>RelayGuy plan</h3>
             <p className="text-[13px] text-muted-foreground">
               {workspace.sub
                 ? workspace.sub === "yearly"

@@ -25,7 +25,7 @@ export function openConnectModal(service: ServiceCatalogItem) {
     return
   }
   if (service.kind === "guided") {
-    showToast(`${service.name} has no API. Relay guides you when you publish.`)
+    showToast(`${service.name} has no API. RelayGuy guides you when you publish.`)
     return
   }
   openModal({
@@ -45,22 +45,22 @@ function keyLabel(serviceId: string) {
 
 function keyHelp(serviceId: string) {
   if (serviceId === "llm") {
-    return "Paste a Google Gemini API key (starts with AIza… or AQ.…) so Relay can index your sources and write your product."
+    return "Paste a Google Gemini API key (starts with AIza… or AQ.…) so RelayGuy can index your sources and write your product."
   }
   if (serviceId === "img") {
-    return "Paste a Google Gemini API key (starts with AIza… or AQ.…) so Relay can generate custom covers and section graphics."
+    return "Paste a Google Gemini API key (starts with AIza… or AQ.…) so RelayGuy can generate custom covers and section graphics."
   }
   if (serviceId === "whop") {
-    return "Create an API key in your Whop dashboard under Developer, with permission to manage products, plans and webhooks, then paste it here. Relay checks it and sets up sale tracking for you. Whop takes its own fee per sale."
+    return "Create an API key in your Whop dashboard under Developer, with permission to manage products, plans and webhooks, then paste it here. RelayGuy checks it and sets up sale tracking for you. Whop takes its own fee per sale."
   }
   if (serviceId === "higgsfield") {
-    return "In Higgsfield Console create an API key, then paste KEY_ID:KEY_SECRET (colon between them). Relay probes auth before saving."
+    return "In Higgsfield Console create an API key, then paste KEY_ID:KEY_SECRET (colon between them). RelayGuy probes auth before saving."
   }
   if (serviceId === "elevenlabs") {
     return "Paste your ElevenLabs API key (xi-…). Optional for Promote — Higgsfield can generate audio on its own."
   }
   if (serviceId === "beehiiv") {
-    return "In beehiiv go to Settings → API, create a key, and paste it here. Relay lists your publications and links the lead-magnet channel — it never invents open or click rates."
+    return "Requires a paid beehiiv plan for API access. In beehiiv go to Settings → API, create a key, and paste it here. RelayGuy lists your publications and links the lead-magnet channel — it never invents open or click rates."
   }
   return "Paste your provider API key below."
 }
@@ -150,14 +150,14 @@ function ConnectModalBody({ service }: ConnectModalBodyProps) {
     return (
       <>
         <p className="mb-3.5 text-[13px] text-muted-foreground">
-          {service.does} You’ll be sent to {service.name} to approve Relay.
+          {service.does} You’ll be sent to {service.name} to approve RelayGuy.
         </p>
         <div className={kvClass}>
-          <span className="text-muted-foreground">Relay can</span>
+          <span className="text-muted-foreground">RelayGuy can</span>
           <b>{can}</b>
         </div>
         <div className={kvClass}>
-          <span className="text-muted-foreground">Relay cannot</span>
+          <span className="text-muted-foreground">RelayGuy cannot</span>
           <b>{cannot}</b>
         </div>
         <div className={kvClass}>

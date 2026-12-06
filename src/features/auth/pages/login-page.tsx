@@ -124,17 +124,31 @@ export function LoginPage() {
 
       <p className="mt-4 text-center text-[12px] text-muted-foreground">
         <Link
+          to={ROUTES.pricing}
+          className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        >
+          Pricing
+        </Link>
+        <span className="mx-1.5 text-border">·</span>
+        <Link
           to={ROUTES.terms}
           className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
         >
-          Terms of Service
+          Terms
         </Link>
         <span className="mx-1.5 text-border">·</span>
         <Link
           to={ROUTES.privacy}
           className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
         >
-          Privacy Policy
+          Privacy
+        </Link>
+        <span className="mx-1.5 text-border">·</span>
+        <Link
+          to={ROUTES.refund}
+          className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        >
+          Refunds
         </Link>
       </p>
     </div>
