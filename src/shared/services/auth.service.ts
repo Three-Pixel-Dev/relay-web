@@ -1,7 +1,22 @@
 import { apiClient } from "@/app/api/client"
 import type { AuthTokens, MeUser } from "@/shared/types/api"
 
-export async function signup(input: { email: string; password: string; name: string }) {
+export async function requestSignupOtp(email: string) {
+  const { data } = await apiClient.post<{ message: string }>("/auth/signup/request-otp", { email })
+  return data
+}
+
+export async function verifySignupOtp(input: { email: string; otp: string }) {
+  const { data } = await apiClient.post<{ message: string }>("/auth/signup/verify-otp", input)
+  return data
+}
+
+export async function signup(input: {
+  email: string
+  otp: string
+  password: string
+  name: string
+}) {
   const { data } = await apiClient.post<AuthTokens>("/auth/signup", input)
   return data
 }
