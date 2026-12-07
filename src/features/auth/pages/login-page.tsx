@@ -53,7 +53,7 @@ export function LoginPage() {
         </button>
         <h1 className="mb-1.5 text-2xl">Sign in with password</h1>
         <p className="mb-[18px] text-[13px] text-muted-foreground">
-          Use the email and password you set in Profile.
+          Use the email and password from signup, or the password you set in Profile.
         </p>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-3">
@@ -107,12 +107,19 @@ export function LoginPage() {
     <div>
       <h1 className="mb-1.5 text-2xl">Sign in</h1>
       <p className="mb-[18px] text-[13px] text-muted-foreground">
-        New here? Continue with Google — you can set a password later in Profile. No trial.
+        Continue with Google, or create an email account if Google is blocked in an in-app browser.
+        No trial.
       </p>
 
       <GoogleSignInButton onSuccess={() => void navigate(ROUTES.start)} />
 
-      <div className="mt-5 text-center">
+      <div className="mt-5 flex flex-col items-center gap-2 text-center">
+        <Link
+          to={ROUTES.signup}
+          className="cursor-pointer text-[13px] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        >
+          Create account with email
+        </Link>
         <button
           type="button"
           onClick={() => setMode("password")}

@@ -23,6 +23,18 @@ export function useMeQuery(enabled = true) {
   })
 }
 
+export function useRequestSignupOtpMutation() {
+  return useMutation({
+    mutationFn: (email: string) => authService.requestSignupOtp(email),
+  })
+}
+
+export function useVerifySignupOtpMutation() {
+  return useMutation({
+    mutationFn: (input: { email: string; otp: string }) => authService.verifySignupOtp(input),
+  })
+}
+
 export function useSignupMutation() {
   const queryClient = useQueryClient()
   return useMutation({
