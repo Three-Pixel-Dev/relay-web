@@ -269,6 +269,12 @@ export interface ChannelState {
   note?: string | null
   /** Marketplace SEO tracked URL (`/api/go/{channelId}`) — open to increment clicks. */
   clickUrl?: string | null
+  /** Google Trends interest 0–100. Marketplace search only. */
+  searchInterest?: number | null
+  /** rising, steady, or declining. */
+  searchInterestDirection?: string | null
+  /** Present when Trends could not be loaded and there is no score. */
+  searchInterestError?: string | null
 }
 
 export interface PromoVideo {
