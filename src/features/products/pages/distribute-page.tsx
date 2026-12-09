@@ -1,4 +1,5 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { Check } from "lucide-react"
 import { Link, Navigate, useParams } from "react-router"
 
@@ -11,6 +12,7 @@ import { cardClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
 import {
+  productKeys,
   useDistributeChannelOffMutation,
   useDistributeChannelOnMutation,
   useDistributeWeekMutation,
@@ -76,7 +78,20 @@ function channelStatusNote(state: ChannelState) {
 
 export function DistributePage() {
   const { id = "" } = useParams()
+  const queryClient = useQueryClient()
   const { data: product, isLoading } = useProductQuery(id)
+  const seo = product?.distribute?.seo
+  const waitingForTrends = Boolean(
+    seo?.on && seo.searchInterest == null && !seo.searchInterestError
+  )
+
+  useEffect(() => {
+    if (!id || !waitingForTrends) return
+    const timer = window.setInterval(() => {
+      void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })
+    }, 4000)
+    return () => window.clearInterval(timer)
+  }, [id, waitingForTrends, queryClient])
   const { data: catalog } = useCatalogQuery()
   const { data: workspace } = useWorkspaceQuery()
   const turnOn = useDistributeChannelOnMutation()
@@ -254,12 +269,16 @@ export function DistributePage() {
               {isOn ? (
                 <>
                   <div className="my-3 flex gap-4">
-                    <div>
-                      <b className="block text-xl font-extrabold tracking-tight">
-                        {(state.clicks ?? 0).toLocaleString()}
-                      </b>
-                      <span className="text-[11.5px] text-muted-foreground">Clicks</span>
-                    </div>
+                    {channel.id === "seo" ? (
+                      <SearchInterestMetric state={state} />
+                    ) : (
+                      <div>
+                        <b className="block text-xl font-extrabold tracking-tight">
+                          {(state.clicks ?? 0).toLocaleString()}
+                        </b>
+                        <span className="text-[11.5px] text-muted-foreground">Clicks</span>
+                      </div>
+                    )}
                     <div>
                       <b className="block text-xl font-extrabold tracking-tight">
                         {state.week ?? 0}
@@ -334,6 +353,26 @@ export function DistributePage() {
         })}
       </div>
     </>
+  )
+}
+
+function SearchInterestMetric({ state }: { state: ChannelState }) {
+  const pending = state.searchInterest == null && !state.searchInterestError
+  const unavailable = state.searchInterest == null && Boolean(state.searchInterestError)
+  const hint = pending
+    ? "Checking Google Trends"
+    : unavailable
+      ? "Trends unavailable"
+      : state.searchInterestDirection?.trim() || "Google Trends · 0–100"
+
+  return (
+    <div>
+      <b className="block text-xl font-extrabold tracking-tight">
+        {pending ? <Spin /> : unavailable ? "—" : state.searchInterest!.toLocaleString()}
+      </b>
+      <span className="text-[11.5px] text-muted-foreground">Search interest</span>
+      <span className="mt-0.5 block text-[11.5px] text-muted-foreground">{hint}</span>
+    </div>
   )
 }
 
