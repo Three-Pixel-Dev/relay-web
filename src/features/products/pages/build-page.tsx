@@ -9,6 +9,8 @@ import { SourceChips } from "@/components/common/source-chips"
 import { StageBar } from "@/components/common/stage-bar"
 import { BuildActionBar } from "@/features/products/components/build-action-bar"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
+import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
+import { useOwnershipConfirm } from "@/features/products/hooks/use-ownership-confirm"
 import { StepCard } from "@/features/products/components/step-card"
 import { ThreadMessage } from "@/features/products/components/thread-message"
 import { followThreadToEnd, ThreadPane } from "@/features/products/components/thread-pane"
@@ -33,6 +35,7 @@ export function BuildPage() {
   const addSources = useAddSourcesMutation()
   const renameProduct = useRenameProductMutation()
   const showToast = useUiStore((state) => state.showToast)
+  const confirmOwnership = useOwnershipConfirm()
   const [editingName, setEditingName] = useState(false)
   const [nameDraft, setNameDraft] = useState("")
   const isRunning = Boolean(
@@ -40,7 +43,7 @@ export function BuildPage() {
   )
   useProductEvents(id, isRunning)
 
-  if (isLoading || !catalog) return null
+  if (isLoading || !catalog) return <ProductPageSkeleton />
   if (!product) return <ProductAccessDenied />
 
   const shown = new Set<number>()
@@ -222,11 +225,13 @@ export function BuildPage() {
                   openSourceDialog({
                     sources: product.sources,
                     late: product.cur > 0,
-                    onChange: (sources) => {
+                    onDone: (sources) => {
                       const added = sources.filter((s) => !product.sources.some((p) => p.id === s.id))
                       if (added.length) {
-                        followThreadToEnd()
-                        addSources.mutate({ id: product.id, sources: added })
+                        confirmOwnership(added, product.forElse, () => {
+                          followThreadToEnd()
+                          addSources.mutate({ id: product.id, sources: added })
+                        })
                       }
                     },
                   })

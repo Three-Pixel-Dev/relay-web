@@ -216,6 +216,8 @@ export interface Listing {
   price: number
   tags: string
   desc: string
+  url?: string | null
+  storeUrl?: string | null
 }
 
 export interface ListingDraftResponse {
@@ -392,6 +394,7 @@ export interface OutreachTemplate {
   f2: string
   split: number
   cap: number
+  postalAddress?: string
 }
 
 export interface Workspace {

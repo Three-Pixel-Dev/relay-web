@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, Copy } from "lucide-react"
+import { isInAppBrowser } from "@/util/in-app-browser"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Link, useNavigate } from "react-router"
@@ -105,7 +106,7 @@ export function SignupPage() {
       },
       {
         onSuccess: () => {
-          showToast("Welcome to Relay.")
+          showToast("Welcome to RelayGuy.")
           void navigate(ROUTES.start)
         },
         onError: (error) => showToast(apiError(error).message),
@@ -252,6 +253,26 @@ export function SignupPage() {
         Sign up with email and a verification code. Works when Google Sign-In is blocked in
         Facebook, Instagram, or TikTok browsers.
       </p>
+      {isInAppBrowser() ? (
+        <div className="mb-4 rounded-lg border border-border bg-muted/60 p-3 text-[12.5px] text-muted-foreground">
+          <p className="font-medium text-foreground">Open in your browser for Google sign-in</p>
+          <p className="mt-0.5">
+            Sign up with email below, or copy this link to open in Safari or Chrome.
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              void navigator.clipboard?.writeText(window.location.href).then(
+                () => showToast("Link copied. Paste it into Safari or Chrome."),
+                () => showToast("Copy the URL from the menu and open in Safari or Chrome."),
+              )
+            }
+            className={`${protoBtn({ variant: "soft", size: "md" })} mt-2`}
+          >
+            <Copy className="size-3.5" /> Copy link
+          </button>
+        </div>
+      ) : null}
 
       <form onSubmit={emailForm.handleSubmit(onEmailSubmit)} className="grid gap-3">
         <label className="grid gap-1.5">

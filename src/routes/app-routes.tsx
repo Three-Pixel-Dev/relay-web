@@ -1,7 +1,8 @@
 import type { RouteObject } from "react-router"
 
-import { ComingSoonPage } from "@/components/common/coming-soon-page"
 import {
+  AdminPage,
+  AdminSubscriberDetailPage,
   BuildPage,
   ConnectionsPage,
   DistributePage,
@@ -27,11 +28,10 @@ export const appRoutes: RouteObject[] = [
   { path: "connections", element: <ConnectionsPage /> },
   {
     path: "admin",
-    element: (
-      <ComingSoonPage
-        title="Admin — coming soon"
-        description="Workspace analytics and admin metrics will be enabled in a future phase."
-      />
-    ),
+    element: <AdminPage />,
+  },
+  {
+    path: "admin/subscribers/:userId",
+    element: <AdminSubscriberDetailPage />,
   },
 ]

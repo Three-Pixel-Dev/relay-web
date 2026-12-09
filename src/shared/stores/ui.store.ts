@@ -7,6 +7,7 @@ export interface ModalSpec {
   body: ReactNode
   actions?: ReactNode
   wide?: boolean
+  onClose?: () => void
 }
 
 interface UiState {

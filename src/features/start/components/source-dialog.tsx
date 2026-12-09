@@ -1,3 +1,4 @@
+import { useRef, useState } from "react"
 import { ShieldIcon } from "lucide-react"
 
 import { SourceChips } from "@/components/common/source-chips"
@@ -10,31 +11,72 @@ import type { SourceItem } from "@/shared/types/relay"
 interface SourceDialogProps {
   sources: SourceItem[]
   late?: boolean
-  onChange: (sources: SourceItem[]) => void
+  onChange?: (sources: SourceItem[]) => void
+  onDone?: (sources: SourceItem[]) => void
 }
 
-export function openSourceDialog({ sources, late, onChange }: SourceDialogProps) {
+export function openSourceDialog({ sources, late, onChange, onDone }: SourceDialogProps) {
+  const latestRef: { current: SourceItem[] } = { current: sources }
+  let finished = false
+  function finish() {
+    if (finished) return
+    finished = true
+    onDone?.(latestRef.current)
+  }
   useUiStore.getState().openModal({
     title: "Add sources",
-    body: <SourceDialogBody sources={sources} late={late} onChange={onChange} />,
+    onClose: finish,
+    body: (
+      <SourceDialogBody
+        sources={sources}
+        late={late}
+        onChange={(next) => {
+          latestRef.current = next
+          onChange?.(next)
+        }}
+      />
+    ),
     actions: (
-      <button type="button" className={protoBtn()} onClick={() => useUiStore.getState().closeModal()}>
+      <button
+        type="button"
+        className={protoBtn()}
+        onClick={() => {
+          useUiStore.getState().closeModal()
+          finish()
+        }}
+      >
         Done
       </button>
     ),
   })
 }
 
-function SourceDialogBody({ sources, late, onChange }: SourceDialogProps) {
+function SourceDialogBody({
+  sources: initialSources,
+  late,
+  onChange,
+}: {
+  sources: SourceItem[]
+  late?: boolean
+  onChange: (sources: SourceItem[]) => void
+}) {
+  const [sources, setSources] = useState<SourceItem[]>(initialSources)
+  const linkInputRef = useRef<HTMLInputElement>(null)
+
   function add(items: SourceItem[]) {
-    onChange([...sources, ...items])
-    openSourceDialog({ sources: [...sources, ...items], late, onChange })
+    setSources((prev) => {
+      const next = [...prev, ...items]
+      onChange(next)
+      return next
+    })
   }
 
   function remove(id: string) {
-    const next = sources.filter((source) => source.id !== id)
-    onChange(next)
-    openSourceDialog({ sources: next, late, onChange })
+    setSources((prev) => {
+      const next = prev.filter((source) => source.id !== id)
+      onChange(next)
+      return next
+    })
   }
 
   return (
@@ -65,6 +107,7 @@ function SourceDialogBody({ sources, late, onChange }: SourceDialogProps) {
                   file,
                 }))
               )
+              event.target.value = ""
             }}
           />
           <p className="mt-1.5 text-xs text-dim">
@@ -77,6 +120,7 @@ function SourceDialogBody({ sources, late, onChange }: SourceDialogProps) {
           <div className="flex flex-wrap items-center gap-2.5">
             <input
               id="src-link"
+              ref={linkInputRef}
               className={fieldClass}
               placeholder="youtube.com/@channel, instagram.com/handle, or any page"
             />
@@ -84,14 +128,16 @@ function SourceDialogBody({ sources, late, onChange }: SourceDialogProps) {
               type="button"
               className={protoBtn({ variant: "soft" })}
               onClick={() => {
-                const input = document.getElementById("src-link") as HTMLInputElement | null
-                const value = input?.value.trim()
+                const value = linkInputRef.current?.value.trim() ?? ""
                 if (!value) return
                 if (!isValidSourceLink(value)) {
                   useUiStore.getState().showToast("We couldn't read this link")
                   return
                 }
                 add([{ id: uid(), kind: linkKind(value), name: linkName(value), url: value }])
+                if (linkInputRef.current) {
+                  linkInputRef.current.value = ""
+                }
               }}
             >
               Add

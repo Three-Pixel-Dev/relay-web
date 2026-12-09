@@ -183,8 +183,9 @@ export function LandingPage() {
             </RevealItem>
             <RevealItem>
               <p className="mt-2.5 max-w-[46ch] text-base text-muted-foreground">
-                A 24-minute talk goes in. A 40-page workbook with a cover, a Whop checkout link and
-                a first batch of partner emails come out. You press Proceed seven times.
+                Your notes, draft, or captioned talk go in. A 40-page workbook with a cover, a Whop
+                checkout link and a first batch of partner emails come out. You press Proceed seven
+                times.
               </p>
             </RevealItem>
             <RevealGroup root={scrollRef} variants={staggerFast} className="mt-[22px] grid grid-cols-3 gap-4">
@@ -192,7 +193,7 @@ export function LandingPage() {
                 <Stat value="7" label="steps, each waits for you" />
               </RevealItem>
               <RevealItem>
-                <Stat value="$0.27" label="in AI for the whole build" />
+                <Stat value="$0.27" label="in AI for a text build (YouTube or audio builds cost more for transcription)" />
               </RevealItem>
               <RevealItem>
                 <Stat value="6" label="file formats at the end" />

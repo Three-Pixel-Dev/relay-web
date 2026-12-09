@@ -54,3 +54,13 @@ export const PartnersPage = pageLoader(
   () => import("@/features/partners/pages/partners-page"),
   "PartnersPage"
 )
+
+export const AdminPage = pageLoader(
+  () => import("@/features/admin/pages/admin-page"),
+  "AdminPage"
+)
+
+export const AdminSubscriberDetailPage = pageLoader(
+  () => import("@/features/admin/pages/admin-subscriber-detail-page"),
+  "AdminSubscriberDetailPage"
+)

@@ -9,6 +9,7 @@ import { SourceChips } from "@/components/common/source-chips"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
+import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
 import { resolveBrandPalette } from "@/lib/brand-palette"
 import { cardClass, fieldClass, protoBtn, protoChip } from "@/lib/proto"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
@@ -46,7 +47,7 @@ export function ProductOverviewPage() {
   )
   useProductEvents(id, isRunning)
 
-  if (isLoading || !catalog) return null
+  if (isLoading || !catalog) return <ProductPageSkeleton />
   if (!product) return <ProductAccessDenied />
 
   const palette = product.brand ? resolveBrandPalette(product.brand, catalog.palettes) : null

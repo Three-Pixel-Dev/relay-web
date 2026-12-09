@@ -122,7 +122,7 @@ export const SERVICE_CATALOG: ServiceCatalogItem[] = [
     group: "Leads",
     comingSoon: true,
     does: "Alternative list host.",
-    price: "Free to 10,000 subscribers",
+    price: "Free newsletter plan; paid plan for full API/automations",
   },
   {
     id: "stripe",

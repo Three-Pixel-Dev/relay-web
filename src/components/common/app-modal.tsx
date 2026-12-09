@@ -12,7 +12,11 @@ export function AppModal() {
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-background/70 p-5 backdrop-blur-md"
       data-close
-      onClick={closeModal}
+      onClick={() => {
+        const onClose = modal.onClose
+        closeModal()
+        onClose?.()
+      }}
     >
       <section
         className={cn(

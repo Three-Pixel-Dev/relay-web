@@ -33,8 +33,8 @@ const STICKS: {
   {
     className: "bottom-[6%] left-[4%] max-[900px]:left-0",
     label: "AI spend so far",
-    title: "$0.27",
-    detail: "",
+    title: "$0.27 in AI (text build)",
+    detail: "YouTube/audio costs more",
     floatY: [-4, 6],
     duration: 3.9,
     delay: 0.95,

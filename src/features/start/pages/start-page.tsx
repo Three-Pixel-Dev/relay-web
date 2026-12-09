@@ -7,6 +7,7 @@ import { RelayGuyMark } from "@/components/common/relayguy-mark"
 import { SourceChips } from "@/components/common/source-chips"
 import { ChipDot } from "@/components/common/spin"
 import { ROUTES } from "@/constants/routes"
+import { useOwnershipConfirm } from "@/features/products/hooks/use-ownership-confirm"
 import { openSourceDialog } from "@/features/start/components/source-dialog"
 import { fieldClass, labelClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
@@ -31,6 +32,7 @@ export function StartPage() {
   const showToast = useUiStore((state) => state.showToast)
   const openModal = useUiStore((state) => state.openModal)
   const closeModal = useUiStore((state) => state.closeModal)
+  const confirmOwnership = useOwnershipConfirm()
   const [mode, setMode] = useState<BuildMode>("guided")
   const [name, setName] = useState("")
   const [input, setInput] = useState("")
@@ -89,6 +91,17 @@ export function StartPage() {
       showToast("Describe what you know or attach a source to start.")
       return
     }
+    confirmOwnership(resolvedSources, extra?.forElse, () =>
+      doCreate(text, resolvedName, resolvedSources, extra)
+    )
+  }
+
+  function doCreate(
+    text: string,
+    resolvedName: string,
+    resolvedSources: SourceItem[],
+    extra?: { name?: string; forElse?: boolean; client?: string; sources?: SourceItem[] }
+  ) {
     createProduct.mutate(
       {
         name: resolvedName,

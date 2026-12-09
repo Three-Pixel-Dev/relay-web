@@ -6,6 +6,7 @@ import { ChipDot, Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
+import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
 import { cardClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
@@ -84,7 +85,7 @@ export function DistributePage() {
   const showToast = useUiStore((state) => state.showToast)
   const [channelErrors, setChannelErrors] = useState<Record<string, string>>({})
 
-  if (isLoading || !catalog) return null
+  if (isLoading || !catalog) return <ProductPageSkeleton />
   if (!product) return <ProductAccessDenied />
 
   const built = product.stage !== "build" && product.stage !== "paused"

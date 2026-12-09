@@ -4,6 +4,7 @@ import { Link } from "react-router"
 import { Spin } from "@/components/common/spin"
 import { openConnectModal } from "@/features/connections/components/connect-modal"
 import { followThreadToEnd } from "@/features/products/components/thread-pane"
+import { useOwnershipConfirm } from "@/features/products/hooks/use-ownership-confirm"
 import { openSourceDialog } from "@/features/start/components/source-dialog"
 import { ROUTES } from "@/constants/routes"
 import { actionBarClass, fieldClass, protoBtn } from "@/lib/proto"
@@ -43,6 +44,7 @@ export function BuildActionBar({ product, catalog }: BuildActionBarProps) {
   const openModal = useUiStore((state) => state.openModal)
   const closeModal = useUiStore((state) => state.closeModal)
   const showToast = useUiStore((state) => state.showToast)
+  const confirmOwnership = useOwnershipConfirm()
   const i = product.cur
   const step = product.steps[i]
   const connected = (id: string) => workspace?.services[id]?.status === "connected"
@@ -158,13 +160,15 @@ export function BuildActionBar({ product, catalog }: BuildActionBarProps) {
           onClick={() =>
             openSourceDialog({
               sources: product.sources,
-              onChange: (sources) => {
+              onDone: (sources) => {
                 const added = sources.filter(
                   (s) => !product.sources.some((p) => p.id === s.id)
                 )
                 if (added.length) {
-                  followThreadToEnd()
-                  addSources.mutate({ id: product.id, sources: added })
+                  confirmOwnership(added, product.forElse, () => {
+                    followThreadToEnd()
+                    addSources.mutate({ id: product.id, sources: added })
+                  })
                 }
               },
             })
@@ -229,13 +233,15 @@ export function BuildActionBar({ product, catalog }: BuildActionBarProps) {
             onClick={() =>
               openSourceDialog({
                 sources: product.sources,
-                onChange: (sources) => {
+                onDone: (sources) => {
                   const added = sources.filter(
                     (s) => !product.sources.some((p) => p.id === s.id)
                   )
                   if (added.length) {
-                    followThreadToEnd()
-                    addSources.mutate({ id: product.id, sources: added })
+                    confirmOwnership(added, product.forElse, () => {
+                      followThreadToEnd()
+                      addSources.mutate({ id: product.id, sources: added })
+                    })
                   }
                 },
               })

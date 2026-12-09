@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, Copy } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Link, useNavigate } from "react-router"
@@ -12,6 +12,7 @@ import { fieldClass, protoBtn } from "@/lib/proto"
 import { useLoginMutation } from "@/shared/queries/auth.query"
 import { useUiStore } from "@/shared/stores/ui.store"
 import { apiError } from "@/util/api-error"
+import { isInAppBrowser } from "@/util/in-app-browser"
 
 const schema = z.object({
   email: z.email("Enter a valid email"),
@@ -21,7 +22,8 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>
 
 export function LoginPage() {
-  const [mode, setMode] = useState<"google" | "password">("google")
+  const inAppBrowser = isInAppBrowser()
+  const [mode, setMode] = useState<"google" | "password">(inAppBrowser ? "password" : "google")
   const navigate = useNavigate()
   const login = useLoginMutation()
   const showToast = useUiStore((s) => s.showToast)
@@ -29,6 +31,14 @@ export function LoginPage() {
     resolver: zodResolver(schema),
     defaultValues: { email: "", password: "" },
   })
+
+  function copyCurrentLink() {
+    if (typeof window === "undefined") return
+    void navigator.clipboard?.writeText(window.location.href).then(
+      () => showToast("Link copied. Paste it into Safari or Chrome."),
+      () => showToast("Copy the URL from the menu and open in Safari or Chrome."),
+    )
+  }
 
   function onSubmit(values: FormValues) {
     login.mutate(values, {
@@ -43,14 +53,16 @@ export function LoginPage() {
   if (mode === "password") {
     return (
       <div>
-        <button
-          type="button"
-          onClick={() => setMode("google")}
-          className="mb-3 inline-flex cursor-pointer items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" />
-          Back to Google sign-in
-        </button>
+        {!inAppBrowser ? (
+          <button
+            type="button"
+            onClick={() => setMode("google")}
+            className="mb-3 inline-flex cursor-pointer items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-3.5" />
+            Back to Google sign-in
+          </button>
+        ) : null}
         <h1 className="mb-1.5 text-2xl">Sign in with password</h1>
         <p className="mb-[18px] text-[13px] text-muted-foreground">
           Use the email and password from signup, or the password you set in Profile.
@@ -99,6 +111,30 @@ export function LoginPage() {
             Sign in
           </button>
         </form>
+        {inAppBrowser ? (
+          <div className="mt-4 rounded-lg border border-border bg-muted/60 p-3 text-[12.5px] text-muted-foreground">
+            <p className="font-medium text-foreground">Open in your browser for Google sign-in</p>
+            <p className="mt-0.5">
+              In-app browsers block Google sign-in. Use email &amp; password above, or copy this link
+              to open in Safari or Chrome.
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={copyCurrentLink}
+                className={protoBtn({ variant: "soft", size: "md" })}
+              >
+                <Copy className="size-3.5" /> Copy link
+              </button>
+              <Link
+                to={ROUTES.signup}
+                className="text-[12.5px] underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Create account with email
+              </Link>
+            </div>
+          </div>
+        ) : null}
       </div>
     )
   }

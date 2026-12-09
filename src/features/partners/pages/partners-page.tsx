@@ -160,10 +160,21 @@ export function PartnersPage() {
   }
 
   function persistOutreach(patch: Partial<OutreachTemplate>) {
-    const next = { ...(draft ?? overview!.outreach), ...patch }
+    const previous = draft ?? overview!.outreach
+    const next = { ...previous, ...patch }
     setDraft(next)
     updateOutreach.mutate(patch, {
-      onError: (err) => showToast(apiError(err).message),
+      onError: (err) => {
+        // Server kept the old values (e.g. it refused to clear the postal address): show them again.
+        setDraft((current) => {
+          const reverted = { ...(current ?? previous) }
+          for (const key of Object.keys(patch) as (keyof OutreachTemplate)[]) {
+            ;(reverted as Record<string, unknown>)[key] = previous[key]
+          }
+          return reverted
+        })
+        showToast(apiError(err).message)
+      },
     })
   }
 
@@ -627,15 +638,36 @@ export function PartnersPage() {
                 {fillMessage(outreach.body, previewCreator as Partner | ScoutResult, outreach, yourName)}
               </p>
               <small className="mt-2 block text-[11px] text-muted-foreground">
-                Unsubscribe line and your address are added automatically.
+                Unsubscribe line and your postal address are added automatically
+                {outreach.postalAddress?.trim() ? `: ${outreach.postalAddress.trim()}` : "."}
               </small>
+            </div>
+            <div>
+              <label htmlFor="partners-postal-address" className="block text-[12.5px] font-semibold">
+                Physical postal address (required for outreach footer)
+              </label>
+              <input
+                id="partners-postal-address"
+                type="text"
+                className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                placeholder="e.g. 123 Main St, Suite 400, Austin, TX 78701"
+                maxLength={500}
+                defaultValue={outreach.postalAddress ?? ""}
+                key={`postal-${outreach.postalAddress ?? ""}`}
+                onBlur={(e) => {
+                  const next = e.target.value.trim()
+                  if (next !== (outreach.postalAddress ?? "").trim()) {
+                    persistOutreach({ postalAddress: next })
+                  }
+                }}
+              />
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               {mailConfigured ? (
                 <button
                   type="button"
                   className={protoBtn()}
-                  disabled={!queued.length || sendOutreach.isPending}
+                  disabled={!queued.length || !outreach.postalAddress?.trim() || sendOutreach.isPending}
                   onClick={openSendConfirm}
                 >
                   <Mail className="size-4" /> Send to {queued.length} creator
@@ -647,9 +679,11 @@ export function PartnersPage() {
                 </button>
               )}
               <span className="text-[13px] text-muted-foreground">
-                {queued.length
-                  ? `${todayCap} today${queued.length > outreach.cap ? ", the rest tomorrow" : ""}.`
-                  : "Add creators in step 1 first."}
+                {!outreach.postalAddress?.trim()
+                  ? "Add your physical postal address above before sending."
+                  : queued.length
+                    ? `${todayCap} today${queued.length > outreach.cap ? ", the rest tomorrow" : ""}.`
+                    : "Add creators in step 1 first."}
               </span>
             </div>
           </div>

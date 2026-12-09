@@ -22,7 +22,11 @@ export function ProductsPage() {
   const closeModal = useUiStore((state) => state.closeModal)
 
   function stageLabel(product: Product) {
-    if (product.stage === "build") return `building · step ${product.cur + 1} of 7`
+    if (product.stage === "build") {
+      const notStartedYet =
+        product.cur === 0 && (product.steps[0]?.status ?? "todo") === "todo"
+      return notStartedYet ? "Not started" : `building · step ${product.cur + 1} of 7`
+    }
     if (product.stage === "paused") return "paused"
     if (product.stage === "publish") return "built · listing"
     const live = Object.keys(product.publish.live)

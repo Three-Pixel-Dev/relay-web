@@ -8,6 +8,7 @@ import { Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
+import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
 import { resolveBrandPalette } from "@/lib/brand-palette"
 import { actionBarClass, cardClass, noteClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
@@ -74,7 +75,7 @@ export function PromotePage() {
     return () => window.clearInterval(timer)
   }, [id, promoteStatus, pinsStatus, queryClient])
 
-  if (isLoading || !catalog) return null
+  if (isLoading || !catalog) return <ProductPageSkeleton />
   if (!product) return <ProductAccessDenied />
 
   const built = product.stage !== "build" && product.stage !== "paused"
@@ -267,6 +268,7 @@ export function PromotePage() {
                 >
                   {playable ? (
                     <PromoVideoPlayer
+                      key={video.url!}
                       url={video.url!}
                       title={video.title}
                       posterFallback={
@@ -429,11 +431,6 @@ function PromoVideoPlayer({
 }) {
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    setFailed(false)
-    setAttempt(0)
-  }, [url])
 
   if (failed) {
     return (

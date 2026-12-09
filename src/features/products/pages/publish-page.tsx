@@ -7,6 +7,7 @@ import { Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
+import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
 import { resolveBrandPalette } from "@/lib/brand-palette"
 import { cardClass, fieldClass, labelClass, noteClass, protoBtn, protoChip } from "@/lib/proto"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
@@ -92,7 +93,7 @@ export function PublishPage() {
     setSaveError(null)
   }, [product?.id, whopDraft])
 
-  if (isLoading || !catalog) return null
+  if (isLoading || !catalog) return <ProductPageSkeleton />
   if (!product) return <ProductAccessDenied />
 
   const checkoutUrl = product.publish.live.whop || whopDraft?.checkoutUrl || null
@@ -346,6 +347,8 @@ export function PublishPage() {
     </div>
   )
 
+  const storeUrl = product.publish?.listings?.whop?.storeUrl ?? null
+
   const liveCard = checkoutUrl ? (
     <div className={cardClass}>
       <h3>Live on Whop</h3>
@@ -356,7 +359,18 @@ export function PublishPage() {
       </p>
       <div className="mt-3 text-[13px]">
         <span className="block font-semibold text-foreground">Product page</span>
-        <span className="text-muted-foreground">Link unavailable in RelayGuy.</span>
+        {storeUrl ? (
+          <a
+            href={storeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 break-all text-[13.5px] font-semibold text-success"
+          >
+            {storeUrl} <ExternalLink className="size-3" />
+          </a>
+        ) : (
+          <span className="text-muted-foreground">Link unavailable in RelayGuy.</span>
+        )}
       </div>
       <div className="mt-3 text-[13px]">
         <span className="block font-semibold text-foreground">Checkout</span>
@@ -595,6 +609,14 @@ export function PublishPage() {
       </div>
       {saveError ? (
         <p className="mt-3 text-xs text-destructive">Could not save draft: {saveError}</p>
+      ) : null}
+      {product.words > 0 && product.words < 3000 ? (
+        <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-[13px] leading-relaxed text-amber-900">
+          <b>Thin product warning:</b> this product is only {product.words.toLocaleString()} words.
+          Buyers on Whop expect substantially more depth — most refund complaints come from thin
+          listings. You can still publish, but consider returning to the Manuscript step to add or
+          expand sections first.
+        </div>
       ) : null}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         {whopFeeText ? (

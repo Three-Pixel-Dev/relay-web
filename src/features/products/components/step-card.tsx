@@ -6,6 +6,7 @@ import { MarkdownText } from "@/components/common/markdown-text"
 import { ChipDot, Spin } from "@/components/common/spin"
 import { SourceChips } from "@/components/common/source-chips"
 import { followThreadToEnd } from "@/features/products/components/thread-pane"
+import { useOwnershipConfirm } from "@/features/products/hooks/use-ownership-confirm"
 import { openSourceDialog } from "@/features/start/components/source-dialog"
 import { ensureGoogleFontLoaded, resolveBrandPalette } from "@/lib/brand-palette"
 import { fieldClass, kvClass, protoBtn, protoChip } from "@/lib/proto"
@@ -130,6 +131,7 @@ function StepBody({
   const removeSource = useRemoveSourceMutation()
   const reingestSources = useReingestSourcesMutation()
   const showToast = useUiStore((state) => state.showToast)
+  const confirmOwnership = useOwnershipConfirm()
 
   if (index === 0) {
     const youtubeSources = product.sources.filter((s) => s.kind === "youtube")
@@ -277,13 +279,15 @@ function StepBody({
             onClick={() =>
               openSourceDialog({
                 sources: product.sources,
-                onChange: (sources) => {
+                onDone: (sources) => {
                   const added = sources.filter(
                     (s) => !product.sources.some((p) => p.id === s.id)
                   )
                   if (added.length) {
-                    followThreadToEnd()
-                    addSources.mutate({ id: product.id, sources: added })
+                    confirmOwnership(added, product.forElse, () => {
+                      followThreadToEnd()
+                      addSources.mutate({ id: product.id, sources: added })
+                    })
                   }
                 },
               })
@@ -293,6 +297,12 @@ function StepBody({
           </button>
         ) : null}
         {step.progress ? <ProgressLines lines={step.progress} /> : null}
+        {(step.progress?.some((line) => line.toLowerCase().includes("transcribing audio")) ||
+          (product.profile?.read?.videosTranscribed ?? 0) > 0) ? (
+          <p className="mt-2 text-[12.5px] text-muted-foreground">
+            Note: Audio transcription uses extra AI spend and takes longer than YouTube captions.
+          </p>
+        ) : null}
         {step.status === "quality_gate" ? (
           <p className="mt-3 whitespace-pre-line text-[13.5px] leading-relaxed text-muted-foreground">
             {product.qualityWarning ||
@@ -1281,6 +1291,14 @@ function PocketCard({
           pocket.scores.powerWhy ||
           pocket.scores.speedWhy ? (
             <div className="grid gap-1 border-b border-border pb-2 text-[11.5px]">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-dim">
+                Why these scores ({[
+                  pocket.scores.painWhy,
+                  pocket.scores.worseWhy,
+                  pocket.scores.powerWhy,
+                  pocket.scores.speedWhy,
+                ].filter(Boolean).length})
+              </div>
               {pocket.scores.painWhy ? (
                 <div>
                   <b className="text-foreground">Pain ({pocket.scores.pain}):</b> {pocket.scores.painWhy}
