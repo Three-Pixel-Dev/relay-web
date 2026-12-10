@@ -277,6 +277,16 @@ export interface ChannelState {
   searchInterestDirection?: string | null
   /** Present when Trends could not be loaded and there is no score. */
   searchInterestError?: string | null
+  /** Marketplace search title A. */
+  titleA?: string | null
+  /** Marketplace search title B. */
+  titleB?: string | null
+  /** A, B, or done. */
+  titlePhase?: string | null
+  /** When title A ends and the Whop title switches to B. */
+  titleSwitchAt?: string | null
+  /** When the title test ends. */
+  titleEndsAt?: string | null
 }
 
 export interface PromoVideo {

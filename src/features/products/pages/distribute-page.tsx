@@ -286,6 +286,9 @@ export function DistributePage() {
                       <span className="text-[11.5px] text-muted-foreground">Weeks</span>
                     </div>
                   </div>
+                  {channel.id === "seo" && (state.titleA || state.titleB) ? (
+                    <SeoTitleClocks state={state} onPhaseDue={() => void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })} />
+                  ) : null}
                   <div className="rounded-lg bg-muted px-2.5 py-2 text-[12.5px] text-foreground">
                     {channelStatusNote(state)}
                     {channel.id === "pinterest" && product.promote?.pins?.ready ? (
@@ -353,6 +356,86 @@ export function DistributePage() {
         })}
       </div>
     </>
+  )
+}
+
+function formatLeft(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000))
+  const hours = Math.floor(total / 3600)
+  const minutes = Math.floor((total % 3600) / 60)
+  const seconds = total % 60
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
+}
+
+function SeoTitleClocks({
+  state,
+  onPhaseDue,
+}: {
+  state: ChannelState
+  onPhaseDue: () => void
+}) {
+  const [now, setNow] = useState(() => Date.now())
+  const phase = (state.titlePhase || "A").toUpperCase()
+  const switchAt = state.titleSwitchAt ? Date.parse(state.titleSwitchAt) : NaN
+  const endsAt = state.titleEndsAt ? Date.parse(state.titleEndsAt) : NaN
+  const aLeft = phase === "A" && Number.isFinite(switchAt) ? switchAt - now : 0
+  const bLeft = phase === "done" || !Number.isFinite(endsAt) ? 0 : endsAt - now
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    if (phase !== "A" || !Number.isFinite(switchAt) || now < switchAt) return
+    onPhaseDue()
+    const timer = window.setInterval(onPhaseDue, 5000)
+    return () => window.clearInterval(timer)
+  }, [phase, switchAt, now >= switchAt, onPhaseDue])
+
+  return (
+    <div className="my-3 space-y-2">
+      <TitleClock
+        label="Title A"
+        title={state.titleA}
+        left={formatLeft(aLeft)}
+        live={phase === "A"}
+        done={phase !== "A"}
+      />
+      <TitleClock
+        label="Title B"
+        title={state.titleB}
+        left={formatLeft(bLeft)}
+        live={phase === "B"}
+        done={phase === "done"}
+      />
+    </div>
+  )
+}
+
+function TitleClock({
+  label,
+  title,
+  left,
+  live,
+  done,
+}: {
+  label: string
+  title?: string | null
+  left: string
+  live: boolean
+  done: boolean
+}) {
+  return (
+    <div className="flex items-start justify-between gap-3 rounded-lg bg-muted px-2.5 py-2">
+      <div className="min-w-0">
+        <span className="text-[11.5px] text-muted-foreground">
+          {label}
+          {live ? " · live" : done ? " · done" : " · next"}
+        </span>
+        <b className="mt-0.5 block text-[13px] font-semibold leading-snug text-foreground">{title || "—"}</b>
+      </div>
+      <b className="shrink-0 font-mono text-[13px] font-semibold tabular-nums tracking-tight">{left}</b>
+    </div>
   )
 }
 
