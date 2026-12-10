@@ -7,7 +7,6 @@ import { formatDate } from "@/util/format"
 
 const STATUS_VARIANT: Record<string, "mint" | "sun" | "default"> = {
   ACTIVE: "mint",
-  TRIALING: "sun",
 }
 
 export function AdminSubscriberDetailPage() {
