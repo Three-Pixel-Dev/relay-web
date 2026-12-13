@@ -326,6 +326,10 @@ export interface PromoteState {
   lastError?: string | null
   /** Generated Pinterest pin graphics readiness & sample previews. */
   pins?: PromotePins | null
+  /** Promo engine that will render the Shorts. Missing on old payloads → treat as "higgsfield". */
+  engine?: string | null
+  /** Whether the engine requires a Higgsfield key. Missing → true. */
+  requiresHiggsfield?: boolean | null
 }
 
 export interface Order {

@@ -40,7 +40,23 @@ function statusLabel(pr: PromoteState) {
   return "Working"
 }
 
+function isFreeEngine(pr: PromoteState) {
+  if (pr.requiresHiggsfield === false) return true
+  if (pr.requiresHiggsfield == null && pr.engine === "flipthrough") return true
+  return false
+}
+
 function estimateHint(pr: PromoteState) {
+  const free = isFreeEngine(pr)
+  if (free) {
+    if (pr.status === "todo") {
+      return "10 flip-through Shorts from your pages, rendered free on Relay. First one stops for approval."
+    }
+    if (pr.status === "gate") {
+      return "Approve the look and RelayGuy makes the other 9 the same way — free."
+    }
+    return null
+  }
   const total = pr.estimateUsd ?? 7
   const next = pr.nextSpendUsd
   if (pr.status === "todo") {
@@ -86,6 +102,7 @@ export function PromotePage() {
   }
 
   const pr = product.promote ?? { videos: [], status: "todo", scheduled: false }
+  const freeEngine = isFreeEngine(pr)
   const connected = workspace?.services ?? {}
   const higgsfield = catalog.services.find((s) => s.id === "higgsfield")
   const higgsfieldComingSoon = Boolean(higgsfield?.comingSoon)
@@ -107,14 +124,16 @@ export function PromotePage() {
 
   function onStart() {
     start.mutate(id, {
-      onSuccess: () => showToast("Generating the first Short with Higgsfield…"),
+      onSuccess: () =>
+        showToast(freeEngine ? "Rendering the first Short…" : "Generating the first Short with Higgsfield…"),
       onError: (error) => showToast(apiError(error).message),
     })
   }
 
   function onApprove() {
     approve.mutate(id, {
-      onSuccess: () => showToast("Making the other 9 with Higgsfield…"),
+      onSuccess: () =>
+        showToast(freeEngine ? "Rendering the other 9…" : "Making the other 9 with Higgsfield…"),
       onError: (error) => showToast(apiError(error).message),
     })
   }
@@ -149,7 +168,12 @@ export function PromotePage() {
         <span className="text-[13px] text-muted-foreground">
           {hint ?? "10 flip-through Shorts from the pages, first one stops for approval."}
         </span>
-        {higgsfieldComingSoon ? (
+        {freeEngine ? (
+          <button type="button" className={protoBtn()} disabled={busy} onClick={onStart}>
+            {start.isPending ? <Spin /> : <Zap className="size-4" />}
+            Make the first video
+          </button>
+        ) : higgsfieldComingSoon ? (
           <Link to={ROUTES.connections} className={protoBtn()}>
             Higgsfield coming soon — Connections
           </Link>
@@ -170,7 +194,7 @@ export function PromotePage() {
     action = (
       <div className={actionBarClass}>
         <span className="inline-flex items-center gap-2 text-[13px] text-muted-foreground">
-          <Spin /> Generating with Higgsfield
+          <Spin /> {freeEngine ? "Rendering flip-through Shorts" : "Generating with Higgsfield"}
           {pr.videos.length > 1 ? ` (${doneCount}/${pr.videos.length})` : ""}…
         </span>
       </div>
@@ -415,7 +439,13 @@ export function PromotePage() {
 
       {action}
 
-      <HiggsfieldFootnote service={higgsfield} />
+      {freeEngine ? (
+        <p className="mt-3 text-[12.5px] text-muted-foreground">
+          Flip-through Shorts are rendered on Relay's servers from your product pages — no video credits used.
+        </p>
+      ) : (
+        <HiggsfieldFootnote service={higgsfield} />
+      )}
     </>
   )
 }
