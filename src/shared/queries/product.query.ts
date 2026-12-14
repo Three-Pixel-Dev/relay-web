@@ -29,10 +29,12 @@ import {
   removeSection,
   renameProduct,
   resumeProduct,
+  retryFailedPromote,
   saveWhopDraft,
   schedulePromote,
   startPromote,
   suggestProductChange,
+  syncWhopAccessLink,
   turnOffDistributeChannel,
   turnOnDistributeChannel,
   updateBrand,
@@ -417,6 +419,12 @@ export function useWhopPublishMutation() {
   })
 }
 
+export function useSyncWhopAccessLinkMutation() {
+  return useMutation({
+    mutationFn: (id: string) => syncWhopAccessLink(id),
+  })
+}
+
 export function useDistributeChannelOnMutation() {
   return useProductMutation(({ id, channel }: { id: string; channel: string }) =>
     turnOnDistributeChannel(id, channel)
@@ -443,6 +451,10 @@ export function usePromoteApproveMutation() {
 
 export function usePromoteRedoMutation() {
   return useProductMutation((id: string) => redoPromote(id))
+}
+
+export function usePromoteRetryFailedMutation() {
+  return useProductMutation((id: string) => retryFailedPromote(id))
 }
 
 export function usePromoteScheduleMutation() {

@@ -19,38 +19,44 @@ import {
   usePromoteApproveMutation,
   usePromoteGeneratePinsMutation,
   usePromoteRedoMutation,
+  usePromoteRetryFailedMutation,
   usePromoteScheduleMutation,
   usePromoteStartMutation,
 } from "@/shared/queries/product.query"
 import { useWorkspaceQuery } from "@/shared/queries/workspace.query"
 import { useUiStore } from "@/shared/stores/ui.store"
-import type { PromoteState, ServiceCatalogItem } from "@/shared/types/relay"
+import type { PromoteState } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
 import { money, productName } from "@/util/format"
 
 const REACH = ["youtube", "tiktok", "instagram"] as const
 
 function statusLabel(pr: PromoteState) {
+  const total = pr.total && pr.total > 0 ? pr.total : 10
   if (pr.status === "todo") return "Not started"
   if (pr.status === "gate") return "Video 1 ready"
   if (pr.status === "done") {
-    return pr.scheduled ? "Scheduled" : `${pr.videos.length} ready`
+    if (pr.scheduled) {
+      const scheduledCount = pr.videos.filter((v) => v.status === "scheduled").length
+      return scheduledCount > 0 ? `${scheduledCount} scheduled` : "Scheduled"
+    }
+    const readyCount = pr.videos.filter((v) => v.status === "done" && Boolean(v.url)).length
+    return `${readyCount} of ${total} ready`
   }
   if (pr.status === "running") return "Working"
   return "Working"
 }
 
 function isFreeEngine(pr: PromoteState) {
-  if (pr.requiresHiggsfield === false) return true
-  if (pr.requiresHiggsfield == null && pr.engine === "flipthrough") return true
-  return false
+  if (pr.requiresHiggsfield === true) return false
+  return true
 }
 
 function estimateHint(pr: PromoteState) {
   const free = isFreeEngine(pr)
   if (free) {
     if (pr.status === "todo") {
-      return "10 flip-through Shorts from your pages, rendered free on Relay. First one stops for approval."
+      return "10 flip-through Shorts from your pages, rendered free on RelayGuy. First one stops for approval."
     }
     if (pr.status === "gate") {
       return "Approve the look and RelayGuy makes the other 9 the same way — free."
@@ -77,6 +83,7 @@ export function PromotePage() {
   const start = usePromoteStartMutation()
   const approve = usePromoteApproveMutation()
   const redo = usePromoteRedoMutation()
+  const retryFailed = usePromoteRetryFailedMutation()
   const schedule = usePromoteScheduleMutation()
   const generatePins = usePromoteGeneratePinsMutation()
   const showToast = useUiStore((state) => state.showToast)
@@ -118,9 +125,14 @@ export function PromotePage() {
     start.isPending ||
     approve.isPending ||
     redo.isPending ||
+    retryFailed.isPending ||
     schedule.isPending ||
     generatePins.isPending
   const pins = pr.pins ?? { total: 0, ready: 0, running: 0, status: "todo", samples: [] }
+  const batchTotal = pr.total && pr.total > 0 ? pr.total : 10
+  const readyCount = pr.videos.filter((v) => v.status === "done" && Boolean(v.url)).length
+  const scheduledCount = pr.videos.filter((v) => v.status === "scheduled").length
+  const missingCount = Math.max(0, batchTotal - pr.videos.length)
 
   function onStart() {
     start.mutate(id, {
@@ -145,9 +157,27 @@ export function PromotePage() {
     })
   }
 
+  function onRetryFailed() {
+    const count = missingCount
+    retryFailed.mutate(id, {
+      onSuccess: () => {
+        showToast(`Retrying ${count} ${count === 1 ? "Short" : "Shorts"}…`)
+        void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })
+      },
+      onError: (error) => showToast(apiError(error).message),
+    })
+  }
+
   function onSchedule() {
+    const count = readyCount
     schedule.mutate(id, {
-      onSuccess: () => showToast("Scheduled: one video a day for 10 days to your connected accounts."),
+      onSuccess: (updated) => {
+        const n =
+          updated?.promote?.videos?.filter((v) => v.status === "scheduled").length || count
+        showToast(
+          `Scheduled: one Short a day for ${n} ${n === 1 ? "day" : "days"} to your connected accounts.`
+        )
+      },
       onError: (error) => showToast(apiError(error).message),
     })
   }
@@ -219,29 +249,46 @@ export function PromotePage() {
     action = (
       <div className={actionBarClass}>
         <span className="text-[13px] text-muted-foreground">
-          10 videos ready. Schedule one a day where you're connected.
+          {missingCount === 0
+            ? `${readyCount} of ${batchTotal} Shorts ready. Schedule one a day where you're connected.`
+            : `${readyCount} of ${batchTotal} Shorts ready · ${missingCount} failed.`}
         </span>
-        {reachComingSoon ? (
-          <Link to={ROUTES.connections} className={protoBtn({ variant: "soft" })}>
-            YouTube / TikTok / Instagram coming soon
-          </Link>
-        ) : reachConnected ? (
-          <button type="button" className={protoBtn()} disabled={busy} onClick={onSchedule}>
-            {schedule.isPending ? <Spin /> : null}
-            Schedule 10 days
+        {missingCount > 0 ? (
+          <button
+            type="button"
+            className={protoBtn({ variant: "soft" })}
+            disabled={busy}
+            onClick={onRetryFailed}
+          >
+            {retryFailed.isPending ? <Spin /> : <RefreshCw className="size-4" />}
+            Retry {missingCount} failed
           </button>
-        ) : (
-          <Link to={ROUTES.connections} className={protoBtn()}>
-            Connect a reach account
-          </Link>
-        )}
+        ) : null}
+        {readyCount >= 1 ? (
+          reachComingSoon ? (
+            <Link to={ROUTES.connections} className={protoBtn({ variant: "soft" })}>
+              YouTube / TikTok / Instagram coming soon
+            </Link>
+          ) : reachConnected ? (
+            <button type="button" className={protoBtn()} disabled={busy} onClick={onSchedule}>
+              {schedule.isPending ? <Spin /> : null}
+              Schedule {readyCount} {readyCount === 1 ? "day" : "days"}
+            </button>
+          ) : (
+            <Link to={ROUTES.connections} className={protoBtn()}>
+              Connect a reach account
+            </Link>
+          )
+        ) : null}
       </div>
     )
   } else if (pr.scheduled) {
+    const count = scheduledCount || pr.videos.length
     action = (
       <div className={actionBarClass}>
         <span className="text-[13px] text-muted-foreground">
-          Scheduled one a day for 10 days to your connected YouTube / TikTok / Instagram accounts.
+          Scheduled one Short a day for {count} {count === 1 ? "day" : "days"} to your connected
+          YouTube / TikTok / Instagram accounts.
         </span>
       </div>
     )
@@ -439,13 +486,10 @@ export function PromotePage() {
 
       {action}
 
-      {freeEngine ? (
-        <p className="mt-3 text-[12.5px] text-muted-foreground">
-          Flip-through Shorts are rendered on Relay's servers from your product pages — no video credits used.
-        </p>
-      ) : (
-        <HiggsfieldFootnote service={higgsfield} />
-      )}
+      <p className="mt-3 text-[12.5px] text-muted-foreground">
+        Shorts are made on RelayGuy's servers from your book pages — free, no video credits or API
+        keys needed.
+      </p>
     </>
   )
 }
@@ -508,23 +552,5 @@ function PromoVideoPlayer({
     >
       <source src={url} type="video/mp4" />
     </video>
-  )
-}
-
-function HiggsfieldFootnote({ service }: { service?: ServiceCatalogItem }) {
-  if (!service) return null
-  if (service.comingSoon) {
-    return (
-      <p className="mt-3 text-[12.5px] text-muted-foreground">
-        Video generation needs {service.name} ({service.price}). It is marked coming soon in Connections
-        until the key path ships.
-      </p>
-    )
-  }
-  return (
-    <p className="mt-3 text-[12.5px] text-muted-foreground">
-      Videos render through {service.name} ({service.price}). Connect KEY_ID:KEY_SECRET in Connections;
-      spend is charged when each Short finishes (~$0.76 at 480p × 20s).
-    </p>
   )
 }

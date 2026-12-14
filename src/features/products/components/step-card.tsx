@@ -33,7 +33,7 @@ import type {
   RelayCatalog,
   TypePriceSuggestion,
 } from "@/shared/types/relay"
-import { pagesCount, pluralize, productPages } from "@/util/format"
+import { pagesLabel, pluralize } from "@/util/format"
 import { stripMarkdown } from "@/util/markdown"
 
 interface StepCardProps {
@@ -476,7 +476,7 @@ function ReadyStepBody({ product, catalog }: { product: Product; catalog: RelayC
     <>
       <p className="text-[13.5px] leading-relaxed text-muted-foreground">
         {files.length
-          ? `Pages laid out (${pluralize(productPages(product), "page")}) and files packaged. Download any format below — they are yours.`
+          ? `Pages laid out (${pagesLabel(product)}) and files packaged. Download any format below — they are yours.`
           : "RelayGuy lays out your pages and packages US Letter PDF, A4 PDF, EPUB, DOCX, mockups, and a Canva-editable HTML pack."}
       </p>
       {step.progress ? <ProgressLines lines={step.progress} /> : null}
@@ -753,7 +753,7 @@ function ManuscriptStepBody({ product }: { product: Product }) {
   const doneCount = sections.filter((s) => s.status === "done").length
   const totalWords =
     product.words || sections.reduce((sum, s) => sum + (s.words || 0), 0)
-  const estPages = productPages(product)
+  const pagesText = pagesLabel(product)
   const canRegenerate =
     product.stage === "build" &&
     product.cur === 4 &&
@@ -871,8 +871,8 @@ function ManuscriptStepBody({ product }: { product: Product }) {
       {sections.length ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs text-muted-foreground">
           <span>
-            {pluralize(totalWords, "word")} · {doneCount}/{sections.length} sections · ~
-            {pluralize(estPages, "page")}
+            {pluralize(totalWords, "word")} · {doneCount}/{sections.length} sections
+            {pagesText ? ` · ${pagesText}` : ""}
           </span>
         </div>
       ) : null}
@@ -899,19 +899,19 @@ function StructureStepBody({ product }: { product: Product }) {
     )
   }
 
-  const structureEstPages = product.structure.length
-    ? product.pageCount && product.pageCount > 0
-      ? product.pageCount
-      : product.words > 0
-        ? productPages(product)
-        : pagesCount(product.structure.length * 550, product.structure.length)
-    : 0
+  const structurePagesText = product.structure.length
+    ? pagesLabel(
+        (product.pageCount && product.pageCount > 0) || product.words > 0
+          ? product
+          : { ...product, words: product.structure.length * 550 }
+      )
+    : ""
 
   return (
     <>
       <p className="text-[13.5px] leading-relaxed text-muted-foreground">
         {product.structure.length
-          ? `${pluralize(product.structure.length, "section")} · ~${pluralize(structureEstPages, "page")} — each owns a real moment the reader faces.`
+          ? `${pluralize(product.structure.length, "section")}${structurePagesText ? ` · ${structurePagesText}` : ""} — each owns a real moment the reader faces.`
           : "A table of contents where each section owns a concrete moment the reader faces."}
       </p>
       {step.progress ? <ProgressLines lines={step.progress} /> : null}
@@ -1003,19 +1003,27 @@ function TypesStepBody({ product, catalog }: { product: Product; catalog: RelayC
       {step.progress ? <ProgressLines lines={step.progress} /> : null}
       {showCards ? (
         <div className="mt-3.5 grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-          {catalog.types.map((typeItem) => (
-            <TypeCard
-              key={typeItem.id}
-              typeItem={typeItem}
-              suggestion={product.typePriceSuggestions?.[typeItem.id]}
-              chosen={product.type === typeItem.id}
-              canPick={canPick}
-              onPick={() => {
-                if (!canPick || product.type === typeItem.id) return
-                patchType.mutate({ id: product.id, typeId: typeItem.id })
-              }}
-            />
-          ))}
+          {catalog.types.map((typeItem) => {
+            const isChosen = product.type === typeItem.id
+            const actualPagesLabel =
+              isChosen && product.pageCount && product.pageCount > 0
+                ? pagesLabel(product)
+                : undefined
+            return (
+              <TypeCard
+                key={typeItem.id}
+                typeItem={typeItem}
+                suggestion={product.typePriceSuggestions?.[typeItem.id]}
+                actualPagesLabel={actualPagesLabel}
+                chosen={isChosen}
+                canPick={canPick}
+                onPick={() => {
+                  if (!canPick || isChosen) return
+                  patchType.mutate({ id: product.id, typeId: typeItem.id })
+                }}
+              />
+            )
+          })}
         </div>
       ) : null}
     </>
@@ -1025,15 +1033,23 @@ function TypesStepBody({ product, catalog }: { product: Product; catalog: RelayC
 interface TypeCardProps {
   typeItem: ProductType
   suggestion?: TypePriceSuggestion
+  actualPagesLabel?: string
   chosen: boolean
   canPick: boolean
   onPick: () => void
 }
 
-function TypeCard({ typeItem, suggestion, chosen, canPick, onPick }: TypeCardProps) {
+function TypeCard({
+  typeItem,
+  suggestion,
+  actualPagesLabel,
+  chosen,
+  canPick,
+  onPick,
+}: TypeCardProps) {
   const hasSuggestion = Boolean(suggestion && suggestion.price)
   const displayPrice = hasSuggestion ? suggestion!.price : "—"
-  const displayPages = hasSuggestion ? suggestion!.pages || "—" : "—"
+  const displayPages = actualPagesLabel || (hasSuggestion ? suggestion!.pages || "—" : "—")
   const sourceCaption = hasSuggestion
     ? suggestion!.source?.toLowerCase().includes("etsy")
       ? "Based on live Etsy listings"

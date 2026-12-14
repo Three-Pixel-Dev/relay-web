@@ -37,7 +37,7 @@ export function openConnectModal(service: ServiceCatalogItem) {
 function keyLabel(serviceId: string) {
   if (serviceId === "llm" || serviceId === "img") return "Gemini API key"
   if (serviceId === "whop") return "Whop API key"
-  if (serviceId === "higgsfield") return "Higgsfield KEY_ID:KEY_SECRET"
+  if (serviceId === "higgsfield") return "Higgsfield API key"
   if (serviceId === "elevenlabs") return "ElevenLabs API key"
   if (serviceId === "beehiiv") return "beehiiv API key"
   return "API key"
@@ -54,7 +54,7 @@ function keyHelp(serviceId: string) {
     return "Create an API key in your Whop dashboard under Developer, with permission to manage products, plans and webhooks, then paste it here. RelayGuy checks it and sets up sale tracking for you. Whop takes its own fee per sale."
   }
   if (serviceId === "higgsfield") {
-    return "In Higgsfield Console create an API key, then paste KEY_ID:KEY_SECRET (colon between them). RelayGuy probes auth before saving."
+    return "In the Higgsfield Console, create an API key. Paste the Key ID, a colon, then the Secret — for example abc123:xyz789. Optional — Shorts are made free on RelayGuy without it."
   }
   if (serviceId === "elevenlabs") {
     return "Paste your ElevenLabs API key (xi-…). Optional for Promote — Higgsfield can generate audio on its own."
@@ -210,7 +210,7 @@ function ConnectModalBody({ service }: ConnectModalBodyProps) {
               : service.id === "whop"
                 ? "apik_…"
                 : service.id === "higgsfield"
-                  ? "KEY_ID:KEY_SECRET"
+                  ? "keyid:secret"
                   : service.id === "elevenlabs"
                     ? "xi-…"
                     : service.id === "beehiiv"
@@ -271,7 +271,7 @@ function ConnectModalBody({ service }: ConnectModalBodyProps) {
               return
             }
             if (service.id === "higgsfield" && !trimmed.includes(":") && !trimmed.includes("/")) {
-              setError("Paste KEY_ID:KEY_SECRET from the Higgsfield Console.")
+              setError("Paste your Higgsfield Key ID and Secret separated by a colon (keyid:secret).")
               return
             }
             const label =

@@ -218,6 +218,7 @@ export interface Listing {
   desc: string
   url?: string | null
   storeUrl?: string | null
+  deliveryUrl?: string | null
 }
 
 export interface ListingDraftResponse {
@@ -237,6 +238,7 @@ export interface WhopDraftResponse {
   hasSavedDraft: boolean
   isLive: boolean
   checkoutUrl: string | null
+  deliveryUrl: string | null
   externalProductId: string | null
   affiliateVerified: boolean | null
   incompleteSetup: boolean
@@ -251,6 +253,11 @@ export interface WhopDraftResponse {
   whopDescriptionLimit: number
   whopDescriptionMaxIntroLength: number
   buyerOAuthConfigured: boolean
+}
+
+export interface WhopAccessLinkSyncResponse {
+  deliveryUrl: string
+  synced: boolean
 }
 
 export interface PublishState {
@@ -328,8 +335,10 @@ export interface PromoteState {
   pins?: PromotePins | null
   /** Promo engine that will render the Shorts. Missing on old payloads → treat as "higgsfield". */
   engine?: string | null
-  /** Whether the engine requires a Higgsfield key. Missing → true. */
+  /** Whether the engine requires a Higgsfield key. Missing → false (free flip-through). */
   requiresHiggsfield?: boolean | null
+  /** Target batch size for Shorts (default 10). */
+  total?: number | null
 }
 
 export interface Order {
@@ -359,6 +368,7 @@ export interface Product {
   structure: ManuscriptSection[]
   words: number
   pageCount?: number | null
+  pageCountA4?: number | null
   brand: ProductBrand | null
   files?: ProductFile[]
   stage: ProductStage

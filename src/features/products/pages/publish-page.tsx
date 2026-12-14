@@ -6,6 +6,7 @@ import { CoverArt, PosterLite, renderTemplateCoverPng } from "@/components/commo
 import { Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
+import { BuyerAccessLinkCard } from "@/features/products/components/buyer-access-link-card"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
 import { resolveBrandPalette } from "@/lib/brand-palette"
@@ -348,6 +349,7 @@ export function PublishPage() {
   )
 
   const storeUrl = product.publish?.listings?.whop?.storeUrl ?? null
+  const deliveryUrl = whopDraft?.deliveryUrl ?? product.publish?.listings?.whop?.deliveryUrl ?? null
 
   const liveCard = checkoutUrl ? (
     <div className={cardClass}>
@@ -684,8 +686,11 @@ export function PublishPage() {
         <p className="text-[13px] text-muted-foreground">{productName(product)}</p>
       </div>
       <div className="grid max-w-[1020px] grid-cols-[minmax(0,1fr)_320px] items-start gap-6 max-lg:grid-cols-1">
-        <div>
+        <div className="space-y-4">
           {liveCard ?? (isDraftLoading ? loadingDraftCard : draftLoaded ? form : draftErrorCard)}
+          {checkoutUrl && deliveryUrl ? (
+            <BuyerAccessLinkCard productId={product.id} deliveryUrl={deliveryUrl} />
+          ) : null}
         </div>
         {previewCard}
       </div>

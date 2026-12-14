@@ -8,6 +8,7 @@ import { ServiceLabel } from "@/components/common/service-mark"
 import { SourceChips } from "@/components/common/source-chips"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
+import { BuyerAccessLinkCard } from "@/features/products/components/buyer-access-link-card"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
 import { resolveBrandPalette } from "@/lib/brand-palette"
@@ -22,7 +23,7 @@ import { downloadProductFile } from "@/shared/services/product.service"
 import { useUiStore } from "@/shared/stores/ui.store"
 import type { ProductFile } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
-import { formatDate, money, pluralize, productName, productPages } from "@/util/format"
+import { formatDate, money, pagesLabel, pluralize, productName } from "@/util/format"
 
 const FILE_TYPE_LABELS: Record<string, string> = {
   pdf_letter: "PDF Letter",
@@ -52,6 +53,7 @@ export function ProductOverviewPage() {
 
   const palette = product.brand ? resolveBrandPalette(product.brand, catalog.palettes) : null
   const whop = product.publish.live.whop
+  const deliveryUrl = product.publish?.listings?.whop?.deliveryUrl ?? null
   const m = product.metrics
   const files = product.files ?? []
 
@@ -140,7 +142,7 @@ export function ProductOverviewPage() {
           <h3>Files</h3>
           <p className="mt-2.5 text-[13px] text-muted-foreground">
             {product.structure.length
-              ? `${pluralize(product.structure.length, "section")} · ${pluralize(product.words, "word")} · ${pluralize(productPages(product), "page")}`
+              ? `${pluralize(product.structure.length, "section")} · ${pluralize(product.words, "word")} · ${pagesLabel(product)}`
               : "Exports (PDF, EPUB, DOCX, Mockups) are generated in the Ready step."}
           </p>
           {files.length > 0 ? (
@@ -237,6 +239,9 @@ export function ProductOverviewPage() {
               <p className="mt-2.5 text-[13px] text-muted-foreground">No orders yet.</p>
             )}
           </div>
+        ) : null}
+        {whop && deliveryUrl ? (
+          <BuyerAccessLinkCard productId={product.id} deliveryUrl={deliveryUrl} />
         ) : null}
         {product.sources.length ? (
           <div className={cardClass}>

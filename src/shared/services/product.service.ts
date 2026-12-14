@@ -5,6 +5,7 @@ import type {
   Product,
   ProductSelectionResponse,
   SourceItem,
+  WhopAccessLinkSyncResponse,
   WhopDraftResponse,
 } from "@/shared/types/relay"
 
@@ -205,6 +206,13 @@ export async function publishToWhop(id: string, input: PublishToWhopInput) {
   return data
 }
 
+export async function syncWhopAccessLink(id: string) {
+  const { data } = await apiClient.post<WhopAccessLinkSyncResponse>(
+    `/whop/products/${id}/access-link/sync`
+  )
+  return data
+}
+
 export async function turnOnDistributeChannel(id: string, channel: string) {
   const { data } = await apiClient.post<Product>(`/products/${id}/distribute/${channel}/on`)
   return data
@@ -232,6 +240,11 @@ export async function approvePromote(id: string) {
 
 export async function redoPromote(id: string) {
   const { data } = await apiClient.post<Product>(`/products/${id}/promote/redo`)
+  return data
+}
+
+export async function retryFailedPromote(id: string) {
+  const { data } = await apiClient.post<Product>(`/products/${id}/promote/retry-failed`)
   return data
 }
 

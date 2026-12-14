@@ -25,7 +25,7 @@ export function formatDateTime(value: string) {
 }
 
 export function pagesCount(words: number, sections: number) {
-  return Math.max(8, Math.round(words / 250) + sections + 2)
+  return Math.max(3, Math.round(words / 250) + sections + 2)
 }
 
 export function productPages(
@@ -35,7 +35,7 @@ export function productPages(
     structure?: { words?: number | null }[] | null
   } | null
 ) {
-  if (!product) return 8
+  if (!product) return 0
   if (product.pageCount && product.pageCount > 0) {
     return product.pageCount
   }
@@ -44,7 +44,31 @@ export function productPages(
     product.words && product.words > 0
       ? product.words
       : sections.reduce((sum, s) => sum + (s.words || 0), 0)
+  if (totalWords === 0 && sections.length === 0) return 0
   return pagesCount(totalWords, sections.length)
+}
+
+export function pagesLabel(
+  product?: {
+    pageCount?: number | null
+    pageCountA4?: number | null
+    words?: number | null
+    structure?: { words?: number | null }[] | null
+  } | null
+) {
+  if (!product) return ""
+  if (product.pageCount && product.pageCount > 0) {
+    if (
+      product.pageCountA4 &&
+      product.pageCountA4 > 0 &&
+      product.pageCountA4 !== product.pageCount
+    ) {
+      return `${pluralize(product.pageCount, "page")} (US Letter) · ${pluralize(product.pageCountA4, "page")} (A4)`
+    }
+    return pluralize(product.pageCount, "page")
+  }
+  const est = productPages(product)
+  return est > 0 ? `~${pluralize(est, "page")}` : ""
 }
 
 export function pluralize(count: number, singular: string, plural = `${singular}s`) {

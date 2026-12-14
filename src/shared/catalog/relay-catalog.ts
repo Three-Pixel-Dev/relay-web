@@ -172,7 +172,7 @@ export const SERVICE_CATALOG: ServiceCatalogItem[] = [
     color: "#ff7a59",
     kind: "key",
     group: "AI (your keys)",
-    does: "Promo Shorts via Wan 3.0 (9:16, ~20s). Paste KEY_ID:KEY_SECRET from the Higgsfield Console.",
+    does: "Optional video provider (Wan 3.0). Shorts are made free on RelayGuy without it.",
     price: "Pay per second of video",
   },
   {
@@ -220,7 +220,7 @@ export const SERVICE_KEY_HELP: Record<string, ServiceKeyHelp> = {
     steps: [
       "Open API Keys in the Higgsfield Console.",
       "Copy both your Key ID and Key Secret.",
-      "Paste them above in KEY_ID:KEY_SECRET format.",
+      "Paste your Key ID and Secret separated by a colon (keyid:secret).",
     ],
   },
   elevenlabs: {
