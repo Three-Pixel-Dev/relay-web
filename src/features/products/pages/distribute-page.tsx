@@ -27,6 +27,7 @@ import type {
   ConnectionState,
   Product,
   ServiceCatalogItem,
+  TitleInterest,
 } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
 import { money, productName } from "@/util/format"
@@ -83,7 +84,8 @@ export function DistributePage() {
   const { data: product, isLoading } = useProductQuery(id)
   const seo = product?.distribute?.seo
   const waitingForTrends = Boolean(
-    seo?.on && seo.searchInterest == null && !seo.searchInterestError
+    seo?.on &&
+      (seo.titleAInterest?.status === "PENDING" || seo.titleBInterest?.status === "PENDING")
   )
 
   useEffect(() => {
@@ -287,9 +289,7 @@ export function DistributePage() {
               {isOn ? (
                 <>
                   <div className="my-3 flex gap-4">
-                    {channel.id === "seo" ? (
-                      <SearchInterestMetric state={state} />
-                    ) : (
+                    {channel.id === "seo" ? null : (
                       <div>
                         <b className="block text-xl font-extrabold tracking-tight">
                           {(state.clicks ?? 0).toLocaleString()}
@@ -401,7 +401,7 @@ function SeoTitleClocks({
   const switchAt = state.titleSwitchAt ? Date.parse(state.titleSwitchAt) : NaN
   const endsAt = state.titleEndsAt ? Date.parse(state.titleEndsAt) : NaN
   const aLeft = phase === "A" && Number.isFinite(switchAt) ? switchAt - now : 0
-  const bLeft = phase === "done" || !Number.isFinite(endsAt) ? 0 : endsAt - now
+  const bLeft = phase === "DONE" || !Number.isFinite(endsAt) ? 0 : endsAt - now
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(timer)
@@ -420,6 +420,7 @@ function SeoTitleClocks({
         label="Title A"
         title={state.titleA}
         left={formatLeft(aLeft)}
+        interest={state.titleAInterest}
         live={phase === "A"}
         done={phase !== "A"}
       />
@@ -427,8 +428,9 @@ function SeoTitleClocks({
         label="Title B"
         title={state.titleB}
         left={formatLeft(bLeft)}
+        interest={state.titleBInterest}
         live={phase === "B"}
-        done={phase === "done"}
+        done={phase === "DONE"}
       />
     </div>
   )
@@ -438,12 +440,14 @@ function TitleClock({
   label,
   title,
   left,
+  interest,
   live,
   done,
 }: {
   label: string
   title?: string | null
   left: string
+  interest?: TitleInterest | null
   live: boolean
   done: boolean
 }) {
@@ -456,27 +460,32 @@ function TitleClock({
         </span>
         <b className="mt-0.5 block text-[13px] font-semibold leading-snug text-foreground">{title || "—"}</b>
       </div>
-      <b className="shrink-0 font-mono text-[13px] font-semibold tabular-nums tracking-tight">{left}</b>
+      <div className="shrink-0 text-right">
+        {left !== "00:00:00" ? (
+          <b className="block font-mono text-[13px] font-semibold tabular-nums tracking-tight">{left}</b>
+        ) : null}
+        {interest ? <SearchInterestMetric interest={interest} /> : null}
+      </div>
     </div>
   )
 }
 
-function SearchInterestMetric({ state }: { state: ChannelState }) {
-  const pending = state.searchInterest == null && !state.searchInterestError
-  const unavailable = state.searchInterest == null && Boolean(state.searchInterestError)
-  const hint = pending
-    ? "Checking Google Trends"
-    : unavailable
-      ? "Trends unavailable"
-      : state.searchInterestDirection?.trim() || "Google Trends · 0–100"
+function SearchInterestMetric({ interest }: { interest: TitleInterest }) {
+  const pending = interest.status === "PENDING"
+  const unavailable = interest.status === "UNAVAILABLE"
 
   return (
     <div>
-      <b className="block text-xl font-extrabold tracking-tight">
-        {pending ? <Spin /> : unavailable ? "—" : state.searchInterest!.toLocaleString()}
+      <b className="block text-base font-extrabold tracking-tight">
+        {pending ? <Spin /> : unavailable ? "—" : (interest.score ?? 0).toLocaleString()}
       </b>
-      <span className="text-[11.5px] text-muted-foreground">Search interest</span>
-      <span className="mt-0.5 block text-[11.5px] text-muted-foreground">{hint}</span>
+      <span className="block text-[11.5px] text-muted-foreground">
+        {pending
+          ? "Checking Google Trends"
+          : unavailable
+            ? "Trends unavailable"
+            : ["Search interest", interest.direction].filter(Boolean).join(" · ")}
+      </span>
     </div>
   )
 }

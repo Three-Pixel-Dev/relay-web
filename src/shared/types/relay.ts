@@ -262,6 +262,15 @@ export interface PublishState {
   current: string | null
 }
 
+export interface TitleInterest {
+  /** Google Trends interest 0–100. */
+  score?: number | null
+  /** rising, steady, or declining. */
+  direction?: string | null
+  /** PENDING or UNAVAILABLE while there is no score. */
+  status?: "PENDING" | "UNAVAILABLE" | null
+}
+
 export interface ChannelState {
   on?: boolean
   setting?: boolean
@@ -271,12 +280,10 @@ export interface ChannelState {
   note?: string | null
   /** Marketplace SEO tracked URL (`/api/go/{channelId}`) — open to increment clicks. */
   clickUrl?: string | null
-  /** Google Trends interest 0–100. Marketplace search only. */
-  searchInterest?: number | null
-  /** rising, steady, or declining. */
-  searchInterestDirection?: string | null
-  /** Present when Trends could not be loaded and there is no score. */
-  searchInterestError?: string | null
+  /** Google Trends interest for title A; absent until it has been live. */
+  titleAInterest?: TitleInterest | null
+  /** Google Trends interest for title B; absent until it has been live. */
+  titleBInterest?: TitleInterest | null
   /** Marketplace search title A. */
   titleA?: string | null
   /** Marketplace search title B. */
