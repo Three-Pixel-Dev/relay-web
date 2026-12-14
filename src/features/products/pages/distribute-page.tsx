@@ -91,6 +91,23 @@ export function DistributePage() {
     }, 4000)
     return () => window.clearInterval(timer)
   }, [id, waitingForTrends, queryClient])
+
+  useEffect(() => {
+    const clickUrl = seo?.clickUrl
+    const phase = seo?.titlePhase
+    if (!id || !seo?.on || !clickUrl || !phase || phase === "done") return
+    const key = `relay-seo-view:${clickUrl}:${phase}`
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key, "1")
+    } catch {
+      return
+    }
+    const viewUrl = `${clickUrl.replace(/\/$/, "")}/view`
+    void fetch(viewUrl, { method: "GET", mode: "no-cors", keepalive: true }).finally(() => {
+      void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })
+    })
+  }, [id, seo?.on, seo?.clickUrl, seo?.titlePhase, queryClient])
   const { data: catalog } = useCatalogQuery()
   const { data: workspace } = useWorkspaceQuery()
   const turnOn = useDistributeChannelOnMutation()
