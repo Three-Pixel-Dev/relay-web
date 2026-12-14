@@ -8,6 +8,7 @@ import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
+import { openSeoTurnOnDialog, type SeoCustomTitles } from "@/features/products/components/seo-turn-on-dialog"
 import { cardClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
@@ -92,6 +93,23 @@ export function DistributePage() {
     }, 4000)
     return () => window.clearInterval(timer)
   }, [id, waitingForTrends, queryClient])
+
+  useEffect(() => {
+    const clickUrl = seo?.clickUrl
+    const phase = seo?.titlePhase
+    if (!id || !seo?.on || !clickUrl || !phase || phase === "done") return
+    const key = `relay-seo-view:${clickUrl}:${phase}`
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key, "1")
+    } catch {
+      return
+    }
+    const viewUrl = `${clickUrl.replace(/\/$/, "")}/view`
+    void fetch(viewUrl, { method: "GET", mode: "no-cors", keepalive: true }).finally(() => {
+      void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })
+    })
+  }, [id, seo?.on, seo?.clickUrl, seo?.titlePhase, queryClient])
   const { data: catalog } = useCatalogQuery()
   const { data: workspace } = useWorkspaceQuery()
   const turnOn = useDistributeChannelOnMutation()
@@ -131,10 +149,10 @@ export function DistributePage() {
     })
   }
 
-  function handleOn(channelId: string) {
+  function handleOn(channelId: string, titles?: SeoCustomTitles) {
     clearChannelError(channelId)
     turnOn.mutate(
-      { id, channel: channelId },
+      { id, channel: channelId, titleA: titles?.titleA, titleB: titles?.titleB },
       {
         onSuccess: () => {
           clearChannelError(channelId)
@@ -343,7 +361,11 @@ export function DistributePage() {
                       type="button"
                       className={protoBtn()}
                       disabled={busy}
-                      onClick={() => handleOn(channel.id)}
+                      onClick={() =>
+                        channel.id === "seo"
+                          ? openSeoTurnOnDialog((titles) => handleOn(channel.id, titles))
+                          : handleOn(channel.id)
+                      }
                     >
                       {channelBusy && turnOn.isPending ? <Spin /> : null}
                       {errorMessage ? "Try again" : "Turn on"}

@@ -4,7 +4,7 @@ import { LegalDocShell, LegalSection } from "@/features/legal/components/legal-d
 import { ROUTES } from "@/constants/routes"
 import { linkClass } from "@/lib/proto"
 
-const LAST_UPDATED = "4 December 2026"
+const LAST_UPDATED = "14 December 2026"
 
 export function PrivacyPage() {
   return (
@@ -86,6 +86,58 @@ export function PrivacyPage() {
           provider keys). Credentials and tokens are stored so the integration keeps working. We use
           them only to provide the features you turn on. Each connected service also processes data
           under its own privacy policy.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Gmail and Google user data">
+        <p>
+          If you connect Gmail, RelayGuy asks Google for permission to see your email address, send
+          email, and read email. We use this only to run your Partners outreach:
+        </p>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5">
+          <li>
+            <strong className="font-semibold text-foreground">Sending:</strong> outreach emails and
+            follow-ups are sent from your Gmail address, using the templates and limits you set.
+          </li>
+          <li>
+            <strong className="font-semibold text-foreground">Reading:</strong> our system checks new
+            messages in your mailbox to find replies to your outreach, bounces, and unsubscribe
+            requests. Replies are sorted by fixed rules, not by AI.
+          </li>
+          <li>
+            <strong className="font-semibold text-foreground">Storing:</strong> we keep your
+            connected email address, access tokens (encrypted), the text of prospects’ replies to
+            your outreach, their outreach status, and addresses that bounced or unsubscribed. For
+            each message checked, we also keep its Gmail message ID, thread ID, and the check result
+            so it is not processed twice. We do not store the content of unrelated emails.
+          </li>
+        </ul>
+        <p className="mt-3">
+          You can disconnect Gmail in Connections, which deletes the access tokens we hold. You can
+          also remove RelayGuy’s access at{" "}
+          <a className={linkClass} href="https://myaccount.google.com/permissions">
+            myaccount.google.com/permissions
+          </a>
+          . Stored replies and records stay until you ask us to delete them at{" "}
+          <a className={linkClass} href="mailto:support@relayguy.com">
+            support@relayguy.com
+          </a>
+          .
+        </p>
+        <p className="mt-3">
+          RelayGuy’s use and transfer to any other app of information received from Google APIs will
+          adhere to the{" "}
+          <a
+            className={linkClass}
+            href="https://developers.google.com/terms/api-services-user-data-policy"
+          >
+            Google API Services User Data Policy
+          </a>
+          , including the Limited Use requirements. In particular, we do not sell this data, use it
+          for advertising, or use it to train AI or machine learning models. We share it only with
+          the providers needed to run the feature you asked for, or where the law requires. No person
+          reads your email unless you give us permission, it is needed for security, the law requires
+          it, or the data has been aggregated and anonymized for internal operations.
         </p>
       </LegalSection>
 

@@ -426,8 +426,23 @@ export function useSyncWhopAccessLinkMutation() {
 }
 
 export function useDistributeChannelOnMutation() {
-  return useProductMutation(({ id, channel }: { id: string; channel: string }) =>
-    turnOnDistributeChannel(id, channel)
+  return useProductMutation(
+    ({
+      id,
+      channel,
+      titleA,
+      titleB,
+    }: {
+      id: string
+      channel: string
+      titleA?: string
+      titleB?: string
+    }) =>
+      turnOnDistributeChannel(
+        id,
+        channel,
+        titleA && titleB ? { titleA, titleB } : undefined,
+      ),
   )
 }
 

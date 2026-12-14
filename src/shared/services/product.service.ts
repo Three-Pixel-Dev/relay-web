@@ -213,8 +213,15 @@ export async function syncWhopAccessLink(id: string) {
   return data
 }
 
-export async function turnOnDistributeChannel(id: string, channel: string) {
-  const { data } = await apiClient.post<Product>(`/products/${id}/distribute/${channel}/on`)
+export async function turnOnDistributeChannel(
+  id: string,
+  channel: string,
+  titles?: { titleA: string; titleB: string },
+) {
+  const url = `/products/${id}/distribute/${channel}/on`
+  const { data } = titles
+    ? await apiClient.post<Product>(url, titles)
+    : await apiClient.post<Product>(url)
   return data
 }
 
