@@ -76,7 +76,7 @@ function ConnectModalBody({ service }: ConnectModalBodyProps) {
   const can =
     service.kind === "oauth"
       ? service.id === "gmail"
-        ? "Send the emails you approve, read replies to them"
+        ? "Send the emails you approve, check new mail for replies, bounces and unsubscribes"
         : service.id === "pinterest"
           ? "Create boards and pins, manage a capped paid test campaign"
           : REACH_PLATFORMS.has(service.id)
@@ -87,7 +87,7 @@ function ConnectModalBody({ service }: ConnectModalBodyProps) {
       : ""
   const cannot =
     service.id === "gmail"
-      ? "Read the rest of your inbox, send anything you did not approve"
+      ? "Keep the content of unrelated mail, send anything you did not approve"
       : service.id === "pinterest"
         ? "Spend more than the $50 hard stop without your action; invent click metrics"
         : REACH_PLATFORMS.has(service.id)

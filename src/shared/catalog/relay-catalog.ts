@@ -142,7 +142,7 @@ export const SERVICE_CATALOG: ServiceCatalogItem[] = [
     color: "#8fc9ff",
     kind: "oauth",
     group: "Outreach",
-    does: "Sends your partnership emails from your own Gmail mailbox and reads replies to those threads only.",
+    does: "Sends your partnership emails from your own Gmail mailbox and checks new mail for replies to them.",
     price: "Free",
   },
   {
