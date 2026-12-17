@@ -694,7 +694,7 @@ export function PartnersPage() {
         <StepHeader
           n={3}
           title="Replies and partners"
-          desc="RelayGuy reads replies to these emails only and sorts them. When someone is interested, build their product with one click."
+          desc="RelayGuy checks new mail for replies to these emails and sorts them. When someone is interested, build their product with one click."
         />
         {partners.length ? (
           <div className="mt-3.5 divide-y divide-border rounded-md border border-border">
