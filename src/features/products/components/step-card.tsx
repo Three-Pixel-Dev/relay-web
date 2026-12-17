@@ -1005,15 +1005,18 @@ function TypesStepBody({ product, catalog }: { product: Product; catalog: RelayC
         <div className="mt-3.5 grid grid-cols-2 gap-3 max-sm:grid-cols-1">
           {catalog.types.map((typeItem) => {
             const isChosen = product.type === typeItem.id
+            const actualSections =
+              isChosen && product.structure.length > 0 ? product.structure.length : undefined
             const actualPagesLabel =
-              isChosen && product.pageCount && product.pageCount > 0
-                ? pagesLabel(product)
+              isChosen && ((product.pageCount && product.pageCount > 0) || product.structure.length > 0)
+                ? pagesLabel(product) || undefined
                 : undefined
             return (
               <TypeCard
                 key={typeItem.id}
                 typeItem={typeItem}
                 suggestion={product.typePriceSuggestions?.[typeItem.id]}
+                actualSections={actualSections}
                 actualPagesLabel={actualPagesLabel}
                 chosen={isChosen}
                 canPick={canPick}
@@ -1033,6 +1036,7 @@ function TypesStepBody({ product, catalog }: { product: Product; catalog: RelayC
 interface TypeCardProps {
   typeItem: ProductType
   suggestion?: TypePriceSuggestion
+  actualSections?: number
   actualPagesLabel?: string
   chosen: boolean
   canPick: boolean
@@ -1042,6 +1046,7 @@ interface TypeCardProps {
 function TypeCard({
   typeItem,
   suggestion,
+  actualSections,
   actualPagesLabel,
   chosen,
   canPick,
@@ -1055,6 +1060,18 @@ function TypeCard({
       ? "Based on live Etsy listings"
       : "Estimated from live market data"
     : "Awaiting market data"
+
+  const isActualBuild = Boolean(chosen && actualSections && actualSections > 0)
+  const planCountLabel = isActualBuild
+    ? pluralize(actualSections!, typeItem.unit)
+    : suggestion?.sections != null && suggestion.sections > 0
+      ? pluralize(suggestion.sections, typeItem.unit)
+      : ""
+  const planPagesLabel = actualPagesLabel || suggestion?.pages || ""
+  const planParts = [planCountLabel, planPagesLabel].filter(Boolean).join(" · ")
+  const planLine = planParts
+    ? `${isActualBuild ? "Your build" : "Planned for your sources"}: ${planParts}`
+    : null
 
   return (
     <button
@@ -1080,6 +1097,16 @@ function TypeCard({
         <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
           {typeItem.desc}
         </p>
+        {planLine ? (
+          <p className="mt-2 text-[12px] leading-snug text-muted-foreground">
+            {planLine}
+          </p>
+        ) : null}
+        {suggestion?.scaledDown ? (
+          <p className="mt-1 text-[11.5px] leading-snug text-amber-600 dark:text-amber-400">
+            Scaled to your sources — add more sources for a fuller {typeItem.name}.
+          </p>
+        ) : null}
       </div>
       <div className="mt-3 border-t border-border pt-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-dim">

@@ -243,10 +243,11 @@ export const PRODUCT_TYPES: ProductType[] = [
   {
     id: "ebook",
     name: "eBook / guide",
-    desc: "8–14 chapters of method and examples. Best for teaching something.",
+    desc: "Chapters of method and examples. Best for teaching something.",
     pages: "60–120 pages",
     price: "$9–27",
     sections: 11,
+    unit: "chapter",
   },
   {
     id: "workbook",
@@ -255,6 +256,7 @@ export const PRODUCT_TYPES: ProductType[] = [
     pages: "40–80 pages",
     price: "$12–29",
     sections: 9,
+    unit: "lesson",
   },
   {
     id: "planner",
@@ -263,14 +265,16 @@ export const PRODUCT_TYPES: ProductType[] = [
     pages: "20–60 pages",
     price: "$4–12",
     sections: 8,
+    unit: "section",
   },
   {
     id: "checklist",
     name: "Checklist / cheat sheet",
-    desc: "1–6 pages, dense and useful. Great lead magnet or low-ticket add-on.",
+    desc: "Dense and useful. Great lead magnet or low-ticket add-on.",
     pages: "1–6 pages",
     price: "$2–7",
     sections: 4,
+    unit: "section",
   },
   {
     id: "templates",
@@ -279,14 +283,16 @@ export const PRODUCT_TYPES: ProductType[] = [
     pages: "10–30 templates",
     price: "$9–24",
     sections: 8,
+    unit: "template",
   },
   {
     id: "minicourse",
     name: "Mini-course PDF",
-    desc: "5–7 lessons with actions and a tracker. Bridges to a paid course later.",
+    desc: "Lessons with actions and a tracker. Bridges to a paid course later.",
     pages: "30–60 pages",
     price: "$19–49",
     sections: 7,
+    unit: "lesson",
   },
 ]
 

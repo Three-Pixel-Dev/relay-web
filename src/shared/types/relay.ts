@@ -41,6 +41,7 @@ export interface ProductType {
   pages: string
   price: string
   sections: number
+  unit: string
 }
 
 export interface TypePriceSuggestion {
@@ -49,6 +50,8 @@ export interface TypePriceSuggestion {
   pages?: string | null
   rationale?: string | null
   source?: string | null
+  sections?: number | null
+  scaledDown?: boolean | null
 }
 
 export interface ProductSelectionResponse {
