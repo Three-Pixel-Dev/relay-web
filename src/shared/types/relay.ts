@@ -384,6 +384,8 @@ export interface Order {
   t: string
   amt: number
   via: string
+  /** Whop amount_after_fees. Missing until Whop reports the payout. */
+  net?: number | null
 }
 
 export interface Product {
@@ -417,7 +419,15 @@ export interface Product {
   publish: PublishState
   distribute: Record<string, ChannelState>
   promote: PromoteState
-  metrics: { sales: number; revenue: number; leads: number; visits: number }
+  metrics: {
+    sales: number
+    /** Customer paid (Whop usd_total). */
+    revenue: number
+    /** Creator payout after Whop fees. Null when any sale is missing that amount. */
+    netRevenue?: number | null
+    leads: number
+    visits: number
+  }
   spend: number
   remainingEstimate?: number | null
   pricingAvailable?: boolean

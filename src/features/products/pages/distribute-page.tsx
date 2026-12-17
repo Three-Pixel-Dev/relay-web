@@ -30,7 +30,7 @@ import type {
   TitleInterest,
 } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
-import { money, productName } from "@/util/format"
+import { productName, saleMoneyLabel } from "@/util/format"
 
 type ChannelGate =
   | { kind: "ok" }
@@ -232,7 +232,7 @@ export function DistributePage() {
         <MetricCard
           label="Sales"
           value={String(m.sales ?? 0)}
-          hint={money(m.revenue ?? 0)}
+          hint={saleMoneyLabel(m.revenue ?? 0, m.netRevenue, m.sales ?? 0)}
         />
         <MetricCard
           label="Best channel"

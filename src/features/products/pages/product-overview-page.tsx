@@ -23,7 +23,7 @@ import { downloadProductFile } from "@/shared/services/product.service"
 import { useUiStore } from "@/shared/stores/ui.store"
 import type { ProductFile } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
-import { formatDate, money, pagesLabel, pluralize, productName } from "@/util/format"
+import { formatDate, money, pagesLabel, pluralize, productName, saleMoneyLabel } from "@/util/format"
 
 const FILE_TYPE_LABELS: Record<string, string> = {
   pdf_letter: "PDF Letter",
@@ -133,7 +133,15 @@ export function ProductOverviewPage() {
       </div>
       <div className="mb-[18px] grid grid-cols-4 gap-2.5 max-md:grid-cols-2">
         <Metric label="Sales" value={String(m.sales)} hint="from connected shops" />
-        <Metric label="Revenue" value={money(m.revenue)} hint="before fees" />
+        <Metric
+          label="Revenue"
+          value={money(m.revenue)}
+          hint={
+            m.sales > 0 && m.netRevenue == null
+              ? "Gross · Net not reported by Whop"
+              : `Gross · Net ${money(m.netRevenue ?? 0)}`
+          }
+        />
         <Metric label="Leads" value={String(m.leads)} hint="email subscribers" />
         <Metric label="Visits" value={m.visits.toLocaleString()} hint="all channels, 30 days" />
       </div>
@@ -229,7 +237,7 @@ export function ProductOverviewPage() {
                   {product.orders.slice(0, 6).map((order) => (
                     <tr key={`${order.t}-${order.amt}-${order.via}`}>
                       <td className="border-b border-border p-2.5 last:border-0">{formatDate(order.t)}</td>
-                      <td className="border-b border-border p-2.5">{money(order.amt)}</td>
+                      <td className="border-b border-border p-2.5">{saleMoneyLabel(order.amt, order.net)}</td>
                       <td className="border-b border-border p-2.5">{order.via}</td>
                     </tr>
                   ))}

@@ -3,6 +3,14 @@ export function money(value: number) {
   return `$${amount.toFixed(amount % 1 ? 2 : 0)}`
 }
 
+/** Customer paid (gross) and the payout Whop recorded after its fees (net). */
+export function saleMoneyLabel(gross: number, net?: number | null, sales = 1) {
+  const grossText = `Gross ${money(gross)}`
+  if (sales <= 0) return `${grossText} · Net ${money(0)}`
+  if (net == null || Number.isNaN(net)) return `${grossText} · Net —`
+  return `${grossText} · Net ${money(net)}`
+}
+
 export function formatDate(value: string) {
   return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
 }

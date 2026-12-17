@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
 import { useDeleteProductMutation, useProductsQuery } from "@/shared/queries/product.query"
 import { useUiStore } from "@/shared/stores/ui.store"
-import { formatDate, money, pluralize, productName } from "@/util/format"
+import { formatDate, money, pluralize, productName, saleMoneyLabel } from "@/util/format"
 import type { Product } from "@/shared/types/relay"
 
 export function ProductsPage() {
@@ -79,7 +79,7 @@ export function ProductsPage() {
                     {stageLabel(product)}
                     {product.words ? ` · ${pluralize(product.words, "word")}` : ""}
                     {product.metrics.sales
-                      ? ` · ${pluralize(product.metrics.sales, "sale")} · ${money(product.metrics.revenue)}`
+                      ? ` · ${pluralize(product.metrics.sales, "sale")} · ${saleMoneyLabel(product.metrics.revenue, product.metrics.netRevenue, product.metrics.sales)}`
                       : ""}
                   </div>
                 </div>
