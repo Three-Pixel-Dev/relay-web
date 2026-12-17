@@ -1,4 +1,5 @@
 import { apiClient } from "@/app/api/client"
+import { browserSubmitClock } from "@/util/client-clock"
 import type {
   CheckoutSession,
   PaymentProviderId,
@@ -43,16 +44,22 @@ export async function createCheckout(plan: SubscriptionPlan, provider?: PaymentP
 }
 
 export async function confirmCheckout(sessionId: string) {
+  const clock = browserSubmitClock()
   const { data } = await apiClient.post<SubscriptionDetail>("/subscription/checkout/confirm", {
     sessionId,
+    timezone: clock.timezone,
+    localDateTime: clock.localDateTime,
   })
   return data
 }
 
 /** Dev fallback when Stripe is not configured on the server. */
 export async function subscribe(plan: SubscriptionPlan) {
+  const clock = browserSubmitClock()
   const { data } = await apiClient.post<SubscriptionDetail>("/subscription/subscribe", {
     plan: toApiPlan(plan),
+    timezone: clock.timezone,
+    localDateTime: clock.localDateTime,
   })
   return data
 }
