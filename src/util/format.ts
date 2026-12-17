@@ -15,13 +15,23 @@ export function formatDate(value: string) {
   return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
 }
 
-const UTC_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const BANGKOK_DATE = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Bangkok",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+})
 
-/** UTC calendar date, e.g. "29 Jun 2027". Billing period end must not shift with the local offset. */
-export function formatUtcDate(value: string) {
+/** Asia/Bangkok calendar date, e.g. "30 Jun 2027". Independent of the viewer's timezone. */
+export function formatBangkokDate(value: string) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return `${date.getUTCDate()} ${UTC_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`
+  const parts = BANGKOK_DATE.formatToParts(date)
+  const day = parts.find((part) => part.type === "day")?.value
+  const month = parts.find((part) => part.type === "month")?.value
+  const year = parts.find((part) => part.type === "year")?.value
+  if (!day || !month || !year) return value
+  return `${day} ${month} ${year}`
 }
 
 export function formatTime(value: string) {

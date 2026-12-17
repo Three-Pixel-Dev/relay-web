@@ -11,7 +11,7 @@ import { useSessionStore } from "@/shared/stores/session.store"
 import { useUiStore } from "@/shared/stores/ui.store"
 import type { SubscriptionDetail } from "@/shared/types/api"
 import { apiError } from "@/util/api-error"
-import { formatUtcDate } from "@/util/format"
+import { formatBangkokDate } from "@/util/format"
 
 const HISTORY_PREVIEW_COUNT = 4
 
@@ -46,7 +46,7 @@ export function BillingPanel() {
           </p>
           {sub.currentPeriodEnd ? (
             <p className="text-[13px] text-muted-foreground">
-              Current period ends {formatUtcDate(sub.currentPeriodEnd)}
+              Current period ends {formatBangkokDate(sub.currentPeriodEnd)}
               {sub.cancelAtPeriodEnd ? " · cancels at period end" : ""}
             </p>
           ) : null}
