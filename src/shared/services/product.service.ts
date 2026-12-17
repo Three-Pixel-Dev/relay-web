@@ -4,6 +4,7 @@ import type {
   ListingDraftResponse,
   Product,
   ProductSelectionResponse,
+  PromoPlatform,
   SourceItem,
   WhopAccessLinkSyncResponse,
   WhopDraftResponse,
@@ -255,8 +256,47 @@ export async function retryFailedPromote(id: string) {
   return data
 }
 
-export async function schedulePromote(id: string) {
-  const { data } = await apiClient.post<Product>(`/products/${id}/promote/schedule`)
+export interface SchedulePromoteInput {
+  platforms?: PromoPlatform[]
+  startDate?: string
+  time?: string
+  timezone?: string
+}
+
+export interface UpdatePromoVideoInput {
+  title?: string
+  caption?: string
+}
+
+export async function schedulePromote(id: string, options?: SchedulePromoteInput) {
+  const url = `/products/${id}/promote/schedule`
+  const { data } = options
+    ? await apiClient.post<Product>(url, options)
+    : await apiClient.post<Product>(url)
+  return data
+}
+
+export async function cancelPromoteSchedule(id: string) {
+  const { data } = await apiClient.post<Product>(`/products/${id}/promote/schedule/cancel`)
+  return data
+}
+
+export async function updatePromoVideo(
+  id: string,
+  assetId: string,
+  input: UpdatePromoVideoInput
+) {
+  const { data } = await apiClient.patch<Product>(
+    `/products/${id}/promote/videos/${assetId}`,
+    input
+  )
+  return data
+}
+
+export async function retryPromoPost(id: string, assetId: string) {
+  const { data } = await apiClient.post<Product>(
+    `/products/${id}/promote/videos/${assetId}/retry-post`
+  )
   return data
 }
 

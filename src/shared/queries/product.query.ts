@@ -10,6 +10,7 @@ import {
   approveProductStep,
   approvePromote,
   cancelProduct,
+  cancelPromoteSchedule,
   continueDespiteQuality,
   createProduct,
   deleteProduct,
@@ -30,6 +31,7 @@ import {
   renameProduct,
   resumeProduct,
   retryFailedPromote,
+  retryPromoPost,
   saveWhopDraft,
   schedulePromote,
   startPromote,
@@ -38,7 +40,10 @@ import {
   turnOffDistributeChannel,
   turnOnDistributeChannel,
   updateBrand,
+  updatePromoVideo,
   type SaveWhopDraftInput,
+  type SchedulePromoteInput,
+  type UpdatePromoVideoInput,
 } from "@/shared/services/product.service"
 import type { PublishToWhopInput } from "@/shared/services/product.service"
 import { useUiStore } from "@/shared/stores/ui.store"
@@ -473,7 +478,30 @@ export function usePromoteRetryFailedMutation() {
 }
 
 export function usePromoteScheduleMutation() {
-  return useProductMutation((id: string) => schedulePromote(id))
+  return useProductMutation((input: string | ({ id: string } & SchedulePromoteInput)) => {
+    if (typeof input === "string") {
+      return schedulePromote(input)
+    }
+    const { id, ...options } = input
+    return schedulePromote(id, Object.keys(options).length > 0 ? options : undefined)
+  })
+}
+
+export function usePromoteCancelScheduleMutation() {
+  return useProductMutation((id: string) => cancelPromoteSchedule(id))
+}
+
+export function usePromoteUpdateVideoMutation() {
+  return useProductMutation(
+    ({ id, assetId, ...input }: { id: string; assetId: string } & UpdatePromoVideoInput) =>
+      updatePromoVideo(id, assetId, input)
+  )
+}
+
+export function usePromoteRetryPostMutation() {
+  return useProductMutation(({ id, assetId }: { id: string; assetId: string }) =>
+    retryPromoPost(id, assetId)
+  )
 }
 
 export function usePromoteGeneratePinsMutation() {

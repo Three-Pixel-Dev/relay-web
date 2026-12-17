@@ -100,7 +100,8 @@ export const SERVICE_CATALOG: ServiceCatalogItem[] = [
     color: "#d62976",
     kind: "oauth",
     group: "Reach",
-    does: "Posts Reels one a day after you press Schedule on Promote (professional account + Page).",
+    comingSoon: true,
+    does: "Reels posting coming later. Shorts post to YouTube and TikTok.",
     price: "Free",
   },
   {

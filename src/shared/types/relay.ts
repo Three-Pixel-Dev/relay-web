@@ -303,11 +303,38 @@ export interface ChannelState {
   titleEndsAt?: string | null
 }
 
+export type PromoPlatform = "youtube" | "tiktok"
+
+export type PromoPostStatus =
+  | "scheduled"
+  | "posted"
+  | "processing"
+  | "failed"
+  | "reconnect"
+  | "cancelled"
+
+export interface PromoPost {
+  platform: PromoPlatform
+  status: PromoPostStatus
+  url: string | null
+  error: string | null
+}
+
+export interface PromoReach {
+  youtube: boolean
+  tiktok: boolean
+}
+
 export interface PromoVideo {
+  id?: string | null
   title: string
   dur: string
   status: string
   url?: string | null
+  caption?: string | null
+  scheduledFor?: string | null
+  platforms?: string[] | null
+  posts?: PromoPost[] | null
 }
 
 export interface PromoPin {
@@ -346,6 +373,8 @@ export interface PromoteState {
   requiresHiggsfield?: boolean | null
   /** Target batch size for Shorts (default 10). */
   total?: number | null
+  /** Connected Shorts publishing accounts (YouTube / TikTok). */
+  reach?: PromoReach | null
 }
 
 export interface Order {
