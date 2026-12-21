@@ -24,8 +24,8 @@ export async function getPublicProduct(id: string, src?: string) {
   return data
 }
 
-export async function signupForSample(id: string, email: string) {
-  await apiClient.post(`${BASE}/products/${id}/signup`, { email, consent: true })
+export async function signupForSample(id: string, email: string, source?: string) {
+  await apiClient.post(`${BASE}/products/${id}/signup`, { email, consent: true, source })
 }
 
 export async function getStorefront() {

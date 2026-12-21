@@ -127,7 +127,7 @@ export function ProductLandingPage() {
           <EmailForm
             button="Send me the sample"
             agree="Email me the sample and a few messages about this product and the author's next one. I can unsubscribe at any time."
-            submit={(email) => signupForSample(productId, email)}
+            submit={(email) => signupForSample(productId, email, src)}
           />
         </section>
       ) : null}

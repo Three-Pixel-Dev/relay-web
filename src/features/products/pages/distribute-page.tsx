@@ -96,22 +96,6 @@ export function DistributePage() {
     return () => window.clearInterval(timer)
   }, [id, waitingForTrends, queryClient])
 
-  useEffect(() => {
-    const clickUrl = seo?.clickUrl
-    const phase = seo?.titlePhase
-    if (!id || !seo?.on || !clickUrl || !phase || phase === "done") return
-    const key = `relay-seo-view:${clickUrl}:${phase}`
-    try {
-      if (sessionStorage.getItem(key)) return
-      sessionStorage.setItem(key, "1")
-    } catch {
-      return
-    }
-    const viewUrl = `${clickUrl.replace(/\/$/, "")}/view`
-    void fetch(viewUrl, { method: "GET", mode: "no-cors", keepalive: true }).finally(() => {
-      void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })
-    })
-  }, [id, seo?.on, seo?.clickUrl, seo?.titlePhase, queryClient])
   const { data: catalog } = useCatalogQuery()
   const { data: workspace } = useWorkspaceQuery()
   const turnOn = useDistributeChannelOnMutation()
@@ -193,7 +177,7 @@ export function DistributePage() {
   function handleWeek() {
     approveWeek.mutate(id, {
       onSuccess: () =>
-        showToast("This week's batch approved."),
+        showToast("This week's batch approved. Pins, emails and the title test are scheduled."),
       onError: (error) => showToast(apiError(error).message),
     })
   }
@@ -298,21 +282,13 @@ export function DistributePage() {
 
               {isOn ? (
                 <>
-                  <div className="my-3 flex gap-4">
-                    {channel.id === "seo" ? null : (
-                      <div>
-                        <b className="block text-xl font-extrabold tracking-tight">
-                          {(state.clicks ?? 0).toLocaleString()}
-                        </b>
-                        <span className="text-[11.5px] text-muted-foreground">Clicks</span>
+                  <div className="my-3 flex flex-wrap gap-4">
+                    {(state.nums ?? []).map((num) => (
+                      <div key={num.label}>
+                        <b className="block text-xl font-extrabold tracking-tight">{num.value}</b>
+                        <span className="text-[11.5px] text-muted-foreground">{num.label}</span>
                       </div>
-                    )}
-                    <div>
-                      <b className="block text-xl font-extrabold tracking-tight">
-                        {state.week ?? 0}
-                      </b>
-                      <span className="text-[11.5px] text-muted-foreground">Weeks</span>
-                    </div>
+                    ))}
                   </div>
                   {channel.id === "seo" && (state.titleA || state.titleB) ? (
                     <SeoTitleClocks state={state} onPhaseDue={() => void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })} />
@@ -325,6 +301,7 @@ export function DistributePage() {
                       </span>
                     ) : null}
                   </div>
+                  <ChannelExtras extras={state.extras} />
                   {channel.id === "seo" && state.clickUrl ? (
                     <div className="mt-2 rounded-lg border border-border/70 bg-background px-2.5 py-2 text-[12px] leading-relaxed text-muted-foreground">
                       <div className="mb-1 font-medium text-foreground">Tracked checkout link</div>
@@ -337,7 +314,7 @@ export function DistributePage() {
                         {state.clickUrl}
                       </a>
                       <p className="mt-1">
-                        Open this URL to bump clicks for the SEO title A/B (redirects to Whop).
+                        Share this link. It goes to your Whop checkout and counts clicks for the title test.
                       </p>
                     </div>
                   ) : null}
@@ -381,6 +358,9 @@ export function DistributePage() {
                       {errorMessage ? "Try again" : "Turn on"}
                     </button>
                   )}
+                  <span className="self-center text-[12.5px] text-muted-foreground">
+                    {needsLabel(channel, catalog.services)}
+                  </span>
                 </div>
               )}
             </div>
@@ -388,6 +368,44 @@ export function DistributePage() {
         })}
       </div>
     </>
+  )
+}
+
+function needsLabel(channel: ChannelCatalogItem, services: ServiceCatalogItem[]) {
+  if (!channel.needs.length) return "No account needed"
+  const ids = channel.id === "affiliates" ? ["gumroad", "whop"] : channel.needs
+  return `Needs ${ids.map((id) => services.find((s) => s.id === id)?.name ?? id).join(" or ")}`
+}
+
+function ChannelExtras({ extras }: { extras: ChannelState["extras"] }) {
+  if (!extras) return null
+  return (
+    <div className="mt-2 space-y-2 text-[12px] leading-relaxed text-muted-foreground">
+      {extras.pitch ? (
+        <p className="rounded-lg border border-border/70 bg-background px-2.5 py-2">
+          <b className="mb-1 block text-foreground">Affiliate pitch</b>
+          {extras.pitch}
+        </p>
+      ) : null}
+      {extras.creators?.length ? (
+        <details className="rounded-lg border border-border/70 bg-background px-2.5 py-2">
+          <summary className="cursor-pointer font-medium text-foreground">
+            {extras.creators.length} creators in your niche
+          </summary>
+          <ul className="mt-1.5 space-y-1">
+            {extras.creators.map((creator) => (
+              <li key={creator.url || creator.name}>
+                <a href={creator.url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">
+                  {creator.name}
+                </a>
+                {creator.followers ? ` · ${creator.followers}` : null}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      {extras.suggestedTags?.length ? <p>Buyers search: {extras.suggestedTags.join(", ")}</p> : null}
+    </div>
   )
 }
 

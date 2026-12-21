@@ -306,6 +306,13 @@ export interface ChannelState {
   titleEndsAt?: string | null
   /** When the next weekly approval opens; absent when it is open now. */
   nextApproveAt?: string | null
+  /** The card's three numbers while the channel is on. */
+  nums?: { label: string; value: string }[] | null
+  extras?: {
+    pitch?: string
+    creators?: { name: string; url: string; followers: string }[]
+    suggestedTags?: string[]
+  } | null
 }
 
 export type PromoPlatform = "youtube" | "tiktok"
