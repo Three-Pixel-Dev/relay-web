@@ -12,6 +12,12 @@ import { PricingPage } from "@/features/legal/pages/pricing-page"
 import { PrivacyPage } from "@/features/legal/pages/privacy-page"
 import { RefundPage } from "@/features/legal/pages/refund-page"
 import { TermsPage } from "@/features/legal/pages/terms-page"
+import {
+  ConfirmEmailPage,
+  ProductLandingPage,
+  StorefrontPage,
+  UnsubscribePage,
+} from "@/features/public/pages/public-pages"
 import { appRoutes } from "@/routes/app-routes"
 
 import { NotFoundPage } from "./not-found-page"
@@ -38,6 +44,10 @@ export const router = createBrowserRouter([
       { path: "terms", element: <TermsPage /> },
       { path: "pricing", element: <PricingPage /> },
       { path: "refund", element: <RefundPage /> },
+      { path: "p/:productId", element: <ProductLandingPage /> },
+      { path: "discover", element: <StorefrontPage /> },
+      { path: "email/confirm/:token", element: <ConfirmEmailPage /> },
+      { path: "email/unsubscribe/:token", element: <UnsubscribePage /> },
       {
         element: <RequireAuth />,
         children: [
