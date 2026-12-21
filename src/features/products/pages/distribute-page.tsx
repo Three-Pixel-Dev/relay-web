@@ -135,6 +135,11 @@ export function DistributePage() {
   const anyOn = Object.values(product.distribute ?? {}).some((c) => c?.on)
   const busy =
     turnOn.isPending || turnOff.isPending || approveWeek.isPending
+  // Approval is weekly; a channel without a date is still open for this week.
+  const openAt = Object.values(product.distribute ?? {})
+    .filter((c) => c?.on)
+    .map((c) => (c.nextApproveAt ? Date.parse(c.nextApproveAt) : 0))
+  const nextApproval = openAt.length && openAt.every(Boolean) ? new Date(Math.min(...openAt)) : null
   const pendingChannel =
     turnOn.isPending && turnOn.variables
       ? turnOn.variables.channel
@@ -188,7 +193,7 @@ export function DistributePage() {
   function handleWeek() {
     approveWeek.mutate(id, {
       onSuccess: () =>
-        showToast("This week's batch approved. Nothing posts until workers run."),
+        showToast("This week's batch approved."),
       onError: (error) => showToast(apiError(error).message),
     })
   }
@@ -207,12 +212,17 @@ export function DistributePage() {
             week's batch, watch clicks and leads come back from the connected accounts.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {nextApproval ? (
+            <span className="text-[12.5px] text-muted-foreground">
+              Next approval {nextApproval.toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+            </span>
+          ) : null}
           {anyOn ? (
             <button
               type="button"
               className={protoBtn()}
-              disabled={busy}
+              disabled={busy || Boolean(nextApproval)}
               onClick={handleWeek}
             >
               {approveWeek.isPending ? <Spin /> : <Check className="size-4" />}

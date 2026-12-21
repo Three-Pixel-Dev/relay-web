@@ -304,6 +304,8 @@ export interface ChannelState {
   titleSwitchAt?: string | null
   /** When the title test ends. */
   titleEndsAt?: string | null
+  /** When the next weekly approval opens; absent when it is open now. */
+  nextApproveAt?: string | null
 }
 
 export type PromoPlatform = "youtube" | "tiktok"
