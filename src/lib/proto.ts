@@ -54,6 +54,6 @@ export const kvClass =
   "flex items-center justify-between gap-3 border-b border-dashed border-border py-2 text-[13px] last:border-b-0"
 
 export const actionBarClass =
-  "z-[4] flex shrink-0 flex-wrap items-center gap-2.5 border-t border-border bg-background py-3.5"
+  "z-[4] flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-background py-3 max-md:gap-1.5 sm:gap-2.5 sm:py-3.5"
 
 export const linkClass = "border-0 bg-transparent p-0 text-[13px] font-bold text-primary"

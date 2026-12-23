@@ -38,12 +38,14 @@ export function ProductsPage() {
 
   return (
     <>
-      <div className="mb-[18px] flex flex-wrap items-center justify-between gap-3.5">
-        <div>
-          <h1 className="text-[32px]">My products</h1>
-          <p className="text-muted-foreground">Everything you’ve built, where it sells, what it earns.</p>
+      <div className="mb-[18px] flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[32px] max-md:text-[26px]">My products</h1>
+          <p className="text-muted-foreground max-md:text-[13px]">
+            Everything you’ve built, where it sells, what it earns.
+          </p>
         </div>
-        <Link to={ROUTES.start} className={protoBtn()}>
+        <Link to={ROUTES.start} className={cn(protoBtn(), "max-md:w-full")}>
           Build a new one
         </Link>
       </div>
@@ -58,10 +60,10 @@ export function ProductsPage() {
                 : ROUTES.product(product.id)
             return (
               <div
-                className="grid grid-cols-[90px_1fr_auto_auto] items-center gap-[18px] rounded-lg border border-border bg-card p-3.5 max-md:grid-cols-[70px_1fr]"
+                className="flex gap-3 rounded-lg border border-border bg-card p-3 md:grid md:grid-cols-[112px_minmax(0,1fr)_auto_auto] md:items-center md:gap-[18px] md:p-3.5"
                 key={product.id}
               >
-                <div className="relative isolate aspect-3/4 overflow-hidden rounded-[10px] bg-secondary">
+                <div className="relative isolate aspect-3/4 w-[112px] shrink-0 overflow-hidden rounded-[10px] bg-secondary">
                   {product.brand && palette ? (
                     <CoverArt
                       palette={palette}
@@ -73,71 +75,82 @@ export function ProductsPage() {
                     <PosterLite />
                   )}
                 </div>
-                <div>
-                  <h3 className="text-base">{title}</h3>
-                  <div className="mt-0.5 text-[13px] text-muted-foreground">
-                    {stageLabel(product)}
-                    {product.words ? ` · ${pluralize(product.words, "word")}` : ""}
-                    {product.metrics.sales
-                      ? ` · ${pluralize(product.metrics.sales, "sale")} · ${saleMoneyLabel(product.metrics.revenue, product.metrics.netRevenue, product.metrics.sales)}`
-                      : ""}
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 md:contents">
+                  <div className="min-w-0">
+                    <h3 className="text-base leading-tight wrap-break-word">{title}</h3>
+                    <div className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
+                      {stageLabel(product)}
+                      {product.words ? ` · ${pluralize(product.words, "word")}` : ""}
+                      {product.metrics.sales
+                        ? ` · ${pluralize(product.metrics.sales, "sale")} · ${saleMoneyLabel(product.metrics.revenue, product.metrics.netRevenue, product.metrics.sales)}`
+                        : ""}
+                    </div>
                   </div>
-                </div>
-                <div className="text-right font-bold max-md:col-span-2">
-                  {money(product.spend)}
-                  <small className="block text-xs font-medium text-muted-foreground">
-                    AI · {formatDate(product.updated)}
-                  </small>
-                </div>
-                <div className="flex flex-wrap items-center gap-2.5 max-md:col-span-2">
-                  <button
-                    type="button"
-                    className={protoBtn({
-                      variant: product.stage === "build" ? "sun" : "soft",
-                    })}
-                    onClick={() => navigate(href)}
-                  >
-                    {product.stage === "build"
-                      ? "Continue"
-                      : product.stage === "paused"
-                        ? "Resume"
-                        : "Open"}
-                  </button>
-                  <button
-                    type="button"
-                    className={protoBtn({ variant: "danger" })}
-                    aria-label="Delete"
-                    onClick={() =>
-                      openModal({
-                        title: "Delete this product?",
-                        body: (
-                          <p className="text-muted-foreground">
-                            Removed from this browser. Listings already created in your connected
-                            accounts stay there.
-                          </p>
-                        ),
-                        actions: (
-                          <>
-                            <button type="button" className={protoBtn({ variant: "ghost" })} onClick={closeModal}>
-                              Keep it
-                            </button>
-                            <button
-                              type="button"
-                              className={protoBtn()}
-                              onClick={() => {
-                                remove.mutate(product.id)
-                                closeModal()
-                              }}
-                            >
-                              Delete
-                            </button>
-                          </>
-                        ),
-                      })
-                    }
-                  >
-                    <XIcon className="size-4" />
-                  </button>
+                  <div className="flex items-end justify-between gap-2 md:contents">
+                    <div className="flex flex-wrap items-center gap-1.5 md:order-last">
+                      <button
+                        type="button"
+                        className={cn(
+                          protoBtn({
+                            variant: product.stage === "build" ? "sun" : "soft",
+                          }),
+                          "max-md:px-3.5 max-md:py-2 max-md:text-[13px]"
+                        )}
+                        onClick={() => navigate(href)}
+                      >
+                        {product.stage === "build"
+                          ? "Continue"
+                          : product.stage === "paused"
+                            ? "Resume"
+                            : "Open"}
+                      </button>
+                      <button
+                        type="button"
+                        className={cn(protoBtn({ variant: "danger" }), "max-md:px-2.5 max-md:py-2")}
+                        aria-label="Delete"
+                        onClick={() =>
+                          openModal({
+                            title: "Delete this product?",
+                            body: (
+                              <p className="text-muted-foreground">
+                                Removed from this browser. Listings already created in your connected
+                                accounts stay there.
+                              </p>
+                            ),
+                            actions: (
+                              <>
+                                <button
+                                  type="button"
+                                  className={protoBtn({ variant: "ghost" })}
+                                  onClick={closeModal}
+                                >
+                                  Keep it
+                                </button>
+                                <button
+                                  type="button"
+                                  className={protoBtn()}
+                                  onClick={() => {
+                                    remove.mutate(product.id)
+                                    closeModal()
+                                  }}
+                                >
+                                  Delete
+                                </button>
+                              </>
+                            ),
+                          })
+                        }
+                      >
+                        <XIcon className="size-4" />
+                      </button>
+                    </div>
+                    <div className="shrink-0 text-right font-bold">
+                      {money(product.spend)}
+                      <small className="block text-xs font-medium text-muted-foreground">
+                        AI · {formatDate(product.updated)}
+                      </small>
+                    </div>
+                  </div>
                 </div>
               </div>
             )

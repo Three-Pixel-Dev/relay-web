@@ -59,41 +59,51 @@ export function Topbar() {
   })()
 
   const planLabel = workspace?.sub === "yearly" ? "Yearly" : "6 months"
+  const planChipFull = workspace?.sub
+    ? `RelayGuy ${planLabel} · ${connected} connected`
+    : "Choose a plan"
+  const planChipShort = workspace?.sub
+    ? planLabel === "Yearly"
+      ? "Yearly"
+      : "6 mo"
+    : "Plan"
 
   return (
-    <header className="sticky top-0 z-10 flex items-center justify-between gap-3.5 border-b border-border bg-[color:var(--glass)] px-8 py-4 backdrop-blur-md max-md:px-4 max-md:py-3">
+    <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-border bg-[color:var(--glass)] px-8 py-4 backdrop-blur-md max-md:gap-1.5 max-md:px-3 max-md:py-2.5">
       <Link
         to={ROUTES.start}
-        className="hidden items-center max-md:flex"
+        className="hidden min-w-0 items-center max-md:flex"
         aria-label="RelayGuy"
       >
-        <BrandLogo size={34} nameClassName="text-lg" />
+        <BrandLogo
+          size={34}
+          className="gap-1.5 [--rg-mark:28px]"
+          nameClassName="truncate text-[15px] max-[380px]:hidden"
+        />
       </Link>
-      <div className="text-sm font-medium text-muted-foreground max-md:hidden">{crumbs}</div>
-      <div className="flex min-w-0 items-center gap-2.5">
-        <ThemeToggle />
+      <div className="min-w-0 text-sm font-medium text-muted-foreground max-md:hidden">{crumbs}</div>
+      <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2.5">
+        <ThemeToggle className="size-8 max-md:size-8 sm:size-9" />
         <Link
           to={ROUTES.connections}
-          className={cn(
-            "flex items-center gap-2 rounded-full border border-border bg-card py-2 pr-3 pl-2.5 text-[13px] font-semibold max-md:max-w-[30vw] max-md:overflow-hidden max-md:text-ellipsis max-md:whitespace-nowrap",
-          )}
+          title={planChipFull}
+          className="flex min-w-0 items-center gap-1.5 rounded-full border border-border bg-card py-1.5 pr-2.5 pl-2 text-[12px] font-semibold sm:gap-2 sm:py-2 sm:pr-3 sm:pl-2.5 sm:text-[13px]"
         >
           <i
             className={cn(
-              "size-2 rounded-full not-italic",
+              "size-2 shrink-0 rounded-full not-italic",
               workspace?.sub ? "bg-success" : "bg-destructive"
             )}
           />
-          {workspace?.sub
-            ? `RelayGuy ${planLabel} · ${connected} connected`
-            : "Choose a plan"}
+          <span className="md:hidden">{planChipShort}</span>
+          <span className="hidden md:inline">{planChipFull}</span>
         </Link>
-        <Link to={ROUTES.profile} title={user?.email} aria-label="Profile">
+        <Link to={ROUTES.profile} title={user?.email} aria-label="Profile" className="shrink-0">
           <UserAvatar
             name={user?.name}
             email={user?.email}
             avatarUrl={user?.avatarUrl}
-            size={36}
+            size={32}
           />
         </Link>
         <button

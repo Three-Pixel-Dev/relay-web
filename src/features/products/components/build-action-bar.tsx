@@ -29,7 +29,8 @@ interface BuildActionBarProps {
   catalog: RelayCatalog
 }
 
-const hintClass = "mr-auto text-[13px] text-muted-foreground"
+const hintClass =
+  "w-full min-w-0 text-[13px] leading-snug text-pretty text-muted-foreground sm:mr-auto sm:w-auto sm:flex-1"
 const modalActionsClass = "mt-[22px] flex flex-wrap justify-end gap-2.5"
 
 export function BuildActionBar({ product, catalog }: BuildActionBarProps) {

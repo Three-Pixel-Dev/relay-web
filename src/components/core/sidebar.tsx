@@ -1,5 +1,5 @@
 import { BookOpen, Plug, Sparkles, Users } from "lucide-react"
-import { NavLink } from "react-router"
+import { NavLink, useLocation } from "react-router"
 
 import { BrandLogo, RelayGuyMark } from "@/components/common/relayguy-mark"
 import { ROUTES } from "@/constants/routes"
@@ -9,6 +9,8 @@ import { useWorkspaceQuery } from "@/shared/queries/workspace.query"
 import { cn } from "@/lib/utils"
 
 export function Sidebar() {
+  const { pathname } = useLocation()
+  const hideMobileNav = pathname === ROUTES.start
   const { data: workspace } = useWorkspaceQuery()
   const { data: products = [] } = useProductsQuery()
   const { data: partnersOverview } = usePartnersOverviewQuery()
@@ -28,7 +30,12 @@ export function Sidebar() {
   ]
 
   return (
-    <aside className="sticky top-0 flex h-full w-[232px] shrink-0 flex-col gap-1.5 border-r border-border bg-background px-4 py-5 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:z-20 max-md:h-auto max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-r-0 max-md:border-t max-md:p-2">
+    <aside
+      className={cn(
+        "sticky top-0 flex h-full w-[232px] shrink-0 flex-col gap-1.5 border-r border-border bg-background px-4 py-5 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:z-20 max-md:h-auto max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-r-0 max-md:border-t max-md:p-2",
+        hideMobileNav && "max-md:hidden"
+      )}
+    >
       <NavLink
         to={ROUTES.start}
         className="mb-2 flex items-center px-2.5 py-1.5 max-md:hidden"

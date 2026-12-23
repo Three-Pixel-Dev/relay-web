@@ -78,13 +78,17 @@ export function LandingPage() {
   }
 
   return (
-    <div ref={scrollRef} className="h-full overflow-y-auto bg-background text-foreground">
+    <div ref={scrollRef} className="h-full overflow-x-clip overflow-y-auto bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-[color:var(--glass)] backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-5 py-3 max-[900px]:px-4">
-          <Link to={ROUTES.landing} aria-label="RelayGuy">
-            <BrandLogo size={42} />
+        <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-5 sm:py-3">
+          <Link to={ROUTES.landing} aria-label="RelayGuy" className="min-w-0">
+            <BrandLogo
+              size={42}
+              className="gap-1.5 sm:gap-2.5 [--rg-mark:32px] sm:[--rg-mark:42px]"
+              nameClassName="truncate text-[16px] sm:text-[21px]"
+            />
           </Link>
-          <nav className="flex gap-1 max-[900px]:hidden" aria-label="Landing">
+          <nav className="hidden gap-1 min-[900px]:flex" aria-label="Landing">
             <NavScrollButton label="How it works" target="lp-how" />
             <Link
               to={ROUTES.pricing}
@@ -94,16 +98,20 @@ export function LandingPage() {
             </Link>
             <NavScrollButton label="Questions" target="lp-faq" />
           </nav>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <ThemeToggle className="size-8 sm:size-9" />
             <Link
               to={ROUTES.login}
-              className={cn(protoBtn({ variant: "ghost" }), "max-[900px]:hidden")}
+              className={cn(protoBtn({ variant: "ghost" }), "hidden min-[900px]:inline-flex")}
             >
               Sign in
             </Link>
-            <Link to={ROUTES.login} className={protoBtn()}>
-              Start building
+            <Link
+              to={ROUTES.login}
+              className={cn(protoBtn(), "px-3 py-2 text-[13px] sm:px-[18px] sm:py-[11px] sm:text-sm")}
+            >
+              <span className="min-[400px]:hidden">Start</span>
+              <span className="hidden min-[400px]:inline">Start building</span>
             </Link>
           </div>
         </div>
@@ -188,7 +196,7 @@ export function LandingPage() {
                 times.
               </p>
             </RevealItem>
-            <RevealGroup root={scrollRef} variants={staggerFast} className="mt-[22px] grid grid-cols-3 gap-4">
+            <RevealGroup root={scrollRef} variants={staggerFast} className="mt-[22px] grid grid-cols-1 gap-4 sm:grid-cols-3">
               <RevealItem>
                 <Stat value="7" label="steps, each waits for you" />
               </RevealItem>
@@ -227,7 +235,7 @@ export function LandingPage() {
                 as="ol"
                 root={scrollRef}
                 variants={staggerFast}
-                className="m-0 grid list-none grid-cols-4 gap-2.5 p-0 max-[900px]:grid-cols-2"
+                className="m-0 grid list-none grid-cols-1 gap-2.5 p-0 min-[520px]:grid-cols-2 min-[1100px]:grid-cols-4"
               >
                 {BUILD_STEPS.map(([title, desc], index) => (
                   <RevealItem

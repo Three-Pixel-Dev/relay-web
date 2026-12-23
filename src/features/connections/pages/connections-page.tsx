@@ -132,11 +132,11 @@ export function ConnectionsPage() {
 
   return (
     <>
-      <h1 className="mb-1.5 text-[32px]">Connections</h1>
-      <p className="mb-[22px] text-muted-foreground">
+      <h1 className="mb-1.5 text-[32px] max-md:text-[26px]">Connections</h1>
+      <p className="mb-[22px] text-muted-foreground max-md:mb-4 max-md:text-[13px]">
         RelayGuy works through your accounts. Connect once; every product uses them.
       </p>
-      <div className={cn(cardClass, "mb-[22px]")}>
+      <div className={cn(cardClass, "mb-[22px] max-md:p-4")}>
         <div className="flex flex-wrap items-center justify-between gap-3.5">
           <div>
             <h3>RelayGuy plan</h3>
@@ -174,9 +174,9 @@ export function ConnectionsPage() {
           }
         />
       ))}
-      <p className={cn(noteClass, "mt-[18px]")}>
-        <ShieldIcon className="size-4 shrink-0" />
-        <span>
+      <p className={cn(noteClass, "mt-[18px] max-md:items-start")}>
+        <ShieldIcon className="mt-0.5 size-4 shrink-0" />
+        <span className="min-w-0 wrap-break-word">
           Keys and OAuth tokens are stored for your account. Every action is logged on the product
           thread. Marketplace fees belong to the connected providers.
         </span>
@@ -203,48 +203,61 @@ function ServiceGroup({ title, services, connected, onConnect, onRemove }: Servi
           const on = link?.status === "connected"
           return (
             <div
-              className="grid grid-cols-[44px_1fr_auto] items-center gap-3.5 rounded-lg border border-border bg-card p-4"
+              className="flex min-w-0 gap-3 overflow-hidden rounded-lg border border-border bg-card p-3.5 md:p-4"
               key={service.id}
             >
               <ServiceMark service={service} size={44} />
-              <div>
-                <b className="block text-[15px]">
-                  {service.name}
-                  {service.main ? (
-                    <span className={cn(protoChip({ variant: "sun" }), "ml-1.5")}>
-                      Main store
-                    </span>
-                  ) : null}
-                </b>
-                <small className="mt-0.5 block text-[12.5px] text-muted-foreground">{service.does}</small>
-                <small className="mt-0.5 block text-[12.5px] text-muted-foreground">{service.price}</small>
-              </div>
-              <div className="flex items-center gap-2.5">
-                {service.comingSoon ? (
-                  <span className={protoChip()}>Coming soon</span>
-                ) : on ? (
-                  <>
-                    <span className={protoChip({ variant: "mint" })}>
-                      <ChipDot />
-                      {link.label}
-                    </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                <div className="min-w-0">
+                  <b className="flex flex-wrap items-center gap-1.5 text-[15px] leading-tight">
+                    <span>{service.name}</span>
+                    {service.main ? (
+                      <span className={protoChip({ variant: "sun" })}>Main store</span>
+                    ) : null}
+                  </b>
+                  <small className="mt-0.5 block text-[12.5px] leading-snug wrap-break-word text-muted-foreground">
+                    {service.does}
+                  </small>
+                  <small className="mt-0.5 block text-[12.5px] leading-snug text-muted-foreground">
+                    {service.price}
+                  </small>
+                </div>
+                <div className="flex min-w-0 items-center gap-2">
+                  {service.comingSoon ? (
+                    <span className={protoChip()}>Coming soon</span>
+                  ) : on ? (
+                    <>
+                      <span
+                        className={cn(
+                          protoChip({ variant: "mint" }),
+                          "min-w-0 flex-1 overflow-hidden"
+                        )}
+                        title={link.label}
+                      >
+                        <ChipDot />
+                        <span className="min-w-0 truncate">{link.label}</span>
+                      </span>
+                      <button
+                        type="button"
+                        className={cn(
+                          protoBtn({ variant: "ghost" }),
+                          "shrink-0 max-md:px-3.5 max-md:py-2"
+                        )}
+                        onClick={() => onRemove(service.id, service.name)}
+                      >
+                        Remove
+                      </button>
+                    </>
+                  ) : (
                     <button
                       type="button"
-                      className={protoBtn({ variant: "ghost" })}
-                      onClick={() => onRemove(service.id, service.name)}
+                      className={cn(protoBtn({ variant: "soft" }), "shrink-0 max-md:px-3.5 max-md:py-2")}
+                      onClick={() => onConnect(service)}
                     >
-                      Remove
+                      {service.kind === "oauth" ? "Connect" : "Add key"}
                     </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    className={protoBtn({ variant: "soft" })}
-                    onClick={() => onConnect(service)}
-                  >
-                    {service.kind === "oauth" ? "Connect" : "Add key"}
-                  </button>
-                )}
+                  )}
+                </div>
               </div>
             </div>
           )

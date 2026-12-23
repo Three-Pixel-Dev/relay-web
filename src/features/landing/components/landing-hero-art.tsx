@@ -13,7 +13,7 @@ const STICKS: {
   delay: number
 }[] = [
   {
-    className: "top-[8%] -left-[5%] max-[900px]:left-0",
+    className: "top-[6%] left-[3%] sm:-left-[5%] sm:top-[8%]",
     label: "Step 5 of 7",
     title: "Manuscript",
     detail: "11 sections · 11,868 words",
@@ -22,7 +22,7 @@ const STICKS: {
     delay: 0.1,
   },
   {
-    className: "top-[46%] -right-[6%] max-[900px]:right-0",
+    className: "top-[42%] right-[3%] sm:-right-[6%] sm:top-[46%]",
     label: "Live on Whop",
     title: "$17 checkout",
     detail: "Files sent after payment",
@@ -31,7 +31,7 @@ const STICKS: {
     delay: 0.55,
   },
   {
-    className: "bottom-[6%] left-[4%] max-[900px]:left-0",
+    className: "bottom-[4%] left-[3%] right-[8%] sm:right-auto sm:left-[4%] sm:bottom-[6%]",
     label: "AI spend so far",
     title: "$0.27 in AI (text build)",
     detail: "YouTube/audio costs more",
@@ -45,7 +45,7 @@ export function LandingHeroArt() {
   const reduceMotion = useReducedMotion()
 
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[440px] max-[900px]:max-w-[320px]">
+    <div className="relative mx-auto aspect-square w-full max-w-[min(100%,440px)] min-[901px]:max-w-[440px]">
       {/* Mascot frame — sticks stay outside so hover scale can't composite against white */}
       <motion.div
         className="absolute inset-0 overflow-hidden rounded-[22px] border border-border bg-white"
@@ -124,7 +124,7 @@ function StatusStick({
       }
     >
       <motion.div
-        className="grid cursor-default gap-px rounded-xl border border-border bg-background px-3.5 py-2.5 shadow-[0_8px_24px_color-mix(in_oklab,var(--primary)_8%,transparent)] dark:shadow-[0_8px_24px_rgb(0_0_0_/0.55)]"
+        className="grid w-full max-w-[min(100%,240px)] cursor-default gap-px rounded-xl border border-border bg-background px-2.5 py-2 shadow-[0_8px_24px_color-mix(in_oklab,var(--primary)_8%,transparent)] dark:shadow-[0_8px_24px_rgb(0_0_0_/0.55)] sm:max-w-none sm:px-3.5 sm:py-2.5"
         style={{ transformOrigin: "center center" }}
         whileHover={
           reduceMotion
@@ -137,9 +137,15 @@ function StatusStick({
         }
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
       >
-        <small className="text-[11.5px] font-semibold text-muted-foreground">{label}</small>
-        <b className="text-[17px] font-extrabold tracking-[-0.02em]">{title}</b>
-        {detail ? <span className="text-xs text-muted-foreground">{detail}</span> : null}
+        <small className="text-[10.5px] font-semibold text-muted-foreground sm:text-[11.5px]">
+          {label}
+        </small>
+        <b className="text-[14px] font-extrabold tracking-[-0.02em] text-pretty sm:text-[17px]">
+          {title}
+        </b>
+        {detail ? (
+          <span className="text-[11px] text-muted-foreground sm:text-xs">{detail}</span>
+        ) : null}
       </motion.div>
     </motion.div>
   )

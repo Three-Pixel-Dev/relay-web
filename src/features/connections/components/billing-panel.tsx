@@ -50,7 +50,7 @@ export function BillingPanel() {
               {sub.cancelAtPeriodEnd ? " · cancels at period end" : ""}
             </p>
           ) : null}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 max-md:[&_button]:px-3.5 max-md:[&_button]:py-2">
             {!sub.cancelAtPeriodEnd ? (
               <button
                 type="button"

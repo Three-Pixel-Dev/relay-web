@@ -60,7 +60,7 @@ export function StageBar({ product }: StageBarProps) {
   ]
 
   return (
-    <div className="mb-4 flex gap-1.5 max-md:flex-wrap">
+    <div className="mb-4 grid grid-cols-2 gap-1.5 md:flex">
       {items.map((item) => {
         const isOn = pathname === item.to
         // Match look-spec: only Build turns mint when finished; other stages stay neutral.
@@ -71,15 +71,17 @@ export function StageBar({ product }: StageBarProps) {
             key={item.to}
             to={item.to}
             className={cn(
-              "flex-1 rounded-lg border border-border bg-card px-3 py-2.5 text-[13px] font-semibold text-muted-foreground max-md:min-w-[45%] hover:text-foreground",
+              "min-w-0 flex-1 rounded-lg border border-border bg-card px-2.5 py-2 text-[13px] font-semibold text-muted-foreground hover:text-foreground md:px-3 md:py-2.5",
               isOn && "border-foreground bg-foreground text-background hover:text-background",
               isOn && "[&_small]:text-background [&_small]:opacity-80",
               isDoneBuild && "text-success"
             )}
             style={item.locked ? { opacity: 0.45, pointerEvents: "none" } : undefined}
           >
-            {item.label}
-            <small className="mt-0.5 block text-[11.5px] font-medium opacity-80">{item.sub}</small>
+            <span className="block truncate">{item.label}</span>
+            <small className="mt-0.5 block truncate text-[11.5px] font-medium opacity-80">
+              {item.sub}
+            </small>
           </Link>
         )
       })}

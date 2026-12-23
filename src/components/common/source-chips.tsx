@@ -29,14 +29,14 @@ export function SourceChips({ sources, onRemove }: SourceChipsProps) {
 
         return (
           <span
-            className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-border-strong bg-muted py-1.5 pr-2.5 pl-1.5 text-[12.5px]"
+            className="flex w-full min-w-0 max-w-full items-start gap-2 rounded-xl border border-border-strong bg-muted py-1.5 pr-2.5 pl-1.5 text-[12.5px] sm:w-auto sm:items-center sm:rounded-full"
             key={source.id}
             title={tooltip}
           >
-            <b className="shrink-0 rounded-full bg-lilac/15 px-1.5 py-0.5 text-[10.5px] font-bold text-lilac">
+            <b className="mt-0.5 shrink-0 rounded-full bg-lilac/15 px-1.5 py-0.5 text-[10.5px] font-bold text-lilac sm:mt-0">
               {sourceChipLabel(source.kind, source.name)}
             </b>
-            <span className="min-w-0 truncate">
+            <span className="min-w-0 flex-1 wrap-break-word [overflow-wrap:anywhere]">
               {source.name}
               {statusNote}
             </span>

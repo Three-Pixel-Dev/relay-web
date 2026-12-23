@@ -286,7 +286,7 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
         <button
           type="button"
           className={cn(
-            "relative cursor-pointer rounded-[22px] border-[1.5px] border-border bg-card p-[22px] text-left transition-colors hover:border-border-strong",
+            "relative cursor-pointer rounded-[22px] border-[1.5px] border-border bg-card p-[22px] text-left transition-colors hover:border-border-strong max-md:p-4",
             selected === "six_months" && "border-primary",
           )}
           disabled={busy}
@@ -306,17 +306,17 @@ export function PlansPicker({ selected = null, onPicked }: PlansPickerProps) {
         <button
           type="button"
           className={cn(
-            "relative cursor-pointer rounded-[22px] border-[1.5px] border-border bg-card p-[22px] text-left transition-colors hover:border-border-strong",
+            "relative cursor-pointer rounded-[22px] border-[1.5px] border-border bg-card p-[22px] text-left transition-colors hover:border-border-strong max-md:p-4",
             selected === "yearly" && "border-primary",
           )}
           disabled={busy}
           onClick={() => pick("yearly")}
         >
-          <span className={cn(protoChip({ variant: "mint" }), "absolute top-4 right-4")}>
+          <span className={cn(protoChip({ variant: "mint" }), "absolute top-3 right-3 max-md:top-3 max-md:right-3")}>
             <ChipDot />
             Best value
           </span>
-          <h3>Yearly</h3>
+          <h3 className="pr-24">Yearly</h3>
           <div className="my-2 text-[26px] font-extrabold tracking-tight">
             ${yearlyPrice}{" "}
             <small className="text-[13px] font-medium tracking-normal text-muted-foreground">

@@ -86,7 +86,7 @@ export function CoverArt({ palette, variant, title, imageUrl }: CoverArtProps) {
       <AuthGraphic
         imageUrl={imageUrl}
         alt={title}
-        className="block aspect-3/4 w-full object-cover"
+        className="block size-full object-cover"
         fallback={svgFallback}
         showSkeleton
       />
