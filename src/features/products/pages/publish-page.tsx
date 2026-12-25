@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
-import { ArrowRight, ExternalLink, RefreshCw, Save } from "lucide-react"
-import { Link, useParams } from "react-router"
+import { ArrowRight, ExternalLink, Paperclip, RefreshCw, Save } from "lucide-react"
+import { Link, useNavigate, useParams } from "react-router"
 
 import { CoverArt, PosterLite, renderTemplateCoverPng } from "@/components/common/cover-art"
 import { Spin } from "@/components/common/spin"
@@ -9,10 +9,13 @@ import { ROUTES } from "@/constants/routes"
 import { BuyerAccessLinkCard } from "@/features/products/components/buyer-access-link-card"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
+import { useOwnershipConfirm } from "@/features/products/hooks/use-ownership-confirm"
+import { openSourceDialog } from "@/features/start/components/source-dialog"
 import { resolveBrandPalette } from "@/lib/brand-palette"
 import { cardClass, fieldClass, labelClass, noteClass, protoBtn, protoChip } from "@/lib/proto"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
 import {
+  useCreateProductMutation,
   useListingDraftMutation,
   useProductQuery,
   useSaveWhopDraftMutation,
@@ -51,6 +54,11 @@ export function PublishPage() {
   const publish = useWhopPublishMutation()
   const saveDraft = useSaveWhopDraftMutation()
   const aiSuggest = useListingDraftMutation()
+  const addSources = useCreateProductMutation()
+  const openModal = useUiStore((state) => state.openModal)
+  const closeModal = useUiStore((state) => state.closeModal)
+  const navigate = useNavigate()
+  const confirmOwnership = useOwnershipConfirm()
   const showToast = useUiStore((state) => state.showToast)
 
   const [price, setPrice] = useState("")
@@ -65,6 +73,7 @@ export function PublishPage() {
   const [isRenderingCover, setIsRenderingCover] = useState(false)
 
   const hydratedProductRef = useRef<string | null>(null)
+  const creatingRef = useRef(false)
   const editVersionRef = useRef(0)
   const aiRequestSeqRef = useRef(0)
   const saveRequestSeqRef = useRef(0)
@@ -217,6 +226,92 @@ export function PublishPage() {
         },
       }
     )
+  }
+
+  const isThin = product.words > 0 && product.words < 3000
+  const showThinActions = isThin && !whopDraft?.incompleteSetup
+  const currentProduct = product
+
+  function handleAddSources() {
+    if (addSources.isPending || creatingRef.current) return
+    openSourceDialog({
+      sources: currentProduct.sources,
+      onDone: (sources) => {
+        const added = sources.filter((s) => !currentProduct.sources.some((p) => p.id === s.id))
+        if (!added.length) return
+        const keptIds = currentProduct.sources
+          .filter((p) => sources.some((s) => s.id === p.id))
+          .map((p) => p.id)
+        confirmOwnership(added, currentProduct.forElse, () => {
+          openModal({
+            title: "Build a fuller product?",
+            body: (
+              <>
+                <p className="text-muted-foreground">
+                  RelayGuy will start a new product from the current sources plus the {added.length}{" "}
+                  new {added.length === 1 ? "one" : "ones"}. &ldquo;{productName(currentProduct)}&rdquo;
+                  stays as it is.
+                </p>
+                <p className="mt-2 text-muted-foreground">
+                  The new build uses your AI credit.{" "}
+                  {currentProduct.mode === "fast"
+                    ? "RelayGuy runs to the first draft, then asks you to approve."
+                    : "You approve each step as it goes."}
+                </p>
+                {hasUnsavedEdits ? (
+                  <p className="mt-2 text-muted-foreground">
+                    You have unsaved listing changes on this product — they will be lost unless you save
+                    the draft first.
+                  </p>
+                ) : null}
+              </>
+            ),
+            actions: (
+              <>
+                <button type="button" className={protoBtn({ variant: "ghost" })} onClick={closeModal}>
+                  Not now
+                </button>
+                <button
+                  type="button"
+                  className={protoBtn()}
+                  disabled={addSources.isPending || creatingRef.current}
+                  onClick={() => {
+                    if (addSources.isPending || creatingRef.current) return
+                    creatingRef.current = true
+                    closeModal()
+                    addSources.mutate(
+                      {
+                        name: "",
+                        input: currentProduct.input,
+                        mode: currentProduct.mode,
+                        forElse: currentProduct.forElse,
+                        client: currentProduct.client,
+                        sources: added,
+                        copySourcesFromProductId: currentProduct.id,
+                        copySourceIds: keptIds,
+                      },
+                      {
+                        onSuccess: (newProduct) => {
+                          creatingRef.current = false
+                          showToast("New build started. Your finished product is kept.")
+                          navigate(ROUTES.build(newProduct.id))
+                        },
+                        onError: (error) => {
+                          creatingRef.current = false
+                          showToast(apiError(error).message)
+                        },
+                      }
+                    )
+                  }}
+                >
+                  {addSources.isPending ? <Spin /> : null} Start new build
+                </button>
+              </>
+            ),
+          })
+        })
+      },
+    })
   }
 
   async function handlePublish() {
@@ -612,12 +707,11 @@ export function PublishPage() {
       {saveError ? (
         <p className="mt-3 text-xs text-destructive">Could not save draft: {saveError}</p>
       ) : null}
-      {product.words > 0 && product.words < 3000 ? (
+      {isThin ? (
         <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-[13px] leading-relaxed text-amber-900">
           <b>Thin product warning:</b> this product is only {product.words.toLocaleString()} words.
-          Buyers on Whop expect substantially more depth — most refund complaints come from thin
-          listings. You can still publish, but consider returning to the Manuscript step to add or
-          expand sections first.
+          Adding sources starts a new, fuller product and keeps this one — or publish anyway if it&apos;s
+          ready as is.
         </div>
       ) : null}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -636,15 +730,38 @@ export function PublishPage() {
             {saveDraft.isPending ? <Spin /> : <Save className="size-3.5" />}
             {saveDraft.isPending ? "Saving…" : hasUnsavedEdits ? "Save draft" : "Draft saved"}
           </button>
-          <button
-            type="button"
-            className={protoBtn()}
-            disabled={!canPublish || publish.isPending}
-            onClick={handlePublish}
-          >
-            {publish.isPending || isRenderingCover ? <Spin /> : null}{" "}
-            {whopDraft?.incompleteSetup ? "Retry publish" : "Approve & Publish to Whop"}
-          </button>
+          {showThinActions ? (
+            <>
+              <button
+                type="button"
+                className={protoBtn({ variant: "soft" })}
+                disabled={!canPublish || publish.isPending}
+                onClick={handlePublish}
+              >
+                {publish.isPending || isRenderingCover ? <Spin /> : null}{" "}
+                {whopDraft?.incompleteSetup ? "Retry publish" : "Publish anyway"}
+              </button>
+              <button
+                type="button"
+                className={protoBtn()}
+                disabled={addSources.isPending}
+                onClick={handleAddSources}
+              >
+                {addSources.isPending ? <Spin /> : <Paperclip className="size-3.5" />}
+                {addSources.isPending ? "Starting new build…" : "Add sources"}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className={protoBtn()}
+              disabled={!canPublish || publish.isPending}
+              onClick={handlePublish}
+            >
+              {publish.isPending || isRenderingCover ? <Spin /> : null}{" "}
+              {whopDraft?.incompleteSetup ? "Retry publish" : "Approve & Publish to Whop"}
+            </button>
+          )}
         </div>
       </div>
     </div>

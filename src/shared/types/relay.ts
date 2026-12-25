@@ -512,6 +512,8 @@ export interface CreateProductInput {
   partnerId?: string | null
   sources?: SourceItem[]
   pendingFilesCount?: number
+  copySourcesFromProductId?: string
+  copySourceIds?: string[]
 }
 
 export interface ScoutResult extends Omit<

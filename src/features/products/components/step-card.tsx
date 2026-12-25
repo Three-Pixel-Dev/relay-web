@@ -1054,7 +1054,6 @@ function TypeCard({
 }: TypeCardProps) {
   const hasSuggestion = Boolean(suggestion && suggestion.price)
   const displayPrice = hasSuggestion ? suggestion!.price : "—"
-  const displayPages = actualPagesLabel || (hasSuggestion ? suggestion!.pages || "—" : "—")
   const sourceCaption = hasSuggestion
     ? suggestion!.source?.toLowerCase().includes("etsy")
       ? "Based on live Etsy listings"
@@ -1109,8 +1108,7 @@ function TypeCard({
         ) : null}
       </div>
       <div className="mt-3 border-t border-border pt-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-dim">
-          <span>{displayPages}</span>
+        <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-dim">
           <b
             className={hasSuggestion ? "text-foreground" : "font-normal text-dim"}
             title={suggestion?.rationale ?? undefined}
