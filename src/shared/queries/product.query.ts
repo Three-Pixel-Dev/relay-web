@@ -17,6 +17,7 @@ import {
   generateListingDraft,
   generatePromotePins,
   getProduct,
+  getPromotePins,
   getWhopDraft,
   listProducts,
   patchProductPocket,
@@ -504,8 +505,21 @@ export function usePromoteRetryPostMutation() {
   )
 }
 
+export function usePromotePinsQuery(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...productKeys.detail(id), "promote-pins"] as const,
+    queryFn: () => getPromotePins(id),
+    enabled: Boolean(id) && enabled,
+  })
+}
+
 export function usePromoteGeneratePinsMutation() {
-  return useProductMutation((id: string) => generatePromotePins(id))
+  return useProductMutation((input: string | { id: string; regenerate?: boolean }) => {
+    if (typeof input === "string") {
+      return generatePromotePins(input)
+    }
+    return generatePromotePins(input.id, input.regenerate)
+  })
 }
 
 export function useCancelProductMutation() {

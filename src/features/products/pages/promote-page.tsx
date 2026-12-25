@@ -8,6 +8,7 @@ import { Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
+import { PinGallery } from "@/features/products/components/pin-gallery"
 import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
 import { resolveBrandPalette } from "@/lib/brand-palette"
 import {
@@ -242,6 +243,7 @@ export function PromotePage() {
   const generatePins = usePromoteGeneratePinsMutation()
   const showToast = useUiStore((state) => state.showToast)
   const openModal = useUiStore((state) => state.openModal)
+  const closeModal = useUiStore((state) => state.closeModal)
   const [retryingAssetId, setRetryingAssetId] = useState<string | null>(null)
 
   const promoteStatus = product?.promote?.status
@@ -370,10 +372,64 @@ export function PromotePage() {
     })
   }
 
+  function openPinGallery(initialIndex?: number | null) {
+    openModal({
+      title: "Pin graphics",
+      wide: true,
+      body: (
+        <PinGallery
+          productId={id}
+          initialPins={pins.samples}
+          initialIndex={initialIndex ?? null}
+        />
+      ),
+    })
+  }
+
   function onGeneratePins() {
     generatePins.mutate(id, {
       onSuccess: () => showToast("Generating Pinterest pin graphics from your product pages…"),
       onError: (error) => showToast(apiError(error).message),
+    })
+  }
+
+  function onRegeneratePins() {
+    openModal({
+      title: "Make new pin graphics?",
+      body: (
+        <p className="text-muted-foreground">
+          This replaces the {pins.ready} current graphics. Pins already posted on Pinterest stay as
+          they are.
+        </p>
+      ),
+      actions: (
+        <>
+          <button
+            type="button"
+            className={protoBtn({ variant: "ghost" })}
+            onClick={closeModal}
+          >
+            Keep current
+          </button>
+          <button
+            type="button"
+            className={protoBtn({ variant: "soft" })}
+            onClick={() => {
+              closeModal()
+              generatePins.mutate(
+                { id, regenerate: true },
+                {
+                  onSuccess: () =>
+                    showToast("Making new Pinterest pin graphics from your product pages…"),
+                  onError: (error) => showToast(apiError(error).message),
+                }
+              )
+            }}
+          >
+            Make new pin graphics
+          </button>
+        </>
+      ),
     })
   }
 
@@ -652,31 +708,36 @@ export function PromotePage() {
         <div className={cardClass}>
           <div className="flex items-center justify-between gap-2">
             <h3>Pin graphics</h3>
-            <span className={protoChip({ variant: pins.ready > 0 ? "mint" : "sun" })}>
-              {pins.ready > 0
-                ? `${pins.ready} ready`
-                : pins.status === "running"
-                  ? "Generating"
+            <span className={protoChip({ variant: pins.ready > 0 && pins.status !== "running" ? "mint" : "sun" })}>
+              {pins.status === "running"
+                ? "Generating"
+                : pins.ready > 0
+                  ? `${pins.ready} ready`
                   : pinterestOn
                     ? "Pending"
                     : "Off"}
             </span>
           </div>
           <p className="mt-1.5 text-[13px] text-muted-foreground">
-            {pins.ready > 0
-              ? `${pins.ready} vertical 2:3 pin graphics generated from your product pages.`
+            {pins.status === "running" && pins.ready > 0
+              ? "Making new pin graphics from your pages, covers and steps, in your brand colours. The current ones stay in use until the new ones are ready."
               : pins.status === "running"
                 ? "Generating 40 Pinterest pin graphics from your product pages…"
-                : pinterestOn
-                  ? "Pinterest is on in Distribute. Generate 40 pin graphics from your product pages."
-                  : "40 pins, generated automatically when you turn Pinterest on in Distribute."}
+                : pins.ready > 0
+                  ? `${pins.ready} vertical pins made from your pages, covers and steps, in your brand colours.`
+                  : pinterestOn
+                    ? "Pinterest is on in Distribute. Generate 40 pin graphics from your product pages."
+                    : "40 pins, generated automatically when you turn Pinterest on in Distribute."}
           </p>
           {pins.samples.length > 0 ? (
             <div className="mt-3 grid grid-cols-3 gap-2">
-              {pins.samples.slice(0, 6).map((pin) => (
-                <div
+              {pins.samples.slice(0, 6).map((pin, index) => (
+                <button
                   key={pin.id}
-                  className="overflow-hidden rounded-lg border border-border bg-muted"
+                  type="button"
+                  onClick={() => openPinGallery(index)}
+                  aria-label={`View ${pin.title} large`}
+                  className="overflow-hidden rounded-lg border border-border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   style={{ aspectRatio: "2 / 3" }}
                   title={pin.title}
                 >
@@ -686,9 +747,18 @@ export function PromotePage() {
                     className="h-full w-full object-cover"
                     showSkeleton
                   />
-                </div>
+                </button>
               ))}
             </div>
+          ) : null}
+          {pins.ready > 0 ? (
+            <button
+              type="button"
+              className={cn(protoBtn({ variant: "soft" }), "mt-3")}
+              onClick={() => openPinGallery()}
+            >
+              View all {pins.ready}
+            </button>
           ) : null}
           {!pinterestOn ? (
             <Link to={ROUTES.distribute(product.id)} className={cn(protoBtn({ variant: "soft" }), "mt-3")}>
@@ -703,6 +773,16 @@ export function PromotePage() {
             >
               {generatePins.isPending ? <Spin /> : null}
               Generate pin graphics
+            </button>
+          ) : pinterestOn && pins.ready > 0 && pins.status !== "running" ? (
+            <button
+              type="button"
+              className={cn(protoBtn({ variant: "soft" }), "mt-3")}
+              disabled={busy}
+              onClick={onRegeneratePins}
+            >
+              {generatePins.isPending ? <Spin /> : null}
+              Make new pin graphics
             </button>
           ) : null}
         </div>

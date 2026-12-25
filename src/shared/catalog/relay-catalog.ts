@@ -313,7 +313,7 @@ export const CHANNELS: ChannelCatalogItem[] = [
     id: "pinterest",
     name: "Pinterest",
     needs: ["pinterest"],
-    desc: "40 pins from your pages and mockups, keyworded, two a day for 60 days across 4 boards.",
+    desc: "40 vertical pins made from your pages, covers and steps, in your brand colours, keyworded, two a day for 60 days across 4 boards.",
     did: "Pinned 14 of 40. Best pin: “The 3-zone distance rule” (1,900 impressions).",
     nums: [
       ["Impressions", "12.4k"],

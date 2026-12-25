@@ -5,6 +5,7 @@ import type {
   Product,
   ProductSelectionResponse,
   PromoPlatform,
+  PromoPin,
   SourceItem,
   WhopAccessLinkSyncResponse,
   WhopDraftResponse,
@@ -300,8 +301,17 @@ export async function retryPromoPost(id: string, assetId: string) {
   return data
 }
 
-export async function generatePromotePins(id: string) {
-  const { data } = await apiClient.post<Product>(`/products/${id}/promote/pins/generate`)
+export async function generatePromotePins(id: string, regenerate?: boolean) {
+  const { data } = await apiClient.post<Product>(
+    `/products/${id}/promote/pins/generate`,
+    undefined,
+    { params: regenerate ? { regenerate: true } : undefined }
+  )
+  return data
+}
+
+export async function getPromotePins(id: string) {
+  const { data } = await apiClient.get<PromoPin[]>(`/products/${id}/promote/pins`)
   return data
 }
 
