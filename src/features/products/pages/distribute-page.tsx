@@ -27,7 +27,6 @@ import type {
   ConnectionState,
   Product,
   ServiceCatalogItem,
-  TitleInterest,
 } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
 import { productName, saleMoneyLabel } from "@/util/format"
@@ -82,20 +81,6 @@ export function DistributePage() {
   const { id = "" } = useParams()
   const queryClient = useQueryClient()
   const { data: product, isLoading } = useProductQuery(id)
-  const seo = product?.distribute?.seo
-  const waitingForTrends = Boolean(
-    seo?.on &&
-      (seo.titleAInterest?.status === "PENDING" || seo.titleBInterest?.status === "PENDING")
-  )
-
-  useEffect(() => {
-    if (!id || !waitingForTrends) return
-    const timer = window.setInterval(() => {
-      void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })
-    }, 4000)
-    return () => window.clearInterval(timer)
-  }, [id, waitingForTrends, queryClient])
-
   const { data: catalog } = useCatalogQuery()
   const { data: workspace } = useWorkspaceQuery()
   const turnOn = useDistributeChannelOnMutation()
@@ -448,7 +433,6 @@ function SeoTitleClocks({
         label="Title A"
         title={state.titleA}
         left={formatLeft(aLeft)}
-        interest={state.titleAInterest}
         live={phase === "A"}
         done={phase !== "A"}
       />
@@ -456,7 +440,6 @@ function SeoTitleClocks({
         label="Title B"
         title={state.titleB}
         left={formatLeft(bLeft)}
-        interest={state.titleBInterest}
         live={phase === "B"}
         done={phase === "DONE"}
       />
@@ -468,14 +451,12 @@ function TitleClock({
   label,
   title,
   left,
-  interest,
   live,
   done,
 }: {
   label: string
   title?: string | null
   left: string
-  interest?: TitleInterest | null
   live: boolean
   done: boolean
 }) {
@@ -492,28 +473,7 @@ function TitleClock({
         {left !== "00:00:00" ? (
           <b className="block font-mono text-[13px] font-semibold tabular-nums tracking-tight">{left}</b>
         ) : null}
-        {interest ? <SearchInterestMetric interest={interest} /> : null}
       </div>
-    </div>
-  )
-}
-
-function SearchInterestMetric({ interest }: { interest: TitleInterest }) {
-  const pending = interest.status === "PENDING"
-  const unavailable = interest.status === "UNAVAILABLE"
-
-  return (
-    <div>
-      <b className="block text-base font-extrabold tracking-tight">
-        {pending ? <Spin /> : unavailable ? "—" : (interest.score ?? 0).toLocaleString()}
-      </b>
-      <span className="block text-[11.5px] text-muted-foreground">
-        {pending
-          ? "Checking Google Trends"
-          : unavailable
-            ? "Trends unavailable"
-            : ["Search interest", interest.direction].filter(Boolean).join(" · ")}
-      </span>
     </div>
   )
 }
