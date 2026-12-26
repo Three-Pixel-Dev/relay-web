@@ -12,13 +12,13 @@ import { ChipDot, Spin } from "@/components/common/spin"
 import { PlansPicker } from "@/components/common/plans-picker"
 import { ROUTES } from "@/constants/routes"
 import { openConnectModal } from "@/features/connections/components/connect-modal"
+import { OwnListForm } from "@/features/partners/components/own-list-form"
 import { cardClass, fieldClass, labelClass, noteClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import { useMeQuery } from "@/shared/queries/auth.query"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
 import {
   useAddFromScoutMutation,
-  useAddOwnListMutation,
   useBuildForPartnerMutation,
   usePartnersOverviewQuery,
   useRemovePartnerMutation,
@@ -237,7 +237,7 @@ export function PartnersPage() {
   function openOwnList() {
     openModal({
       title: "Add your own list",
-      body: <OwnListModalBody onAdded={() => closeModal()} />,
+      body: <OwnListForm partners={partners} onDone={closeModal} />,
     })
   }
 
@@ -865,68 +865,5 @@ function StepHeader({ n, title, desc }: StepHeaderProps) {
         <p className="text-[13px] text-muted-foreground">{desc}</p>
       </div>
     </header>
-  )
-}
-
-interface OwnListModalBodyProps {
-  onAdded: () => void
-}
-
-function OwnListModalBody({ onAdded }: OwnListModalBodyProps) {
-  const [text, setText] = useState("")
-  const addOwnList = useAddOwnListMutation()
-  const showToast = useUiStore((s) => s.showToast)
-  const closeModal = useUiStore((s) => s.closeModal)
-
-  async function onFile(file: File | null) {
-    if (!file) return
-    const content = await file.text()
-    setText((prev) => (prev ? `${prev}\n${content}` : content))
-  }
-
-  return (
-    <>
-      <p className="mb-3 text-[13px] text-muted-foreground">
-        Creators or contacts you already know. One per line: name, email, and optionally their
-        YouTube or Instagram link.
-      </p>
-      <textarea
-        id="own"
-        className={cn(fieldClass, "min-h-[150px]")}
-        placeholder={"Sara Lim, sara@example.com, instagram.com/saracooks\nBen Ode, ben@example.com"}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-      />
-      <div className="mt-2.5">
-        <label className={labelClass}>Or upload a CSV</label>
-        <input
-          type="file"
-          accept=".csv,.txt"
-          onChange={(e) => void onFile(e.target.files?.[0] ?? null)}
-        />
-      </div>
-      <div className="mt-[22px] flex flex-wrap justify-end gap-2.5">
-        <button type="button" className={protoBtn({ variant: "ghost" })} onClick={closeModal}>
-          Cancel
-        </button>
-        <button
-          type="button"
-          className={protoBtn()}
-          disabled={addOwnList.isPending || !text.trim()}
-          onClick={() =>
-            addOwnList.mutate(text, {
-              onSuccess: (partners) => {
-                const before = partners.length
-                showToast(before ? "Added from your list." : "No valid emails found.")
-                onAdded()
-              },
-              onError: (err) => showToast(apiError(err).message),
-            })
-          }
-        >
-          {addOwnList.isPending ? <Spin /> : null} Add to my list
-        </button>
-      </div>
-    </>
   )
 }
