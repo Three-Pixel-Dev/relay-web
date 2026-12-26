@@ -10,9 +10,19 @@ export interface PublicProductPage {
   sampleUrl: string | null
 }
 
+export interface StorefrontItem {
+  productId: number
+  title: string
+  author: string
+  /** Counted link: open it as a plain address so the click is recorded. */
+  link: string
+  coverUrl?: string | null
+  preview?: string
+}
+
 export interface Storefront {
   week: string
-  items: { productId: number; title: string; author: string; link: string }[]
+  items: StorefrontItem[]
 }
 
 const BASE = "/public/distribute"

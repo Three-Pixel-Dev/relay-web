@@ -15,9 +15,9 @@ import { TermsPage } from "@/features/legal/pages/terms-page"
 import {
   ConfirmEmailPage,
   ProductLandingPage,
-  StorefrontPage,
   UnsubscribePage,
 } from "@/features/public/pages/public-pages"
+import { StorefrontPage } from "@/features/public/pages/storefront-page"
 import { appRoutes } from "@/routes/app-routes"
 
 import { NotFoundPage } from "./not-found-page"

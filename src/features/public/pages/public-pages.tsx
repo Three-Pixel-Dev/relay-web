@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { Link, useParams, useSearchParams } from "react-router"
 
@@ -6,14 +6,13 @@ import { BrandLogo } from "@/components/common/relayguy-mark"
 import { Spin } from "@/components/common/spin"
 import { ThemeToggle } from "@/components/common/theme-toggle"
 import { ROUTES } from "@/constants/routes"
+import { EmailForm } from "@/features/public/components/email-form"
 import { cardClass, protoBtn } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import {
   confirmEmail,
   getPublicProduct,
-  getStorefront,
   signupForSample,
-  subscribeWeekly,
   unsubscribeEmail,
 } from "@/shared/services/public.service"
 import { apiError } from "@/util/api-error"
@@ -37,56 +36,6 @@ function Message({ text }: { text: string }) {
     <Shell>
       <p className={cn(cardClass, "rounded-2xl p-5 text-[14px]")}>{text}</p>
     </Shell>
-  )
-}
-
-function EmailForm({
-  button,
-  agree,
-  submit,
-}: {
-  button: string
-  agree: string
-  submit: (email: string) => Promise<void>
-}) {
-  const [email, setEmail] = useState("")
-  const [consent, setConsent] = useState(false)
-  const send = useMutation({ mutationFn: submit })
-
-  if (send.isSuccess) {
-    return <p className="text-[14px]">Check your email and confirm your address.</p>
-  }
-
-  function onSubmit(event: FormEvent) {
-    event.preventDefault()
-    send.mutate(email)
-  }
-
-  return (
-    <form onSubmit={onSubmit} className="space-y-2.5">
-      <input
-        type="email"
-        required
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="you@example.com"
-        aria-label="Email address"
-        className="w-full rounded-lg border border-border bg-muted px-3 py-2.5 text-[14px]"
-      />
-      <label className="flex gap-2 text-[12.5px] text-muted-foreground">
-        <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-        {agree}
-      </label>
-      {send.isError ? (
-        <p role="alert" className="text-[12.5px] text-destructive">
-          {apiError(send.error).message}
-        </p>
-      ) : null}
-      <button type="submit" className={protoBtn()} disabled={send.isPending}>
-        {send.isPending ? <Spin /> : null}
-        {button}
-      </button>
-    </form>
   )
 }
 
@@ -131,41 +80,6 @@ export function ProductLandingPage() {
           />
         </section>
       ) : null}
-    </Shell>
-  )
-}
-
-export function StorefrontPage() {
-  const { data, isLoading } = useQuery({ queryKey: ["storefront"], queryFn: getStorefront })
-
-  return (
-    <Shell>
-      <h1 className="text-[30px]">New products</h1>
-      <p className="mt-1 text-[13px] text-muted-foreground">Featured on RelayGuy this week</p>
-      <div className="mt-4 space-y-2.5">
-        {isLoading ? <p className="text-[14px]">Loading…</p> : null}
-        {data && !data.items.length ? (
-          <p className="text-[14px] text-muted-foreground">Nothing is featured yet this week.</p>
-        ) : null}
-        {data?.items.map((item) => (
-          <a
-            key={item.productId}
-            href={item.link}
-            className={cn(cardClass, "block rounded-2xl p-4 hover:border-foreground")}
-          >
-            <b className="block text-[15px]">{item.title}</b>
-            <span className="text-[12.5px] text-muted-foreground">by {item.author}</span>
-          </a>
-        ))}
-      </div>
-      <section className={cn(cardClass, "mt-6 rounded-2xl p-5")}>
-        <h2 className="mb-3 text-[18px]">Get the weekly email</h2>
-        <EmailForm
-          button="Subscribe"
-          agree="Email me RelayGuy's weekly new products. I can unsubscribe at any time."
-          submit={subscribeWeekly}
-        />
-      </section>
     </Shell>
   )
 }
