@@ -336,6 +336,14 @@ export interface ChannelWeekPlan {
   spendUsd: number
 }
 
+/** A pin posted to Pinterest for this product, newest first. */
+export interface PostedPin {
+  id: string
+  title: string
+  url: string
+  postedAt: string | null
+}
+
 export type PromoPlatform = "youtube" | "tiktok"
 
 export type PromoPostStatus =

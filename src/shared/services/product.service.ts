@@ -7,6 +7,7 @@ import type {
   ListingDraftResponse,
   Product,
   ProductSelectionResponse,
+  PostedPin,
   PromoPlatform,
   PromoPin,
   SourceItem,
@@ -249,6 +250,11 @@ export async function turnOffDistributeChannel(id: string, channel: string) {
 
 export async function getDistributeWeekPlan(id: string) {
   const { data } = await apiClient.get<ChannelWeekPlan[]>(`/products/${id}/distribute/week`)
+  return data
+}
+
+export async function getPostedPins(id: string) {
+  const { data } = await apiClient.get<PostedPin[]>(`/products/${id}/distribute/pins`)
   return data
 }
 

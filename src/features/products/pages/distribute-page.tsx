@@ -9,6 +9,7 @@ import { ROUTES } from "@/constants/routes"
 import { ApproveWeekDialog } from "@/features/products/components/approve-week-dialog"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
+import { PostedPins } from "@/features/products/components/posted-pins"
 import { openSeoTurnOnDialog, type SeoCustomTitles } from "@/features/products/components/seo-turn-on-dialog"
 import { cardClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
@@ -301,6 +302,9 @@ export function DistributePage() {
                       </span>
                     ) : null}
                   </div>
+                  {channel.id === "pinterest" ? (
+                    <PostedPins productId={id} channelOn={isOn} />
+                  ) : null}
                   <ChannelExtras extras={state.extras} />
                   {channel.id === "seo" && state.clickUrl ? (
                     <div className="mt-2 rounded-lg border border-border/70 bg-background px-2.5 py-2 text-[12px] leading-relaxed text-muted-foreground">
@@ -331,37 +335,42 @@ export function DistributePage() {
                   </div>
                 </>
               ) : (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {gate.kind === "comingSoon" ? (
-                    <button type="button" className={protoBtn({ variant: "soft" })} disabled>
-                      {gate.name} coming soon
-                    </button>
-                  ) : gate.kind === "connect" ? (
-                    <Link
-                      to={ROUTES.connections}
-                      className={protoBtn({ variant: "soft" })}
-                    >
-                      Connect {gate.name} first
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      className={protoBtn()}
-                      disabled={busy}
-                      onClick={() =>
-                        channel.id === "seo"
-                          ? openSeoTurnOnDialog((titles) => handleOn(channel.id, titles))
-                          : handleOn(channel.id)
-                      }
-                    >
-                      {channelBusy && turnOn.isPending ? <Spin /> : null}
-                      {errorMessage ? "Try again" : "Turn on"}
-                    </button>
-                  )}
-                  <span className="self-center text-[12.5px] text-muted-foreground">
-                    {needsLabel(channel, catalog.services)}
-                  </span>
-                </div>
+                <>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {gate.kind === "comingSoon" ? (
+                      <button type="button" className={protoBtn({ variant: "soft" })} disabled>
+                        {gate.name} coming soon
+                      </button>
+                    ) : gate.kind === "connect" ? (
+                      <Link
+                        to={ROUTES.connections}
+                        className={protoBtn({ variant: "soft" })}
+                      >
+                        Connect {gate.name} first
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        className={protoBtn()}
+                        disabled={busy}
+                        onClick={() =>
+                          channel.id === "seo"
+                            ? openSeoTurnOnDialog((titles) => handleOn(channel.id, titles))
+                            : handleOn(channel.id)
+                        }
+                      >
+                        {channelBusy && turnOn.isPending ? <Spin /> : null}
+                        {errorMessage ? "Try again" : "Turn on"}
+                      </button>
+                    )}
+                    <span className="self-center text-[12.5px] text-muted-foreground">
+                      {needsLabel(channel, catalog.services)}
+                    </span>
+                  </div>
+                  {channel.id === "pinterest" ? (
+                    <PostedPins productId={id} channelOn={isOn} />
+                  ) : null}
+                </>
               )}
             </div>
           )

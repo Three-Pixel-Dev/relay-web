@@ -18,6 +18,7 @@ import {
   generatePromotePins,
   getDistributeWeekPlan,
   getFastEstimate,
+  getPostedPins,
   getProduct,
   getPromotePins,
   getWhopDraft,
@@ -65,6 +66,7 @@ export const productKeys = {
   lists: () => [...productKeys.all, "list"] as const,
   detail: (id: string) => [...productKeys.all, "detail", id] as const,
   weekPlan: (id: string) => [...productKeys.all, "week-plan", id] as const,
+  postedPins: (id: string) => [...productKeys.all, "posted-pins", id] as const,
 }
 
 // Last time each product's `updated` value / current step status was first
@@ -519,6 +521,16 @@ export function useDistributeWeekPlanQuery(id: string) {
     queryKey: productKeys.weekPlan(id),
     queryFn: () => getDistributeWeekPlan(id),
     gcTime: 0,
+  })
+}
+
+export function usePostedPinsQuery(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: productKeys.postedPins(id),
+    queryFn: () => getPostedPins(id),
+    enabled: Boolean(id) && enabled,
+    // The endpoint may not exist on older servers; stay quiet instead of retrying.
+    retry: false,
   })
 }
 
