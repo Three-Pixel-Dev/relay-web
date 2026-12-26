@@ -28,6 +28,17 @@ export function greetingFirstName(creator: CreatorLike | undefined): string {
   return first
 }
 
+/** What happens next for a creator who got an email and has not replied. */
+export function followUpNote(partner: Partner): string {
+  if (!partner.nextFollowUpAt) {
+    return partner.step > 1 ? "No more follow-ups" : "No follow-up planned"
+  }
+  const hours = (new Date(partner.nextFollowUpAt).getTime() - Date.now()) / 3_600_000
+  if (hours <= 0) return "Next follow-up is due now"
+  if (hours <= 24) return "Next follow-up within a day"
+  return `Next follow-up in ${Math.ceil(hours / 24)} days`
+}
+
 export function fillMessage(
   template: string,
   creator: Partner | ScoutResult | undefined,
@@ -40,9 +51,9 @@ export function fillMessage(
   let text = template
   if (first === "there") {
     text = text
+      .replaceAll("Hi {{first_name}}", "Hi there")
       .replaceAll("{{first_name}}, ", "")
       .replaceAll(", {{first_name}}.", ".")
-      .replaceAll("Hi {{first_name}}", "Hi there")
       .replaceAll("{{first_name}}", "there")
   } else {
     text = text.replaceAll("{{first_name}}", first)

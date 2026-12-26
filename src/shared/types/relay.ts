@@ -471,6 +471,8 @@ export interface Partner {
   split?: number
   from: "scout" | "own"
   sentAt?: string
+  /** When the next follow-up email goes out; missing when none is planned. */
+  nextFollowUpAt?: string | null
 }
 
 export interface OutreachTemplate {

@@ -10,6 +10,8 @@ export interface PartnersOverview {
   partners: Partner[]
   outreach: OutreachTemplate
   mailConfigured: boolean
+  /** False when replies cannot be read, so no follow-ups are sent. */
+  followUpsOn?: boolean
   mailFrom: string
 }
 

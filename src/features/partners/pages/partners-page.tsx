@@ -32,7 +32,7 @@ import { useWorkspaceQuery } from "@/shared/queries/workspace.query"
 import { useUiStore } from "@/shared/stores/ui.store"
 import type { OutreachTemplate, Partner, PartnerStatus, ScoutResult } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
-import { fillMessage, greetingFirstName } from "@/util/outreach"
+import { fillMessage, followUpNote, greetingFirstName } from "@/util/outreach"
 
 const STATUS_META: Record<PartnerStatus, { label: string; variant: "sun" | "outline" | "mint" | "lilac" | "default" }> = {
   queued: { label: "Ready to send", variant: "sun" },
@@ -99,6 +99,7 @@ export function PartnersPage() {
   const partners = overview?.partners ?? []
   const outreach = draft ?? overview?.outreach
   const mailConfigured = overview?.mailConfigured ?? false
+  const followUpsOn = overview?.followUpsOn ?? true
 
   const queued = partners.filter((p) => p.status === "queued")
   const contacted = partners.filter((p) => p.status !== "queued").length
@@ -248,8 +249,10 @@ export function PartnersPage() {
       body: (
         <>
           <p className="mb-3 text-[13px] text-muted-foreground">
-            From your mailbox SMTP, one at a time. Two follow-ups on day 3 and day 7 unless they
-            reply.
+            From your mailbox, one at a time.{" "}
+            {followUpsOn
+              ? "Two follow-ups on day 3 and day 7 unless they reply."
+              : "To send the two follow-ups as well, connect Gmail first: they need to see replies."}
           </p>
           <div className="rounded-md border border-border bg-muted p-3.5">
             <small className="text-muted-foreground">
@@ -734,7 +737,7 @@ export function PartnersPage() {
                       </small>
                     ) : c.status === "sent" ? (
                       <small className="mt-1 block text-[12px] text-muted-foreground">
-                        Next follow-up in {c.step === 1 ? 3 : 4} days
+                        {followUpNote(c)}
                       </small>
                     ) : null}
                   </div>
