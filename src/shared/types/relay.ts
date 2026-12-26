@@ -313,6 +313,22 @@ export interface ChannelState {
   } | null
 }
 
+/** What approving one channel this week would start. */
+export interface ChannelWeekPlan {
+  channel: string
+  /** When the channel can be approved again; absent when it can be approved now. */
+  nextApproveAt?: string | null
+  /** False when an approval would start nothing new. */
+  newWork: boolean
+  /** The short count, for example "14 pins". */
+  amount: string
+  detail: string
+  pins: number
+  emails: number
+  /** The most this approval can spend at the ad provider. */
+  spendUsd: number
+}
+
 export type PromoPlatform = "youtube" | "tiktok"
 
 export type PromoPostStatus =

@@ -16,6 +16,7 @@ import {
   deleteProduct,
   generateListingDraft,
   generatePromotePins,
+  getDistributeWeekPlan,
   getProduct,
   getPromotePins,
   getWhopDraft,
@@ -60,6 +61,7 @@ export const productKeys = {
   all: ["products"] as const,
   lists: () => [...productKeys.all, "list"] as const,
   detail: (id: string) => [...productKeys.all, "detail", id] as const,
+  weekPlan: (id: string) => [...productKeys.all, "week-plan", id] as const,
 }
 
 export function useProductsQuery() {
@@ -458,8 +460,19 @@ export function useDistributeChannelOffMutation() {
   )
 }
 
+/** Read again each time the popup opens: the counts change with readers and earlier approvals. */
+export function useDistributeWeekPlanQuery(id: string) {
+  return useQuery({
+    queryKey: productKeys.weekPlan(id),
+    queryFn: () => getDistributeWeekPlan(id),
+    gcTime: 0,
+  })
+}
+
 export function useDistributeWeekMutation() {
-  return useProductMutation((id: string) => approveDistributeWeek(id))
+  return useProductMutation(({ id, channels }: { id: string; channels: string[] }) =>
+    approveDistributeWeek(id, channels)
+  )
 }
 
 export function usePromoteStartMutation() {

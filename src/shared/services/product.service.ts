@@ -1,5 +1,6 @@
 import { apiClient } from "@/app/api/client"
 import type {
+  ChannelWeekPlan,
   CreateProductInput,
   ListingDraftResponse,
   Product,
@@ -232,8 +233,13 @@ export async function turnOffDistributeChannel(id: string, channel: string) {
   return data
 }
 
-export async function approveDistributeWeek(id: string) {
-  const { data } = await apiClient.post<Product>(`/products/${id}/distribute/week`)
+export async function getDistributeWeekPlan(id: string) {
+  const { data } = await apiClient.get<ChannelWeekPlan[]>(`/products/${id}/distribute/week`)
+  return data
+}
+
+export async function approveDistributeWeek(id: string, channels: string[]) {
+  const { data } = await apiClient.post<Product>(`/products/${id}/distribute/week`, { channels })
   return data
 }
 

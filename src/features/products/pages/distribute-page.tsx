@@ -6,6 +6,7 @@ import { Link, Navigate, useParams } from "react-router"
 import { ChipDot, Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
+import { ApproveWeekDialog } from "@/features/products/components/approve-week-dialog"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
 import { openSeoTurnOnDialog, type SeoCustomTitles } from "@/features/products/components/seo-turn-on-dialog"
@@ -16,7 +17,6 @@ import {
   productKeys,
   useDistributeChannelOffMutation,
   useDistributeChannelOnMutation,
-  useDistributeWeekMutation,
   useProductQuery,
 } from "@/shared/queries/product.query"
 import { useWorkspaceQuery } from "@/shared/queries/workspace.query"
@@ -89,8 +89,8 @@ export function DistributePage() {
   const { data: workspace } = useWorkspaceQuery()
   const turnOn = useDistributeChannelOnMutation()
   const turnOff = useDistributeChannelOffMutation()
-  const approveWeek = useDistributeWeekMutation()
   const showToast = useUiStore((state) => state.showToast)
+  const openModal = useUiStore((state) => state.openModal)
   const [channelErrors, setChannelErrors] = useState<Record<string, string>>({})
 
   if (isLoading || !catalog) return <ProductPageSkeleton />
@@ -106,8 +106,7 @@ export function DistributePage() {
   const channels = catalog.channels
   const connected = workspace?.services ?? {}
   const anyOn = Object.values(product.distribute ?? {}).some((c) => c?.on)
-  const busy =
-    turnOn.isPending || turnOff.isPending || approveWeek.isPending
+  const busy = turnOn.isPending || turnOff.isPending
   // Approval is weekly; a channel without a date is still open for this week.
   const openAt = Object.values(product.distribute ?? {})
     .filter((c) => c?.on)
@@ -163,11 +162,10 @@ export function DistributePage() {
     )
   }
 
-  function handleWeek() {
-    approveWeek.mutate(id, {
-      onSuccess: () =>
-        showToast("This week's batch approved. Pins, emails and the title test are scheduled."),
-      onError: (error) => showToast(apiError(error).message),
+  function openApproveWeek() {
+    openModal({
+      title: "Approve this week's batch",
+      body: <ApproveWeekDialog productId={id} channels={channels} />,
     })
   }
 
@@ -196,9 +194,9 @@ export function DistributePage() {
               type="button"
               className={protoBtn()}
               disabled={busy || Boolean(nextApproval)}
-              onClick={handleWeek}
+              onClick={openApproveWeek}
             >
-              {approveWeek.isPending ? <Spin /> : <Check className="size-4" />}
+              <Check className="size-4" />
               Approve this week's batch
             </button>
           ) : null}
