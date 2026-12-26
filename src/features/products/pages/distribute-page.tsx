@@ -193,7 +193,7 @@ export function DistributePage() {
             <button
               type="button"
               className={protoBtn()}
-              disabled={busy || Boolean(nextApproval)}
+              disabled={busy}
               onClick={openApproveWeek}
             >
               <Check className="size-4" />

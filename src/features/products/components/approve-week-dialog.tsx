@@ -87,9 +87,11 @@ export function ApproveWeekDialog({ productId, channels }: ApproveWeekDialogProp
       }}
     >
       <p className="text-sm text-pretty text-muted-foreground">
-        Choose the channels RelayGuy works on this week. The rest wait until you approve them.
+        {open.length
+          ? "Choose the channels RelayGuy works on this week. The rest wait until you approve them."
+          : "Every channel that is on is already approved for this week. There is nothing more to do now."}
       </p>
-      <ApproveWeekTotals chosen={chosen} available={open.length} />
+      {open.length ? <ApproveWeekTotals chosen={chosen} available={open.length} /> : null}
       <fieldset className="grid min-w-0 gap-2" disabled={approve.isPending}>
         <legend className="sr-only">Channels to approve</legend>
         {rows.map(({ name, plan }) => (
@@ -114,12 +116,14 @@ export function ApproveWeekDialog({ productId, channels }: ApproveWeekDialogProp
       ) : null}
       <div className="flex flex-wrap justify-end gap-3 max-md:sticky max-md:bottom-0 max-md:bg-card max-md:py-3">
         <button type="button" className={protoBtn({ variant: "ghost" })} onClick={closeModal}>
-          Cancel
+          {open.length ? "Cancel" : "Close"}
         </button>
-        <button type="submit" className={protoBtn()} disabled={!chosen.length || approve.isPending}>
-          {approve.isPending ? <Spin /> : <Check className="size-4" aria-hidden />}
-          {chosen.length ? `Approve ${channelCount(chosen.length)}` : "Choose a channel"}
-        </button>
+        {open.length ? (
+          <button type="submit" className={protoBtn()} disabled={!chosen.length || approve.isPending}>
+            {approve.isPending ? <Spin /> : <Check className="size-4" aria-hidden />}
+            {chosen.length ? `Approve ${channelCount(chosen.length)}` : "Choose a channel"}
+          </button>
+        ) : null}
       </div>
     </form>
   )
