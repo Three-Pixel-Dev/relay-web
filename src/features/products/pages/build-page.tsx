@@ -25,24 +25,26 @@ import {
   useRenameProductMutation,
 } from "@/shared/queries/product.query"
 import { useUiStore } from "@/shared/stores/ui.store"
+import { useHandOverStore } from "@/shared/stores/hand-over.store"
 import { apiError } from "@/util/api-error"
 import type { Product, RelayCatalog } from "@/shared/types/relay"
 import { money, pluralize, productName } from "@/util/format"
 
 export function BuildPage() {
   const { id = "" } = useParams()
-  const { data: product, isLoading } = useProductQuery(id)
+  const { data: product, isLoading } = useProductQuery(id, true)
   const { data: catalog } = useCatalogQuery()
   const addSources = useAddSourcesMutation()
   const renameProduct = useRenameProductMutation()
   const showToast = useUiStore((state) => state.showToast)
   const confirmOwnership = useOwnershipConfirm()
+  const markHandedOver = useHandOverStore((state) => state.mark)
   const [editingName, setEditingName] = useState(false)
   const [nameDraft, setNameDraft] = useState("")
   const isRunning = Boolean(
     product && product.stage === "build" && product.steps[product.cur]?.status === "running"
   )
-  useProductEvents(id, isRunning)
+  useProductEvents(id, isRunning, product?.cur)
 
   if (isLoading || !catalog) return <ProductPageSkeleton />
   if (!product) return <ProductAccessDenied />
@@ -108,6 +110,7 @@ export function BuildPage() {
           if (added.length) {
             confirmOwnership(added, product.forElse, () => {
               followThreadToEnd()
+              markHandedOver(product.id)
               addSources.mutate({ id: product.id, sources: added })
             })
           }

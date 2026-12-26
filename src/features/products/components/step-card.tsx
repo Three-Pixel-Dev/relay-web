@@ -23,6 +23,7 @@ import {
   useUpdateBrandMutation,
 } from "@/shared/queries/product.query"
 import { useUiStore } from "@/shared/stores/ui.store"
+import { useHandOverStore } from "@/shared/stores/hand-over.store"
 import { apiError } from "@/util/api-error"
 import { downloadProductFile } from "@/shared/services/product.service"
 import type {
@@ -132,6 +133,7 @@ function StepBody({
   const reingestSources = useReingestSourcesMutation()
   const showToast = useUiStore((state) => state.showToast)
   const confirmOwnership = useOwnershipConfirm()
+  const markHandedOver = useHandOverStore((state) => state.mark)
 
   if (index === 0) {
     const youtubeSources = product.sources.filter((s) => s.kind === "youtube")
@@ -164,7 +166,10 @@ function StepBody({
             onRemove={
               step.status === "done"
                 ? undefined
-                : (id) => removeSource.mutate({ id: product.id, sourceId: id })
+                : (id) => {
+                    markHandedOver(product.id)
+                    removeSource.mutate({ id: product.id, sourceId: id })
+                  }
             }
           />
         ) : null}
@@ -286,6 +291,7 @@ function StepBody({
                   if (added.length) {
                     confirmOwnership(added, product.forElse, () => {
                       followThreadToEnd()
+                      markHandedOver(product.id)
                       addSources.mutate({ id: product.id, sources: added })
                     })
                   }
@@ -1090,6 +1096,12 @@ function TypeCard({
             <span className={protoChip({ variant: "mint" })}>
               <Check className="size-3" />
               Chosen
+            </span>
+          ) : null}
+          {suggestion?.recommended ? (
+            <span className={protoChip({ variant: "sun" })}>
+              <Sparkles className="size-3" />
+              Best fit
             </span>
           ) : null}
         </div>

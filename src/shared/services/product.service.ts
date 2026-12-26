@@ -2,6 +2,8 @@ import { apiClient } from "@/app/api/client"
 import type {
   ChannelWeekPlan,
   CreateProductInput,
+  FastEstimateResponse,
+  FastReopenStep,
   ListingDraftResponse,
   Product,
   ProductSelectionResponse,
@@ -40,6 +42,18 @@ export async function createProduct(input: CreateProductInput) {
   if (realFiles.length > 0) {
     return await uploadProductSources(data.id, realFiles)
   }
+  return data
+}
+
+export async function getFastEstimate(hasSources: boolean) {
+  const { data } = await apiClient.get<FastEstimateResponse>("/products/fast-estimate", {
+    params: { hasSources },
+  })
+  return data
+}
+
+export async function reopenFast(id: string, step: FastReopenStep) {
+  const { data } = await apiClient.post<Product>(`/products/${id}/fast/reopen`, { step })
   return data
 }
 

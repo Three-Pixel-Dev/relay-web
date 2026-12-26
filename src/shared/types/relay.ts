@@ -52,7 +52,14 @@ export interface TypePriceSuggestion {
   source?: string | null
   sections?: number | null
   scaledDown?: boolean | null
+  recommended?: boolean
 }
+
+export interface FastEstimateResponse {
+  usd: number | null
+}
+
+export type FastReopenStep = "pocket" | "type"
 
 export interface ProductSelectionResponse {
   id: string

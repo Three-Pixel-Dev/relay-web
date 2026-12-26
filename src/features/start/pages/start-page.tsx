@@ -13,13 +13,14 @@ import { StartOrbitMenu } from "@/features/start/components/start-orbit-menu"
 import { fieldClass, labelClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
-import { useCreateProductMutation } from "@/shared/queries/product.query"
+import { useCreateProductMutation, useFastEstimateQuery } from "@/shared/queries/product.query"
 import {
   useMarkOnboardedMutation,
   useWorkspaceQuery,
 } from "@/shared/queries/workspace.query"
 import { useUiStore } from "@/shared/stores/ui.store"
 import { apiError } from "@/util/api-error"
+import { money } from "@/util/format"
 import { isValidSourceLink, linkKind, linkName, sourceChipLabel, uid } from "@/util/source"
 
 import type { BuildMode, SourceItem } from "@/shared/types/relay"
@@ -39,8 +40,18 @@ export function StartPage() {
   const [input, setInput] = useState("")
   const [sources, setSources] = useState<SourceItem[]>([])
   const [showTrend, setShowTrend] = useState(false)
+  const [fastConfirm, setFastConfirm] = useState<{
+    text: string
+    name: string
+    extra?: { name?: string; forElse?: boolean; client?: string; sources?: SourceItem[] }
+  } | null>(null)
+  const fastEstimate = useFastEstimateQuery(
+    fastConfirm ? (fastConfirm.extra?.sources ?? sources).length > 0 : sources.length > 0,
+    mode === "fast"
+  )
   const nameInputRef = useRef<HTMLInputElement>(null)
   const didPromptOnboard = useRef(false)
+  const fastConfirmingRef = useRef(false)
 
   useEffect(() => {
     if (didPromptOnboard.current) return
@@ -68,6 +79,50 @@ export function StartPage() {
     })
   }, [workspace, markOnboarded, openModal, closeModal])
 
+  const fastEstimateUsd = fastEstimate.data?.usd ?? null
+  const fastEstimateText =
+    fastEstimate.isPending || fastEstimate.isFetching
+      ? "Estimating the cost…"
+      : fastEstimateUsd != null
+        ? `About ${money(fastEstimateUsd)} in AI to finish the whole product.`
+        : "Cost estimate is not available right now."
+
+  useEffect(() => {
+    if (!fastConfirm) return
+    openModal({
+      title: "Start in Fast mode?",
+      onClose: () => setFastConfirm(null),
+      body: (
+        <>
+          <p className="text-muted-foreground">
+            RelayGuy reads your sources, picks the best pocket and product type, plans the sections
+            and writes the first one. Then it stops and asks you.
+          </p>
+          <p className="mt-3 text-sm font-semibold text-foreground">{fastEstimateText}</p>
+        </>
+      ),
+      actions: (
+        <>
+          <button
+            type="button"
+            className={protoBtn({ variant: "ghost" })}
+            onClick={() => {
+              closeModal()
+              setFastConfirm(null)
+            }}
+          >
+            Not now
+          </button>
+          <button type="button" className={protoBtn()} onClick={confirmFastStart}>
+            Start
+          </button>
+        </>
+      ),
+    })
+    // Re-open when the pending start or its estimate changes; openModal replaces, never stacks.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fastConfirm, fastEstimateText])
+
   function requireSub() {
     openModal({
       title: "Choose a plan to build a product",
@@ -92,6 +147,23 @@ export function StartPage() {
       showToast("Describe what you know or attach a source to start.")
       return
     }
+    if (mode === "fast") {
+      fastConfirmingRef.current = false
+      setFastConfirm({ text, name: resolvedName, extra })
+      return
+    }
+    confirmOwnership(resolvedSources, extra?.forElse, () =>
+      doCreate(text, resolvedName, resolvedSources, extra)
+    )
+  }
+
+  function confirmFastStart() {
+    if (!fastConfirm || createProduct.isPending || fastConfirmingRef.current) return
+    fastConfirmingRef.current = true
+    const { text, name: resolvedName, extra } = fastConfirm
+    setFastConfirm(null)
+    closeModal()
+    const resolvedSources = extra?.sources ?? sources
     confirmOwnership(resolvedSources, extra?.forElse, () =>
       doCreate(text, resolvedName, resolvedSources, extra)
     )

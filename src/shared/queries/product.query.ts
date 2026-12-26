@@ -17,6 +17,7 @@ import {
   generateListingDraft,
   generatePromotePins,
   getDistributeWeekPlan,
+  getFastEstimate,
   getProduct,
   getPromotePins,
   getWhopDraft,
@@ -31,6 +32,7 @@ import {
   removeProductSource,
   removeSection,
   renameProduct,
+  reopenFast,
   resumeProduct,
   retryFailedPromote,
   retryPromoPost,
@@ -51,6 +53,7 @@ import type { PublishToWhopInput } from "@/shared/services/product.service"
 import { useUiStore } from "@/shared/stores/ui.store"
 import type {
   CreateProductInput,
+  FastReopenStep,
   Product,
   ProductSelectionResponse,
   SourceItem,
@@ -64,6 +67,11 @@ export const productKeys = {
   weekPlan: (id: string) => [...productKeys.all, "week-plan", id] as const,
 }
 
+// Last time each product's `updated` value / current step status was first
+// seen, for the fast-gap poll cutoff (stop polling once the server has handed
+// over to the user).
+const lastProductChange = new Map<string, { updated: string; status: StepStatus; at: number }>()
+
 export function useProductsQuery() {
   return useQuery({
     queryKey: productKeys.lists(),
@@ -71,11 +79,39 @@ export function useProductsQuery() {
   })
 }
 
-export function useProductQuery(id: string | undefined) {
+export function useProductQuery(id: string | undefined, pollFastGaps = false) {
   return useQuery({
     queryKey: productKeys.detail(id ?? ""),
     queryFn: () => getProduct(id!),
     enabled: Boolean(id),
+    // Fast mode: between automatic steps the SSE stream has closed and the
+    // current step sits at review/todo until the server advances it. Poll
+    // briefly so the next "running" step is picked up and SSE resubscribes.
+    // Only the build page opts in; other pages keep the previous behaviour.
+    // Stop once the product has not changed for 60s (handed to the user).
+    refetchInterval: (query) => {
+      if (!pollFastGaps) return false
+      const product = query.state.data as Product | undefined
+      if (!product || product.mode !== "fast" || product.stage !== "build") return false
+      const status = product.steps[product.cur]?.status
+      // Running steps are driven by SSE, but a dropped stream or a
+      // running -> running step change would otherwise leave the page stale.
+      // Poll as a safety net; the 60 s cutoff below is only for review/todo.
+      if (status === "running") {
+        lastProductChange.set(product.id, { updated: product.updated, status, at: Date.now() })
+        return 10000
+      }
+      if (status !== "todo" && status !== "review") return false
+      if (product.cur > 3 && !(product.cur <= 6 && status === "todo")) return false
+      const seen = lastProductChange.get(product.id)
+      if (!seen || seen.updated !== product.updated || seen.status !== status) {
+        lastProductChange.set(product.id, { updated: product.updated, status, at: Date.now() })
+      } else if (Date.now() - seen.at > 60_000) {
+        return false
+      }
+      return 2500
+    },
+    refetchIntervalInBackground: false,
     retry: (failureCount, error) => {
       if (axios.isAxiosError(error)) {
         const status = error.response?.status
@@ -86,7 +122,7 @@ export function useProductQuery(id: string | undefined) {
   })
 }
 
-export function useProductEvents(id: string | undefined, isRunning: boolean) {
+export function useProductEvents(id: string | undefined, isRunning: boolean, stepIndex?: number) {
   const queryClient = useQueryClient()
 
   useEffect(() => {
@@ -120,6 +156,8 @@ export function useProductEvents(id: string | undefined, isRunning: boolean) {
         queryClient.setQueryData<Product[]>(productKeys.lists(), (prev) =>
           prev ? prev.map((item) => (item.id === updatedProduct.id ? updatedProduct : item)) : prev
         )
+        // SSE is only for status "running"; the stream closes after each
+        // step, so refresh the list once the run pauses.
         const stillRunning =
           updatedProduct.stage === "build" &&
           updatedProduct.steps[updatedProduct.cur]?.status === "running"
@@ -136,7 +174,7 @@ export function useProductEvents(id: string | undefined, isRunning: boolean) {
     return () => {
       unsubscribe()
     }
-  }, [id, isRunning, queryClient])
+  }, [id, isRunning, stepIndex, queryClient])
 }
 
 function useProductMutation<TVariables>(
@@ -161,6 +199,21 @@ export function useCreateProductMutation() {
       void queryClient.invalidateQueries({ queryKey: productKeys.lists() })
     },
   })
+}
+
+export function useFastEstimateQuery(hasSources: boolean, enabled: boolean) {
+  return useQuery({
+    queryKey: ["products", "fast-estimate", hasSources] as const,
+    queryFn: () => getFastEstimate(hasSources),
+    enabled,
+    staleTime: 60_000,
+  })
+}
+
+export function useReopenFastMutation() {
+  return useProductMutation(({ id, step }: { id: string; step: FastReopenStep }) =>
+    reopenFast(id, step)
+  )
 }
 
 export function useDeleteProductMutation() {
