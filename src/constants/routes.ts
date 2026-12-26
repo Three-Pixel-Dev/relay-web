@@ -9,6 +9,7 @@ export const ROUTES = {
   terms: "/terms",
   pricing: "/pricing",
   refund: "/refund",
+  discover: "/discover",
   profile: "/profile",
   products: "/products",
   product: (id: string) => `/products/${id}`,

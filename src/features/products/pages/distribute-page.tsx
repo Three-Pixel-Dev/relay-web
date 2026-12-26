@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
-import { Check } from "lucide-react"
+import { Check, ExternalLink } from "lucide-react"
 import { Link, Navigate, useParams } from "react-router"
 
 import { ChipDot, Spin } from "@/components/common/spin"
@@ -243,7 +243,20 @@ export function DistributePage() {
               )}
             >
               <header className="mb-2 flex items-center justify-between gap-2.5">
-                <b className="text-[14.5px] font-semibold text-foreground">{channel.name}</b>
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <b className="text-[14.5px] font-semibold text-foreground">{channel.name}</b>
+                  {channel.id === "relay" ? (
+                    <a
+                      href={ROUTES.discover}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="View storefront (opens in a new tab)"
+                      className="inline-flex items-center gap-1 text-[12px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                    >
+                      View storefront <ExternalLink className="size-3" />
+                    </a>
+                  ) : null}
+                </div>
                 {isOn ? (
                   <span className={protoChip({ variant: "mint" })}>
                     <ChipDot /> On
