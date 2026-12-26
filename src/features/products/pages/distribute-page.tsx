@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { Check } from "lucide-react"
 import { Link, Navigate, useParams } from "react-router"
@@ -22,6 +22,7 @@ import {
 import { useWorkspaceQuery } from "@/shared/queries/workspace.query"
 import { useUiStore } from "@/shared/stores/ui.store"
 import type {
+  ChannelNumber,
   ChannelCatalogItem,
   ChannelState,
   ConnectionState,
@@ -80,6 +81,9 @@ function channelStatusNote(state: ChannelState) {
 export function DistributePage() {
   const { id = "" } = useParams()
   const queryClient = useQueryClient()
+  const refreshProduct = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })
+  }, [id, queryClient])
   const { data: product, isLoading } = useProductQuery(id)
   const { data: catalog } = useCatalogQuery()
   const { data: workspace } = useWorkspaceQuery()
@@ -276,7 +280,7 @@ export function DistributePage() {
                     ))}
                   </div>
                   {channel.id === "seo" && (state.titleA || state.titleB) ? (
-                    <SeoTitleClocks state={state} onPhaseDue={() => void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })} />
+                    <SeoTitleClocks state={state} onRefresh={refreshProduct} />
                   ) : null}
                   <div className="rounded-lg bg-muted px-2.5 py-2 text-[12.5px] text-foreground">
                     {channelStatusNote(state)}
@@ -404,10 +408,10 @@ function formatLeft(ms: number): string {
 
 function SeoTitleClocks({
   state,
-  onPhaseDue,
+  onRefresh,
 }: {
   state: ChannelState
-  onPhaseDue: () => void
+  onRefresh: () => void
 }) {
   const [now, setNow] = useState(() => Date.now())
   const phase = (state.titlePhase || "A").toUpperCase()
@@ -420,12 +424,20 @@ function SeoTitleClocks({
     return () => window.clearInterval(timer)
   }, [])
 
+  const due = now >= (phase === "A" ? switchAt : endsAt)
+  const testing = Boolean(state.titlePhase) && phase !== "DONE"
+
+  // Keeps the live title's numbers moving, and asks more often while a title change is due.
   useEffect(() => {
-    if (phase !== "A" || !Number.isFinite(switchAt) || now < switchAt) return
-    onPhaseDue()
-    const timer = window.setInterval(onPhaseDue, 5000)
+    if (!testing) return
+    const timer = window.setInterval(
+      () => {
+        if (document.visibilityState === "visible") onRefresh()
+      },
+      due ? 5000 : 15000
+    )
     return () => window.clearInterval(timer)
-  }, [phase, switchAt, now >= switchAt, onPhaseDue])
+  }, [testing, due, onRefresh])
 
   return (
     <div className="my-3 space-y-2">
@@ -433,15 +445,19 @@ function SeoTitleClocks({
         label="Title A"
         title={state.titleA}
         left={formatLeft(aLeft)}
+        nums={state.titleANums}
         live={phase === "A"}
         done={phase !== "A"}
+        winner={state.titleWinner === "A"}
       />
       <TitleClock
         label="Title B"
         title={state.titleB}
         left={formatLeft(bLeft)}
+        nums={state.titleBNums}
         live={phase === "B"}
         done={phase === "DONE"}
+        winner={state.titleWinner === "B"}
       />
     </div>
   )
@@ -451,27 +467,41 @@ function TitleClock({
   label,
   title,
   left,
+  nums,
   live,
   done,
+  winner,
 }: {
   label: string
   title?: string | null
   left: string
+  nums?: ChannelNumber[] | null
   live: boolean
   done: boolean
+  winner: boolean
 }) {
   return (
     <div className="flex items-start justify-between gap-3 rounded-lg bg-muted px-2.5 py-2">
       <div className="min-w-0">
         <span className="text-[11.5px] text-muted-foreground">
           {label}
-          {live ? " · live" : done ? " · done" : " · next"}
+          {live ? " · live" : winner ? " · winner" : done ? " · done" : " · next"}
         </span>
         <b className="mt-0.5 block text-[13px] font-semibold leading-snug text-foreground">{title || "—"}</b>
       </div>
       <div className="shrink-0 text-right">
         {left !== "00:00:00" ? (
           <b className="block font-mono text-[13px] font-semibold tabular-nums tracking-tight">{left}</b>
+        ) : null}
+        {nums?.length ? (
+          <div className="flex gap-3">
+            {nums.map((num) => (
+              <div key={num.label}>
+                <b className="block text-base font-extrabold tracking-tight">{num.value}</b>
+                <span className="block text-[11.5px] text-muted-foreground">{num.label}</span>
+              </div>
+            ))}
+          </div>
         ) : null}
       </div>
     </div>

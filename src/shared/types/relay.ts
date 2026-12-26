@@ -272,6 +272,11 @@ export interface PublishState {
   current: string | null
 }
 
+export interface ChannelNumber {
+  label: string
+  value: string
+}
+
 export interface ChannelState {
   on?: boolean
   setting?: boolean
@@ -291,10 +296,16 @@ export interface ChannelState {
   titleSwitchAt?: string | null
   /** When the title test ends. */
   titleEndsAt?: string | null
+  /** A or B once the title test is over. */
+  titleWinner?: string | null
+  /** What title A got while it was live; absent until its half is over. */
+  titleANums?: ChannelNumber[] | null
+  /** What title B got while it was live; absent until its half is over. */
+  titleBNums?: ChannelNumber[] | null
   /** When the next weekly approval opens; absent when it is open now. */
   nextApproveAt?: string | null
-  /** The card's three numbers while the channel is on. */
-  nums?: { label: string; value: string }[] | null
+  /** The card's numbers while the channel is on. */
+  nums?: ChannelNumber[] | null
   extras?: {
     pitch?: string
     creators?: { name: string; url: string; followers: string }[]
