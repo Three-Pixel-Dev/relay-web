@@ -305,7 +305,6 @@ export const CHANNELS: ChannelCatalogItem[] = [
     did: "Title B is winning (+31% views). Switching all listings to it on Sunday.",
     nums: [
       ["Listing views", "412"],
-      ["Favourites", "38"],
       ["Sales", "7"],
     ],
   },
