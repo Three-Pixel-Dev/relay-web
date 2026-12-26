@@ -14,9 +14,9 @@ import { RefundPage } from "@/features/legal/pages/refund-page"
 import { TermsPage } from "@/features/legal/pages/terms-page"
 import {
   ConfirmEmailPage,
-  ProductLandingPage,
   UnsubscribePage,
 } from "@/features/public/pages/public-pages"
+import { ProductPage } from "@/features/public/pages/product-page"
 import { StorefrontPage } from "@/features/public/pages/storefront-page"
 import { appRoutes } from "@/routes/app-routes"
 
@@ -44,7 +44,7 @@ export const router = createBrowserRouter([
       { path: "terms", element: <TermsPage /> },
       { path: "pricing", element: <PricingPage /> },
       { path: "refund", element: <RefundPage /> },
-      { path: "p/:productId", element: <ProductLandingPage /> },
+      { path: "p/:productId", element: <ProductPage /> },
       { path: "discover", element: <StorefrontPage /> },
       { path: "email/confirm/:token", element: <ConfirmEmailPage /> },
       { path: "email/unsubscribe/:token", element: <UnsubscribePage /> },

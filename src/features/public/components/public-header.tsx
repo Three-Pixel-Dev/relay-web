@@ -1,16 +1,16 @@
+import type { ReactNode } from "react"
 import { Link } from "react-router"
 
 import { BrandLogo } from "@/components/common/relayguy-mark"
 import { ThemeToggle } from "@/components/common/theme-toggle"
 import { ROUTES } from "@/constants/routes"
-import { protoBtn } from "@/lib/proto"
-import { cn } from "@/lib/utils"
 
-interface StorefrontHeaderProps {
-  onEmailClick: () => void
+interface PublicHeaderProps {
+  /** The page's own button or link, left of the theme switch. */
+  children: ReactNode
 }
 
-export function StorefrontHeader({ onEmailClick }: StorefrontHeaderProps) {
+export function PublicHeader({ children }: PublicHeaderProps) {
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-[color:var(--glass)] backdrop-blur-md">
       <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-3 px-4 py-3 sm:px-5">
@@ -22,13 +22,7 @@ export function StorefrontHeader({ onEmailClick }: StorefrontHeaderProps) {
           />
         </Link>
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            className={cn(protoBtn({ variant: "ghost" }), "px-3 py-2 sm:px-4")}
-            onClick={onEmailClick}
-          >
-            Weekly email
-          </button>
+          {children}
           <ThemeToggle />
         </div>
       </div>

@@ -1,18 +1,15 @@
 import type { ReactNode } from "react"
-import { useMutation, useQuery } from "@tanstack/react-query"
-import { Link, useParams, useSearchParams } from "react-router"
+import { useMutation } from "@tanstack/react-query"
+import { Link, useParams } from "react-router"
 
 import { BrandLogo } from "@/components/common/relayguy-mark"
 import { Spin } from "@/components/common/spin"
 import { ThemeToggle } from "@/components/common/theme-toggle"
 import { ROUTES } from "@/constants/routes"
-import { EmailForm } from "@/features/public/components/email-form"
 import { cardClass, protoBtn } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import {
   confirmEmail,
-  getPublicProduct,
-  signupForSample,
   unsubscribeEmail,
 } from "@/shared/services/public.service"
 import { apiError } from "@/util/api-error"
@@ -28,59 +25,6 @@ function Shell({ children }: { children: ReactNode }) {
       </header>
       <main className="mx-auto w-full max-w-[640px] px-5 pb-12">{children}</main>
     </div>
-  )
-}
-
-function Message({ text }: { text: string }) {
-  return (
-    <Shell>
-      <p className={cn(cardClass, "rounded-2xl p-5 text-[14px]")}>{text}</p>
-    </Shell>
-  )
-}
-
-export function ProductLandingPage() {
-  const { productId = "" } = useParams()
-  const [params] = useSearchParams()
-  const src = params.get("src") ?? undefined
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["public-product", productId, src],
-    queryFn: () => getPublicProduct(productId, src),
-    retry: false,
-    staleTime: Infinity,
-  })
-
-  if (isLoading) return <Message text="Loading…" />
-  if (isError || !data) return <Message text="This page is not available." />
-
-  return (
-    <Shell>
-      <h1 className="text-[30px]">{data.title}</h1>
-      <p className="mt-1 text-[13px] text-muted-foreground">by {data.author}</p>
-      {data.preview ? <p className="mt-4 text-[14px] leading-relaxed">{data.preview}</p> : null}
-      {data.contents.length ? (
-        <ul className="mt-4 list-disc pl-5 text-[13.5px] leading-relaxed text-muted-foreground">
-          {data.contents.map((item, index) => (
-            <li key={index}>{item}</li>
-          ))}
-        </ul>
-      ) : null}
-      {data.checkoutUrl ? (
-        <a href={data.checkoutUrl} className={cn(protoBtn(), "mt-5")}>
-          Get it
-        </a>
-      ) : null}
-      {data.sample ? (
-        <section className={cn(cardClass, "mt-6 rounded-2xl p-5")}>
-          <h2 className="mb-3 text-[18px]">Get a free one-page sample</h2>
-          <EmailForm
-            button="Send me the sample"
-            agree="Email me the sample and a few messages about this product and the author's next one. I can unsubscribe at any time."
-            submit={(email) => signupForSample(productId, email, src)}
-          />
-        </section>
-      ) : null}
-    </Shell>
   )
 }
 

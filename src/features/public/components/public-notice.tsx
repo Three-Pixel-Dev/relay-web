@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import { RelayGuyMark } from "@/components/common/relayguy-mark"
 
-interface StorefrontNoticeProps {
+interface PublicNoticeProps {
   title: string
   text: string
   /** The button that gets the visitor moving again. */
@@ -10,11 +10,7 @@ interface StorefrontNoticeProps {
 }
 
 /** Stands where the products would be: an empty week or a failed load. */
-export function StorefrontNotice({
-  title,
-  text,
-  children,
-}: StorefrontNoticeProps) {
+export function PublicNotice({ title, text, children }: PublicNoticeProps) {
   return (
     <div className="flex flex-col items-center rounded-2xl border border-border bg-card px-6 py-16 text-center">
       <RelayGuyMark size={84} />

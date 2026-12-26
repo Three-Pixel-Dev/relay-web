@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react"
 
-import { StorefrontCover } from "@/features/public/components/storefront-cover"
+import { ProductCover } from "@/features/public/components/product-cover"
 import { protoBtn } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import type { StorefrontItem } from "@/shared/services/public.service"
@@ -16,7 +16,7 @@ export function StorefrontFeature({ item }: StorefrontFeatureProps) {
       href={item.link}
       className="group grid items-center gap-8 rounded-2xl border border-border bg-card p-6 transition-colors duration-300 hover:border-border-strong sm:p-10 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)] md:gap-10 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-16 lg:p-12"
     >
-      <StorefrontCover item={item} className="mx-auto max-w-60 md:max-w-none" />
+      <ProductCover item={item} className="mx-auto max-w-60 md:max-w-none" />
       <div className="min-w-0">
         <h2 className="text-2xl text-balance break-words sm:text-3xl lg:text-4xl">
           {item.title}

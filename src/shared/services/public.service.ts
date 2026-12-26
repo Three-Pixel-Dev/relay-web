@@ -8,6 +8,7 @@ export interface PublicProductPage {
   checkoutUrl: string | null
   sample: boolean
   sampleUrl: string | null
+  coverUrl?: string | null
 }
 
 export interface StorefrontItem {

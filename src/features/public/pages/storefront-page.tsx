@@ -4,12 +4,13 @@ import { useRef } from "react"
 import { Reveal } from "@/components/common/reveal"
 import { SiteFooter } from "@/components/common/site-footer"
 import { EmailForm } from "@/features/public/components/email-form"
-import { StorefrontHeader } from "@/features/public/components/storefront-header"
-import { StorefrontNotice } from "@/features/public/components/storefront-notice"
+import { PublicHeader } from "@/features/public/components/public-header"
+import { PublicNotice } from "@/features/public/components/public-notice"
 import { StorefrontShelf } from "@/features/public/components/storefront-shelf"
 import { StorefrontSkeleton } from "@/features/public/components/storefront-skeleton"
 import { TaglineReveal } from "@/features/public/components/tagline-reveal"
 import { protoBtn } from "@/lib/proto"
+import { cn } from "@/lib/utils"
 import { useStorefrontQuery } from "@/shared/queries/public.query"
 import { subscribeWeekly } from "@/shared/services/public.service"
 import { weekRangeLabel } from "@/util/week-range"
@@ -33,7 +34,7 @@ export function StorefrontPage() {
     if (isPending) return <StorefrontSkeleton />
     if (!data) {
       return (
-        <StorefrontNotice
+        <PublicNotice
           title="The products did not load"
           text="Something went wrong while loading this week. Try again in a moment."
         >
@@ -45,19 +46,19 @@ export function StorefrontPage() {
           >
             {isFetching ? "Trying again" : "Try again"}
           </button>
-        </StorefrontNotice>
+        </PublicNotice>
       )
     }
     if (!data.items.length) {
       return (
-        <StorefrontNotice
+        <PublicNotice
           title="Nothing is featured yet this week"
           text="The shelf starts empty every Monday. Leave your email and new products come to you."
         >
           <button type="button" className={protoBtn()} onClick={goToEmail}>
             Get the weekly email
           </button>
-        </StorefrontNotice>
+        </PublicNotice>
       )
     }
     return <StorefrontShelf items={data.items} root={scrollRef} />
@@ -68,7 +69,15 @@ export function StorefrontPage() {
       ref={scrollRef}
       className="h-full overflow-x-clip overflow-y-auto bg-background text-foreground"
     >
-      <StorefrontHeader onEmailClick={goToEmail} />
+      <PublicHeader>
+        <button
+          type="button"
+          className={cn(protoBtn({ variant: "ghost" }), "px-3 py-2 sm:px-4")}
+          onClick={goToEmail}
+        >
+          Weekly email
+        </button>
+      </PublicHeader>
 
       <main>
         <section className="mx-auto max-w-[1120px] px-4 pt-12 pb-16 sm:px-5 sm:pt-16 sm:pb-24">
@@ -117,7 +126,6 @@ export function StorefrontPage() {
               </p>
             </div>
             <EmailForm
-              layout="inline"
               button="Subscribe"
               agree="Email me RelayGuy's weekly new products. I can unsubscribe at any time."
               submit={subscribeWeekly}

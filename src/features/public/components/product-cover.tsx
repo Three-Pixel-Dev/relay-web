@@ -3,13 +3,13 @@ import { useState } from "react"
 import { cn } from "@/lib/utils"
 import type { StorefrontItem } from "@/shared/services/public.service"
 
-interface StorefrontCoverProps {
-  item: StorefrontItem
+interface ProductCoverProps {
+  item: Pick<StorefrontItem, "title" | "author" | "coverUrl">
   className?: string
 }
 
 /** The product's own cover, or its title set as one when there is no image. */
-export function StorefrontCover({ item, className }: StorefrontCoverProps) {
+export function ProductCover({ item, className }: ProductCoverProps) {
   const [failed, setFailed] = useState(false)
   const frame = cn(
     "aspect-[3/4] w-full overflow-hidden rounded-sm shadow-xl ring-1 ring-border-strong",
