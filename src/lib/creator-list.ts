@@ -1,11 +1,14 @@
 import { z } from "zod"
 
-import type { Partner } from "@/shared/types/relay"
-
 export interface CreatorEntry {
   name: string
   email: string
   link: string
+}
+
+/** Someone already saved, matched by email. */
+export interface KnownCreator {
+  email: string
 }
 
 export const EMPTY_CREATOR: CreatorEntry = { name: "", email: "", link: "" }
@@ -21,8 +24,8 @@ export const isBlank = (entry: CreatorEntry) =>
 
 const emailKey = (email: string) => email.trim().toLowerCase()
 
-export function creatorListSchema(partners: Partner[]) {
-  const saved = new Set(partners.map((partner) => emailKey(partner.email)))
+export function creatorListSchema(known: KnownCreator[]) {
+  const saved = new Set(known.map((creator) => emailKey(creator.email)))
 
   return z
     .object({
@@ -79,8 +82,8 @@ export function readCreators(text: string) {
 }
 
 /** Leaves out creators who are already in the form or in the saved list. */
-export function onlyNew(entries: CreatorEntry[], current: CreatorEntry[], partners: Partner[]) {
-  const known = new Set([...current, ...partners].map((item) => emailKey(item.email)))
+export function onlyNew(entries: CreatorEntry[], current: CreatorEntry[], saved: KnownCreator[]) {
+  const known = new Set([...current, ...saved].map((item) => emailKey(item.email)))
   return entries.filter((entry) => {
     const key = emailKey(entry.email)
     if (known.has(key)) return false

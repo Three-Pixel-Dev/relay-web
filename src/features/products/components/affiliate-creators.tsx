@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 
+import { AddAffiliateCreatorsForm } from "@/features/products/components/add-affiliate-creators-form"
+import { AddCreatorsButton } from "@/features/products/components/add-creators-button"
 import { AffiliateCreatorRow } from "@/features/products/components/affiliate-creator-row"
 import { AffiliateCreatorsDialog } from "@/features/products/components/affiliate-creators-dialog"
 import { FindCreatorsButton } from "@/features/products/components/find-creators-button"
@@ -18,6 +20,7 @@ interface AffiliateCreatorsProps {
 export function AffiliateCreators({ productId }: AffiliateCreatorsProps) {
   const queryClient = useQueryClient()
   const openModal = useUiStore((state) => state.openModal)
+  const closeModal = useUiStore((state) => state.closeModal)
   const { data, isError, refetch } = useAffiliateCreatorsQuery(productId)
   const first = data?.pages[0]
   const searching = first?.searching ?? false
@@ -49,11 +52,23 @@ export function AffiliateCreators({ productId }: AffiliateCreatorsProps) {
       ? "Looking for creators"
       : "No creators yet"
 
+  function openAdd(onDone: () => void) {
+    openModal({
+      title: "Add your own list",
+      body: <AddAffiliateCreatorsForm productId={productId} onDone={onDone} />,
+    })
+  }
+
   function openAll() {
     openModal({
       title: "Affiliate creators",
       wide: true,
-      headerAction: <FindCreatorsButton productId={productId} />,
+      headerAction: (
+        <div className="flex shrink-0 gap-2">
+          <AddCreatorsButton onClick={() => openAdd(openAll)} />
+          <FindCreatorsButton productId={productId} />
+        </div>
+      ),
       body: <AffiliateCreatorsDialog productId={productId} />,
     })
   }
@@ -72,15 +87,13 @@ export function AffiliateCreators({ productId }: AffiliateCreatorsProps) {
           <AffiliateCreatorRow key={creator.id} productId={productId} creator={creator} />
         ))}
       </ul>
-      {first.total > SHOWN ? (
-        <button
-          type="button"
-          className={protoBtn({ variant: "soft", className: "mt-1.5 w-full py-2 text-[12.5px]" })}
-          onClick={openAll}
-        >
-          See more
-        </button>
-      ) : null}
+      <button
+        type="button"
+        className={protoBtn({ variant: "soft", className: "mt-1.5 w-full py-2 text-[12.5px]" })}
+        onClick={() => (first.total > SHOWN ? openAll() : openAdd(closeModal))}
+      >
+        {first.total > SHOWN ? "See more" : "Add my own list"}
+      </button>
     </section>
   )
 }

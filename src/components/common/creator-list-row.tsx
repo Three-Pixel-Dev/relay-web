@@ -1,11 +1,11 @@
 import { X } from "lucide-react"
 import { useFormContext } from "react-hook-form"
 
-import type { CreatorEntry, CreatorListValues } from "@/features/partners/lib/creator-list"
+import type { CreatorEntry, CreatorListValues } from "@/lib/creator-list"
 import { fieldClass, labelClass } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 
-interface OwnListRowProps {
+interface CreatorListRowProps {
   index: number
   /** Missing when this is the only creator. */
   onRemove?: () => void
@@ -22,7 +22,7 @@ const FIELDS: { key: keyof CreatorEntry; label: string; placeholder: string; cla
   },
 ]
 
-export function OwnListRow({ index, onRemove }: OwnListRowProps) {
+export function CreatorListRow({ index, onRemove }: CreatorListRowProps) {
   const { register, formState } = useFormContext<CreatorListValues>()
   const errors = formState.errors.creators?.[index]
 

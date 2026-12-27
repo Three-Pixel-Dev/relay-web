@@ -1,4 +1,5 @@
 import { apiClient } from "@/app/api/client"
+import type { CreatorEntry } from "@/lib/creator-list"
 import type {
   AffiliateCreator,
   AffiliateCreatorPage,
@@ -254,6 +255,15 @@ export async function getAffiliateCreators(id: string, query: string, before: nu
   const { data } = await apiClient.get<AffiliateCreatorPage>(
     `/products/${id}/distribute/affiliates/creators`,
     { params: { query: query || undefined, before: before ?? undefined } }
+  )
+  return data
+}
+
+/** Adds creators the seller already knows; those in the list already are skipped. */
+export async function addAffiliateCreators(id: string, creators: CreatorEntry[]) {
+  const { data } = await apiClient.post<{ added: number; skipped: number }>(
+    `/products/${id}/distribute/affiliates/creators`,
+    { creators }
   )
   return data
 }

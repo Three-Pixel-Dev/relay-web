@@ -2,8 +2,10 @@ import { useEffect } from "react"
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 
+import type { CreatorEntry } from "@/lib/creator-list"
 import { subscribeProductEvents } from "@/shared/services/product-events"
 import {
+  addAffiliateCreators,
   addProductSources,
   addSection,
   approveDistributeWeek,
@@ -565,6 +567,14 @@ export function useFindMoreAffiliateCreatorsMutation(id: string) {
       void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })
       return queryClient.invalidateQueries({ queryKey: productKeys.affiliateCreators(id) })
     },
+  })
+}
+
+export function useAddAffiliateCreatorsMutation(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (creators: CreatorEntry[]) => addAffiliateCreators(id, creators),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: productKeys.affiliateCreators(id) }),
   })
 }
 
