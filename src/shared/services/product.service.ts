@@ -1,5 +1,7 @@
 import { apiClient } from "@/app/api/client"
 import type {
+  AffiliateCreator,
+  AffiliateCreatorPage,
   ChannelWeekPlan,
   CreateProductInput,
   FastEstimateResponse,
@@ -245,6 +247,21 @@ export async function turnOnDistributeChannel(
 
 export async function turnOffDistributeChannel(id: string, channel: string) {
   const { data } = await apiClient.post<Product>(`/products/${id}/distribute/${channel}/off`)
+  return data
+}
+
+export async function getAffiliateCreators(id: string, query: string, before: number | null) {
+  const { data } = await apiClient.get<AffiliateCreatorPage>(
+    `/products/${id}/distribute/affiliates/creators`,
+    { params: { query: query || undefined, before: before ?? undefined } }
+  )
+  return data
+}
+
+export async function createAffiliateLink(id: string, creatorId: number) {
+  const { data } = await apiClient.post<AffiliateCreator>(
+    `/products/${id}/distribute/affiliates/creators/${creatorId}/link`
+  )
   return data
 }
 

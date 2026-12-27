@@ -6,6 +6,7 @@ import { Link, Navigate, useParams } from "react-router"
 import { ChipDot, Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
+import { AffiliateCreators } from "@/features/products/components/affiliate-creators"
 import { ApproveWeekDialog } from "@/features/products/components/approve-week-dialog"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
@@ -306,6 +307,7 @@ export function DistributePage() {
                     <PostedPins productId={id} channelOn={isOn} />
                   ) : null}
                   <ChannelExtras extras={state.extras} />
+                  {channel.id === "affiliates" ? <AffiliateCreators productId={id} /> : null}
                   {channel.id === "seo" && state.clickUrl ? (
                     <div className="mt-2 rounded-lg border border-border/70 bg-background px-2.5 py-2 text-[12px] leading-relaxed text-muted-foreground">
                       <div className="mb-1 font-medium text-foreground">Tracked checkout link</div>
@@ -395,23 +397,6 @@ function ChannelExtras({ extras }: { extras: ChannelState["extras"] }) {
           <b className="mb-1 block text-foreground">Affiliate pitch</b>
           {extras.pitch}
         </p>
-      ) : null}
-      {extras.creators?.length ? (
-        <details className="rounded-lg border border-border/70 bg-background px-2.5 py-2">
-          <summary className="cursor-pointer font-medium text-foreground">
-            {extras.creators.length} creators in your niche
-          </summary>
-          <ul className="mt-1.5 space-y-1">
-            {extras.creators.map((creator) => (
-              <li key={creator.url || creator.name}>
-                <a href={creator.url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">
-                  {creator.name}
-                </a>
-                {creator.followers ? ` · ${creator.followers}` : null}
-              </li>
-            ))}
-          </ul>
-        </details>
       ) : null}
       {extras.suggestedTags?.length ? <p>Buyers search: {extras.suggestedTags.join(", ")}</p> : null}
     </div>

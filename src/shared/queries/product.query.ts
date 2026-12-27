@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 
 import { subscribeProductEvents } from "@/shared/services/product-events"
@@ -12,10 +12,12 @@ import {
   cancelProduct,
   cancelPromoteSchedule,
   continueDespiteQuality,
+  createAffiliateLink,
   createProduct,
   deleteProduct,
   generateListingDraft,
   generatePromotePins,
+  getAffiliateCreators,
   getDistributeWeekPlan,
   getFastEstimate,
   getPostedPins,
@@ -67,6 +69,7 @@ export const productKeys = {
   detail: (id: string) => [...productKeys.all, "detail", id] as const,
   weekPlan: (id: string) => [...productKeys.all, "week-plan", id] as const,
   postedPins: (id: string) => [...productKeys.all, "posted-pins", id] as const,
+  affiliateCreators: (id: string) => [...productKeys.all, "affiliate-creators", id] as const,
 }
 
 // Last time each product's `updated` value / current step status was first
@@ -489,8 +492,9 @@ export function useSyncWhopAccessLinkMutation() {
 }
 
 export function useDistributeChannelOnMutation() {
+  const queryClient = useQueryClient()
   return useProductMutation(
-    ({
+    async ({
       id,
       channel,
       titleA,
@@ -500,12 +504,17 @@ export function useDistributeChannelOnMutation() {
       channel: string
       titleA?: string
       titleB?: string
-    }) =>
-      turnOnDistributeChannel(
+    }) => {
+      const product = await turnOnDistributeChannel(
         id,
         channel,
         titleA && titleB ? { titleA, titleB } : undefined,
-      ),
+      )
+      if (channel === "affiliates") {
+        void queryClient.invalidateQueries({ queryKey: productKeys.affiliateCreators(id) })
+      }
+      return product
+    },
   )
 }
 
@@ -534,10 +543,34 @@ export function usePostedPinsQuery(id: string, enabled: boolean) {
   })
 }
 
+/** Creators of the affiliate programme, a page at a time. Asks again while RelayGuy is still looking. */
+export function useAffiliateCreatorsQuery(id: string, query = "") {
+  return useInfiniteQuery({
+    queryKey: [...productKeys.affiliateCreators(id), query],
+    queryFn: ({ pageParam }) => getAffiliateCreators(id, query, pageParam),
+    initialPageParam: null as number | null,
+    getNextPageParam: (page) => page.next,
+    placeholderData: keepPreviousData,
+    refetchInterval: ({ state }) => (state.data?.pages[0]?.searching ? 5000 : false),
+  })
+}
+
+export function useCreateAffiliateLinkMutation(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (creatorId: number) => createAffiliateLink(id, creatorId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: productKeys.affiliateCreators(id) }),
+  })
+}
+
 export function useDistributeWeekMutation() {
-  return useProductMutation(({ id, channels }: { id: string; channels: string[] }) =>
-    approveDistributeWeek(id, channels)
-  )
+  const queryClient = useQueryClient()
+  return useProductMutation(async ({ id, channels }: { id: string; channels: string[] }) => {
+    const product = await approveDistributeWeek(id, channels)
+    // Approving Affiliates starts a search; asking again makes the list follow it.
+    void queryClient.invalidateQueries({ queryKey: productKeys.affiliateCreators(id) })
+    return product
+  })
 }
 
 export function usePromoteStartMutation() {

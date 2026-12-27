@@ -315,9 +315,31 @@ export interface ChannelState {
   nums?: ChannelNumber[] | null
   extras?: {
     pitch?: string
-    creators?: { name: string; url: string; followers: string }[]
     suggestedTags?: string[]
   } | null
+}
+
+/** A creator found for the affiliate programme. */
+export interface AffiliateCreator {
+  id: number
+  name: string
+  handle: string
+  url: string | null
+  email: string
+  /** no_account: Whop has no account for this email, so it could not pay them. */
+  linkStatus: "not_asked" | "ready" | "no_account"
+  link: string | null
+  sales: number
+}
+
+export interface AffiliateCreatorPage {
+  items: AffiliateCreator[]
+  /** Creators that match the search. */
+  total: number
+  /** Where the next page starts; null on the last page. */
+  next: number | null
+  /** True while RelayGuy is still looking for creators. */
+  searching: boolean
 }
 
 /** What approving one channel this week would start. */

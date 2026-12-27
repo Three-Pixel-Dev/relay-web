@@ -1,0 +1,51 @@
+import { AffiliateLinkCell } from "@/features/products/components/affiliate-link-cell"
+import { cn } from "@/lib/utils"
+import type { AffiliateCreator } from "@/shared/types/relay"
+
+/** Shared with the popup's header so the columns line up. */
+export const affiliateColumns = "md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.3fr)_3rem]"
+
+interface AffiliateCreatorRowProps {
+  productId: string
+  creator: AffiliateCreator
+  /** Lays the row out as columns on wide screens; otherwise it takes two lines. */
+  columns?: boolean
+}
+
+export function AffiliateCreatorRow({ productId, creator, columns = false }: AffiliateCreatorRowProps) {
+  const profile = creator.url ? `https://${creator.url.replace(/^https?:\/\//, "")}` : null
+  const line = cn("flex min-w-0 items-center justify-between gap-3", columns && "md:contents")
+
+  return (
+    <li className={cn("grid gap-x-3 gap-y-1 py-2", columns && `md:items-center ${affiliateColumns}`)}>
+      <div className={line}>
+        {profile ? (
+          <a
+            href={profile}
+            target="_blank"
+            rel="noreferrer"
+            className="truncate font-semibold text-foreground underline-offset-2 hover:underline"
+          >
+            {creator.name}
+          </a>
+        ) : (
+          <span className="truncate font-semibold text-foreground">{creator.name}</span>
+        )}
+        <div className={cn("shrink-0", columns && "md:order-2")}>
+          <AffiliateLinkCell productId={productId} creator={creator} />
+        </div>
+      </div>
+      <div className={line}>
+        <span className={cn("truncate text-muted-foreground", columns && "md:order-1")} title={creator.email}>
+          {creator.email}
+        </span>
+        <span className={cn("shrink-0 text-right tabular-nums text-foreground", columns && "md:order-3")}>
+          {creator.sales}
+          <span className={cn("text-muted-foreground", columns && "md:sr-only")}>
+            {creator.sales === 1 ? " sale" : " sales"}
+          </span>
+        </span>
+      </div>
+    </li>
+  )
+}
