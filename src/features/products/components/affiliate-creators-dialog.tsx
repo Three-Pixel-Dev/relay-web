@@ -57,8 +57,7 @@ export function AffiliateCreatorsDialog({ productId }: AffiliateCreatorsDialogPr
         className={fieldClass}
       />
       <p className="mt-2 text-pretty text-muted-foreground">
-        A link needs a Whop account, because Whop pays the commission. Get link asks Whop for the
-        creator and adds them as your affiliate.
+        Whop pays the commission to creators who have a Whop account. You pay the others yourself.
       </p>
       <div ref={listRef} className="mt-3 h-[min(50vh,420px)] overflow-y-auto overscroll-contain pr-2">
         <div

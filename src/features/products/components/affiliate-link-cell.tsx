@@ -32,9 +32,9 @@ export function AffiliateLinkCell({ productId, creator }: AffiliateLinkCellProps
     createLink.mutate(creator.id, {
       onSuccess: (result) =>
         showToast(
-          result.link
-            ? `Link ready for ${result.name}.`
-            : `${result.name} has no Whop account with this email, so Whop could not pay them.`
+          result.whopPays
+            ? `Link ready for ${result.name}. Whop pays their commission.`
+            : `Link ready for ${result.name}. They are not on Whop, so you pay their commission.`
         ),
       onError: (error) => showToast(apiError(error).message),
     })
@@ -47,7 +47,7 @@ export function AffiliateLinkCell({ productId, creator }: AffiliateLinkCellProps
         type="button"
         className={smallButton}
         aria-label={`Copy the affiliate link for ${creator.name}`}
-        title="Copy link"
+        title={creator.whopPays ? "Copy link. Whop pays the commission." : "Copy link. You pay the commission."}
         onClick={() => void copy(link)}
       >
         <span className="font-mono">***{link.slice(-4)}</span>
@@ -56,20 +56,16 @@ export function AffiliateLinkCell({ productId, creator }: AffiliateLinkCellProps
     )
   }
 
-  const noAccount = creator.linkStatus === "no_account"
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-      {noAccount ? <span className="text-muted-foreground">No Whop account</span> : null}
-      <button
-        type="button"
-        className={smallButton}
-        disabled={createLink.isPending}
-        aria-label={`${noAccount ? "Check Whop again" : "Get the affiliate link"} for ${creator.name}`}
-        onClick={getLink}
-      >
-        {createLink.isPending ? <Spin /> : null}
-        {noAccount ? "Check again" : "Get link"}
-      </button>
-    </span>
+    <button
+      type="button"
+      className={smallButton}
+      disabled={createLink.isPending}
+      aria-label={`Get the affiliate link for ${creator.name}`}
+      onClick={getLink}
+    >
+      {createLink.isPending ? <Spin /> : null}
+      Get link
+    </button>
   )
 }

@@ -15,8 +15,7 @@ interface AffiliateCreatorRowProps {
 
 export function AffiliateCreatorRow({ productId, creator, columns = false }: AffiliateCreatorRowProps) {
   const profile = creator.url ? `https://${creator.url.replace(/^https?:\/\//, "")}` : null
-  // Keeps some of the name beside a wide link cell.
-  const nameClass = cn("min-w-[38%] truncate font-semibold text-foreground", columns && "md:min-w-0")
+  const nameClass = "truncate font-semibold text-foreground"
   const line = cn("flex min-w-0 items-center justify-between gap-3", columns && "md:contents")
 
   return (
@@ -34,7 +33,7 @@ export function AffiliateCreatorRow({ productId, creator, columns = false }: Aff
         ) : (
           <span className={nameClass}>{creator.name}</span>
         )}
-        <div className={cn("[&>span]:justify-end", columns && "md:order-2 md:[&>span]:justify-start")}>
+        <div className={cn("shrink-0", columns && "md:order-2")}>
           <AffiliateLinkCell productId={productId} creator={creator} />
         </div>
       </div>

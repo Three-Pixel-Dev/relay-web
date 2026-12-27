@@ -326,9 +326,9 @@ export interface AffiliateCreator {
   handle: string
   url: string | null
   email: string
-  /** no_account: Whop has no account for this email, so it could not pay them. */
-  linkStatus: "not_asked" | "ready" | "no_account"
   link: string | null
+  /** False when the creator has a link but no Whop account, so the seller pays the commission. */
+  whopPays: boolean
   /** Times the link was opened. */
   clicks: number
   sales: number
