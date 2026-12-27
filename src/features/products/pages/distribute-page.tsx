@@ -6,6 +6,7 @@ import { Link, Navigate, useParams } from "react-router"
 import { ChipDot, Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
+import { AffiliateCardText } from "@/features/products/components/affiliate-card-text"
 import { AffiliateCreators } from "@/features/products/components/affiliate-creators"
 import { ApproveWeekDialog } from "@/features/products/components/approve-week-dialog"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
@@ -271,7 +272,13 @@ export function DistributePage() {
                   <span className={protoChip()}>Off</span>
                 )}
               </header>
-              <p className="text-[12.5px] leading-relaxed text-muted-foreground">{channel.desc}</p>
+              <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+                {channel.id === "affiliates" ? (
+                  <AffiliateCardText productId={id} text={channel.desc} />
+                ) : (
+                  channel.desc
+                )}
+              </p>
 
               {errorMessage ? (
                 <div

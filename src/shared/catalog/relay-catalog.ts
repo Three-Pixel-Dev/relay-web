@@ -349,7 +349,8 @@ export const CHANNELS: ChannelCatalogItem[] = [
     name: "Affiliates",
     // Phase A: Whop only (Gumroad later when Connections ships it).
     needs: ["whop"],
-    desc: "Turns on the affiliate programme (30%), writes the pitch, finds 20 creators in your niche.",
+    // {rate} is the product's own commission.
+    desc: "Turns on the affiliate programme ({rate}), writes the pitch, finds 20 creators in your niche.",
     did: "",
     nums: [
       ["Affiliates", "0"],

@@ -259,6 +259,15 @@ export async function getAffiliateCreators(id: string, query: string, before: nu
   return data
 }
 
+/** Changes the affiliate commission here and, once the product is live, on Whop. */
+export async function updateAffiliateRate(id: string, percent: number) {
+  const { data } = await apiClient.put<{ percent: number }>(
+    `/products/${id}/distribute/affiliates/rate`,
+    { percent }
+  )
+  return data
+}
+
 /** Adds creators the seller already knows; those in the list already are skipped. */
 export async function addAffiliateCreators(id: string, creators: CreatorEntry[]) {
   const { data } = await apiClient.post<{ added: number; skipped: number }>(

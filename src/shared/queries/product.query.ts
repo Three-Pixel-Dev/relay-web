@@ -49,6 +49,7 @@ import {
   syncWhopAccessLink,
   turnOffDistributeChannel,
   turnOnDistributeChannel,
+  updateAffiliateRate,
   updateBrand,
   updatePromoVideo,
   type SaveWhopDraftInput,
@@ -64,6 +65,7 @@ import type {
   ProductSelectionResponse,
   SourceItem,
   StepStatus,
+  WhopDraftResponse,
 } from "@/shared/types/relay"
 
 export const productKeys = {
@@ -72,6 +74,7 @@ export const productKeys = {
   detail: (id: string) => [...productKeys.all, "detail", id] as const,
   weekPlan: (id: string) => [...productKeys.all, "week-plan", id] as const,
   postedPins: (id: string) => [...productKeys.all, "posted-pins", id] as const,
+  whopDraft: (id: string) => [...productKeys.detail(id), "whop-draft"] as const,
   affiliateCreators: (id: string) => [...productKeys.all, "affiliate-creators", id] as const,
 }
 
@@ -453,7 +456,7 @@ export function useSuggestProductMutation() {
 
 export function useWhopDraftQuery(id: string) {
   return useQuery({
-    queryKey: [...productKeys.detail(id), "whop-draft"] as const,
+    queryKey: productKeys.whopDraft(id),
     queryFn: () => getWhopDraft(id),
     enabled: Boolean(id),
   })
@@ -464,7 +467,7 @@ export function useSaveWhopDraftMutation() {
   return useMutation({
     mutationFn: ({ id, ...input }: { id: string } & SaveWhopDraftInput) => saveWhopDraft(id, input),
     onSuccess: (draft, vars) => {
-      queryClient.setQueryData([...productKeys.detail(vars.id), "whop-draft"], draft)
+      queryClient.setQueryData(productKeys.whopDraft(vars.id), draft)
     },
   })
 }
@@ -482,7 +485,7 @@ export function useWhopPublishMutation() {
       publishToWhop(id, input),
     onSuccess: (product, vars) => {
       queryClient.setQueryData(productKeys.detail(product.id), product)
-      void queryClient.invalidateQueries({ queryKey: [...productKeys.detail(vars.id), "whop-draft"] })
+      void queryClient.invalidateQueries({ queryKey: productKeys.whopDraft(vars.id) })
       void queryClient.invalidateQueries({ queryKey: productKeys.lists() })
     },
   })
@@ -515,6 +518,8 @@ export function useDistributeChannelOnMutation() {
       )
       if (channel === "affiliates") {
         void queryClient.invalidateQueries({ queryKey: productKeys.affiliateCreators(id) })
+        // Turning on sets the commission when there was none.
+        void queryClient.invalidateQueries({ queryKey: productKeys.whopDraft(id) })
       }
       return product
     },
@@ -566,6 +571,21 @@ export function useFindMoreAffiliateCreatorsMutation(id: string) {
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })
       return queryClient.invalidateQueries({ queryKey: productKeys.affiliateCreators(id) })
+    },
+  })
+}
+
+/** Publish and the Affiliates card read the commission from the same draft. */
+export function useUpdateAffiliateRateMutation(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (percent: number) => updateAffiliateRate(id, percent),
+    onSuccess: ({ percent }) => {
+      queryClient.setQueryData<WhopDraftResponse>(productKeys.whopDraft(id), (draft) =>
+        draft ? { ...draft, affiliatePercent: percent } : draft
+      )
+      // The pitch on the card names the commission too.
+      return queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })
     },
   })
 }

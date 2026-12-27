@@ -6,6 +6,7 @@ import { CoverArt, PosterLite, renderTemplateCoverPng } from "@/components/commo
 import { Spin } from "@/components/common/spin"
 import { StageBar } from "@/components/common/stage-bar"
 import { ROUTES } from "@/constants/routes"
+import { AffiliateRateButton } from "@/features/products/components/affiliate-rate-button"
 import { BuyerAccessLinkCard } from "@/features/products/components/buyer-access-link-card"
 import { ProductAccessDenied } from "@/features/products/components/product-access-denied"
 import { ProductPageSkeleton } from "@/features/products/components/product-page-skeleton"
@@ -435,9 +436,21 @@ export function PublishPage() {
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <span className={protoChip({ variant: "outline" })}>Whop checkout</span>
-          <span className={protoChip({ variant: affiliateState.value > 0 ? "sun" : "outline" })}>
-            {affiliateBadgeLabel}
-          </span>
+          {checkoutUrl && whopDraft ? (
+            <AffiliateRateButton
+              productId={product.id}
+              percent={whopDraft.affiliatePercent}
+              suffix="affiliate"
+              className={protoChip({
+                variant: whopDraft.affiliatePercent > 0 ? "sun" : "outline",
+                className: "transition-colors hover:border-border-strong",
+              })}
+            />
+          ) : (
+            <span className={protoChip({ variant: affiliateState.value > 0 ? "sun" : "outline" })}>
+              {affiliateBadgeLabel}
+            </span>
+          )}
         </div>
       </div>
     </div>
@@ -505,8 +518,8 @@ export function PublishPage() {
       </div>
       <p className="mt-3 text-[12.5px] text-muted-foreground">
         Listed. Now get it seen — turn on channels and approve a weekly batch. Already-live Whop
-        listings are not edited automatically by RelayGuy; make any post-publish updates directly in
-        Whop.
+        listings are not edited automatically by RelayGuy; you can change the affiliate % here, and make
+        any other post-publish updates directly in Whop.
       </p>
     </div>
   ) : null
