@@ -175,16 +175,16 @@ function StepBody({
           />
         ) : null}
         {coveredYoutubeSources.length > 0 ? (
-          <div className="mt-3 grid gap-2">
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
             {coveredYoutubeSources.map((source) => {
               const cov = source.youtubeCoverage!
               return (
                 <div
                   key={`yt-cov-${source.id}`}
-                  className="grid gap-1.5 rounded-md border border-border bg-muted/60 px-3.5 py-2.5 text-[12.5px]"
+                  className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 rounded-md border border-border bg-muted/60 px-3.5 py-2.5 text-[12.5px]"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <b className="truncate font-medium text-foreground">{source.name}</b>
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <b className="min-w-0 max-w-full truncate font-medium text-foreground">{source.name}</b>
                     <span className="font-medium text-foreground">
                       Videos with text: {cov.videosWithText} / {cov.videosChecked}
                     </span>
@@ -259,7 +259,7 @@ function StepBody({
           </div>
         ) : null}
         {product.instagramCoverage ? (
-          <div className="mt-3 grid gap-1 rounded-md border border-border bg-muted/60 px-3.5 py-2.5 text-[12.5px]">
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-1 rounded-md border border-border bg-muted/60 px-3.5 py-2.5 text-[12.5px]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <b className="font-medium text-foreground">Instagram post-page captions read</b>
               <span className="font-medium text-foreground">
@@ -787,7 +787,7 @@ function ManuscriptStepBody({ product }: { product: Product }) {
       </p>
       {step.progress ? <ProgressLines lines={step.progress} /> : null}
       {sections.length ? (
-        <div className="mt-3.5 grid grid-cols-[minmax(0,220px)_minmax(0,1fr)] gap-3 max-md:grid-cols-1">
+        <div className="mt-3.5 grid grid-cols-[minmax(0,220px)_minmax(0,1fr)] gap-3 max-xl:grid-cols-1">
           <div className="grid min-w-0 content-start gap-1">
             {sections.map((sec, idx) => {
               const isFocused = focused?.id === sec.id
@@ -840,7 +840,7 @@ function ManuscriptStepBody({ product }: { product: Product }) {
                   {canRegenerate && focused.status === "done" ? (
                     <button
                       type="button"
-                      className={cn(protoBtn({ variant: "soft" }), "px-2.5 py-1.5 text-xs")}
+                      className={cn(protoBtn({ variant: "soft" }), "px-2.5 py-1.5 text-xs max-md:min-h-8 max-md:px-2.5 max-md:py-2")}
                       disabled={regenerate.isPending}
                       onClick={() => {
                         if (regenerate.isPending) return
@@ -946,7 +946,7 @@ function StructureStepBody({ product }: { product: Product }) {
               {canEdit ? (
                 <button
                   type="button"
-                  className={cn(protoBtn({ variant: "danger" }), "px-2 py-1 text-xs")}
+                  className={cn(protoBtn({ variant: "danger" }), "px-2 py-1 text-xs max-md:min-h-8 max-md:min-w-8 max-md:px-2.5 max-md:py-2")}
                   disabled={removeSection.isPending || product.structure.length <= 1}
                   title={
                     product.structure.length <= 1
@@ -1323,7 +1323,7 @@ function PocketCard({
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         <button
           type="button"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
+          className="inline-flex max-md:min-h-8 items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
           onClick={onToggleEvidence}
         >
           {expanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}

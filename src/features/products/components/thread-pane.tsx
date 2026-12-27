@@ -68,7 +68,7 @@ export function ThreadPane({ children, footer, scrollKey, pinToEnd = false }: Th
         className="min-h-0 flex-1 overflow-auto pr-0.5 [scrollbar-gutter:stable]"
         onScroll={measure}
       >
-        <div className="grid gap-4 pb-3">{children}</div>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-3">{children}</div>
       </div>
       {showJump ? (
         <button

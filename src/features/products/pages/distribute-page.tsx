@@ -206,7 +206,7 @@ export function DistributePage() {
         </div>
       </div>
 
-      <div className="mb-[18px] grid grid-cols-4 gap-2.5 max-md:grid-cols-2">
+      <div className="mb-[18px] grid grid-cols-4 gap-2.5 max-lg:grid-cols-2">
         <MetricCard
           label="Visits (30 d)"
           value={(m.visits ?? 0).toLocaleString()}
@@ -530,9 +530,9 @@ function MetricCard({
   hint: string
 }) {
   return (
-    <div className={cn(cardClass, "rounded-xl p-3.5")}>
+    <div className={cn(cardClass, "min-w-0 rounded-xl p-3.5")}>
       <span className="mb-0.5 block text-xs text-muted-foreground">{label}</span>
-      <b className="block text-[22px] font-extrabold tracking-tight text-foreground">{value}</b>
+      <b className="block min-w-0 break-words text-[22px] font-extrabold tracking-tight text-foreground [overflow-wrap:anywhere]">{value}</b>
       <small className="mt-0.5 block text-[11.5px] text-muted-foreground/80">{hint}</small>
     </div>
   )

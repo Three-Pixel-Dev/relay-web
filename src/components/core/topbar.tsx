@@ -35,19 +35,21 @@ export function Topbar() {
   const crumbs = (() => {
     if (pathname.startsWith("/products/") && id) {
       return (
-        <>
-          <Link to={ROUTES.products}>My products</Link>
-          {" / "}
-          <Link to={ROUTES.product(id)}>
-            <b className="text-foreground">{productTitle}</b>
+        <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+          <Link to={ROUTES.products} className="shrink-0 max-lg:hidden">
+            My products
+          </Link>
+          <span className="shrink-0 max-lg:hidden">/</span>
+          <Link to={ROUTES.product(id)} className="flex min-w-0 flex-1 items-center overflow-hidden">
+            <b className="min-w-0 truncate text-foreground">{productTitle}</b>
           </Link>
           {stage && stageCrumbs[stage] ? (
             <>
-              {" / "}
-              <b className="text-foreground">{stageCrumbs[stage]}</b>
+              <span className="shrink-0">/</span>
+              <b className="shrink-0 text-foreground">{stageCrumbs[stage]}</b>
             </>
           ) : null}
-        </>
+        </span>
       )
     }
     if (pathname === ROUTES.products) return <b className="text-foreground">My products</b>
@@ -81,13 +83,13 @@ export function Topbar() {
           nameClassName="truncate text-[15px] max-[380px]:hidden"
         />
       </Link>
-      <div className="min-w-0 text-sm font-medium text-muted-foreground max-md:hidden">{crumbs}</div>
+      <div className="min-w-0 flex-1 overflow-hidden whitespace-nowrap pr-2 text-sm font-medium text-muted-foreground max-md:hidden">{crumbs}</div>
       <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2.5">
         <ThemeToggle className="size-8 max-md:size-8 sm:size-9" />
         <Link
           to={ROUTES.connections}
           title={planChipFull}
-          className="flex min-w-0 items-center gap-1.5 rounded-full border border-border bg-card py-1.5 pr-2.5 pl-2 text-[12px] font-semibold sm:gap-2 sm:py-2 sm:pr-3 sm:pl-2.5 sm:text-[13px]"
+          className="flex min-w-0 items-center gap-1.5 rounded-full border border-border bg-card py-1.5 pr-2.5 pl-2 text-[12px] font-semibold lg:gap-2 lg:py-2 lg:pr-3 lg:pl-2.5 lg:text-[13px]"
         >
           <i
             className={cn(
@@ -95,8 +97,8 @@ export function Topbar() {
               workspace?.sub ? "bg-success" : "bg-destructive"
             )}
           />
-          <span className="md:hidden">{planChipShort}</span>
-          <span className="hidden md:inline">{planChipFull}</span>
+          <span className="lg:hidden">{planChipShort}</span>
+          <span className="hidden lg:inline">{planChipFull}</span>
         </Link>
         <Link to={ROUTES.profile} title={user?.email} aria-label="Profile" className="shrink-0">
           <UserAvatar

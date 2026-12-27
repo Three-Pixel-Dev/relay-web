@@ -43,7 +43,7 @@ export function SourceChips({ sources, onRemove }: SourceChipsProps) {
             {onRemove ? (
               <button
                 type="button"
-                className="grid shrink-0 place-items-center rounded-full p-0.5 text-muted-foreground hover:text-destructive"
+                className="grid shrink-0 place-items-center rounded-full p-0.5 text-muted-foreground hover:text-destructive max-md:min-h-8 max-md:min-w-8 max-md:p-2"
                 aria-label="Remove"
                 onClick={() => onRemove(source.id)}
               >

@@ -121,7 +121,7 @@ export function BuildPage() {
   return (
     <div className="product-run flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       <StageBar product={product} />
-      <details className="group mb-3 shrink-0 rounded-lg border border-border bg-card md:hidden">
+      <details className="group mb-3 shrink-0 rounded-lg border border-border bg-card lg:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 truncate">
             Plan · step {product.cur + 1} of 7
@@ -132,7 +132,7 @@ export function BuildPage() {
           <BuildAside {...asideProps} />
         </div>
       </details>
-      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_340px] grid-rows-[minmax(0,1fr)] items-stretch gap-6 overflow-hidden max-md:grid-cols-1">
+      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_340px] grid-rows-[minmax(0,1fr)] items-stretch gap-6 overflow-hidden max-lg:grid-cols-1">
         <ThreadPane
           scrollKey={scrollKey}
           pinToEnd={pinToEnd}
@@ -143,7 +143,7 @@ export function BuildPage() {
           ))}
         </ThreadPane>
         <JumpScroll
-          className="h-full min-h-0 max-md:hidden"
+          className="h-full min-h-0 max-lg:hidden"
           scrollKey={`${product.sources.length}-${product.updated}`}
         >
           <BuildAside {...asideProps} />
@@ -180,7 +180,7 @@ function BuildAside({
 }: BuildAsideProps) {
   return (
     <>
-      <div className={cn(cardClass, "mb-3.5 max-md:border-0 max-md:p-0")}>
+      <div className={cn(cardClass, "mb-3.5 max-lg:border-0 max-lg:p-0")}>
         <div className="mb-2 flex items-center justify-between gap-2">
           {editingName ? (
             <form
@@ -200,7 +200,7 @@ function BuildAside({
               />
               <button
                 type="submit"
-                className={cn(protoBtn({ variant: "soft" }), "shrink-0 px-2 py-1 text-xs")}
+                className={cn(protoBtn({ variant: "soft" }), "shrink-0 px-2 py-1 text-xs max-md:min-h-8 max-md:px-2.5 max-md:py-2")}
                 disabled={renamePending}
               >
                 Save
@@ -211,7 +211,7 @@ function BuildAside({
               <b className="min-w-0 truncate text-sm">{productName(product)}</b>
               <button
                 type="button"
-                className="shrink-0 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="shrink-0 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground max-md:min-h-8 max-md:min-w-8 max-md:p-2"
                 title="Rename product"
                 onClick={() => {
                   setNameDraft(productName(product))
@@ -266,7 +266,7 @@ function BuildAside({
           })}
         </div>
       </div>
-      <div className={cn(cardClass, "mb-3.5 max-md:px-0")}>
+      <div className={cn(cardClass, "mb-3.5")}>
         <h3>Spend</h3>
         <div className={kvClass}>
           <span className="text-muted-foreground">AI so far</span>
@@ -294,7 +294,7 @@ function BuildAside({
           Estimate to Ready is projected total (tokens × published catalog rates).
         </p>
       </div>
-      <div className={cn(cardClass, "mb-3.5 min-w-0 overflow-hidden max-md:px-0")}>
+      <div className={cn(cardClass, "mb-3.5 min-w-0 overflow-hidden")}>
         <div className="flex flex-wrap items-center justify-between gap-3.5">
           <h3>Sources</h3>
           <button type="button" className={linkClass} onClick={onAddSources}>
@@ -319,7 +319,7 @@ function BuildAside({
         )}
       </div>
       {product.pocket && product.profile?.viable !== false ? (
-        <div className={cn(cardClass, "mb-3.5 max-md:px-0")}>
+        <div className={cn(cardClass, "mb-3.5")}>
           <h3>Pocket</h3>
           <p className="mt-2 text-[13px] text-muted-foreground">{product.pocket.h}</p>
           {typeName ? (

@@ -663,7 +663,7 @@ export function PromotePage() {
                         <button
                           type="button"
                           onClick={() => openEditDialog(video)}
-                          className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                          className="inline-flex max-md:min-h-8 shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-md:px-2 max-md:py-2"
                           title="Edit title and caption"
                         >
                           <Pencil className="size-3" />
@@ -844,7 +844,7 @@ function PromoPostChipRow({
       type="button"
       disabled={retrying}
       onClick={onRetry}
-      className="inline-flex items-center gap-1 rounded border border-border-strong px-1.5 py-0.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+      className="inline-flex max-md:min-h-8 items-center gap-1 rounded border border-border-strong px-1.5 py-0.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50 max-md:px-2 max-md:py-2"
     >
       {retrying ? <Spin /> : <RefreshCw className="size-2.5" />}
       Retry
@@ -1343,7 +1343,7 @@ function PromoVideoPlayer({
                 setFailed(false)
                 setAttempt((n) => n + 1)
               }}
-              className="inline-flex items-center gap-1 rounded bg-white/15 px-2 py-1 text-[11px] font-medium text-white hover:bg-white/25"
+              className="inline-flex max-md:min-h-8 items-center gap-1 rounded bg-white/15 px-2 py-1 text-[11px] font-medium text-white hover:bg-white/25 max-md:py-2"
             >
               <RefreshCw className="size-3" />
               Retry
@@ -1352,7 +1352,7 @@ function PromoVideoPlayer({
               href={url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded bg-white/15 px-2 py-1 text-[11px] font-medium text-white hover:bg-white/25"
+              className="inline-flex max-md:min-h-8 items-center gap-1 rounded bg-white/15 px-2 py-1 text-[11px] font-medium text-white hover:bg-white/25 max-md:py-2"
             >
               <ExternalLink className="size-3" />
               Open

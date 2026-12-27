@@ -47,10 +47,10 @@ export function MarkdownText({ children, className }: MarkdownTextProps) {
           ),
           thead: ({ children: c }) => <thead className="bg-muted">{c}</thead>,
           th: ({ children: c }) => (
-            <th className="border border-border px-2.5 py-1.5 font-semibold text-foreground">{c}</th>
+            <th className="break-words border border-border px-2.5 py-1.5 font-semibold text-foreground [overflow-wrap:anywhere]">{c}</th>
           ),
           td: ({ children: c }) => (
-            <td className="border border-border px-2.5 py-1.5 text-muted-foreground">{c}</td>
+            <td className="break-words border border-border px-2.5 py-1.5 text-muted-foreground [overflow-wrap:anywhere]">{c}</td>
           ),
         }}
       >

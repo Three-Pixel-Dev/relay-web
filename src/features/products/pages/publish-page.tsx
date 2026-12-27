@@ -14,6 +14,7 @@ import { useOwnershipConfirm } from "@/features/products/hooks/use-ownership-con
 import { openSourceDialog } from "@/features/start/components/source-dialog"
 import { resolveBrandPalette } from "@/lib/brand-palette"
 import { cardClass, fieldClass, labelClass, noteClass, protoBtn, protoChip } from "@/lib/proto"
+import { cn } from "@/lib/utils"
 import { useCatalogQuery } from "@/shared/queries/catalog.query"
 import {
   useCreateProductMutation,
@@ -525,25 +526,31 @@ export function PublishPage() {
   ) : null
 
   const blocker = !hasFiles ? (
-    <div className={noteClass}>
-      There are no files to sell yet. Finish the Ready step first.{" "}
-      <Link to={ROUTES.build(product.id)} className="font-bold text-primary">
-        Open build
-      </Link>
+    <div className={cn(noteClass, "flex-col items-stretch")}>
+      <p className="min-w-0">
+        There are no files to sell yet. Finish the Ready step first.{" "}
+        <Link to={ROUTES.build(product.id)} className="font-bold text-primary">
+          Open build
+        </Link>
+      </p>
     </div>
   ) : !isConnected ? (
-    <div className={noteClass}>
-      Connect Whop first so RelayGuy can create the product for you.{" "}
-      <Link to={ROUTES.connections} className="font-bold text-primary">
-        Open connections
-      </Link>
+    <div className={cn(noteClass, "flex-col items-stretch")}>
+      <p className="min-w-0">
+        Connect Whop first so RelayGuy can create the product for you.{" "}
+        <Link to={ROUTES.connections} className="font-bold text-primary">
+          Open connections
+        </Link>
+      </p>
     </div>
   ) : whopDraft && !hasPublishableCover ? (
-    <div className={noteClass}>
-      A cover image is required before publishing so the Whop listing matches your preview.{" "}
-      <Link to={ROUTES.build(product.id)} className="font-bold text-primary">
-        Add cover in Build
-      </Link>
+    <div className={cn(noteClass, "flex-col items-stretch")}>
+      <p className="min-w-0">
+        A cover image is required before publishing so the Whop listing matches your preview.{" "}
+        <Link to={ROUTES.build(product.id)} className="font-bold text-primary">
+          Add cover in Build
+        </Link>
+      </p>
     </div>
   ) : null
 
@@ -568,31 +575,34 @@ export function PublishPage() {
       </p>
       {blocker}
       {draftLoadError ? (
-        <div className={`${noteClass} mt-3`}>
-          Could not load saved draft: {apiError(draftLoadError).message}
+        <div className={cn(noteClass, "mt-3 flex-col items-stretch")}>
+          <p className="min-w-0">Could not load saved draft: {apiError(draftLoadError).message}</p>
         </div>
       ) : null}
       {whopDraft?.incompleteSetup ? (
-        <div className={`${noteClass} mt-3`}>
-          <strong>Incomplete Whop setup:</strong> Product{" "}
-          <code>{whopDraft.externalProductId}</code> was created on Whop, but checkout plan setup
-          did not finish.
-          {whopDraft.lastPublishError ? ` Last error: ${whopDraft.lastPublishError}` : ""} Review
-          the setup before retrying.
+        <div className={cn(noteClass, "mt-3 flex-col items-stretch")}>
+          <p className="min-w-0">
+            <strong>Incomplete Whop setup:</strong> Product <code>{whopDraft.externalProductId}</code>{" "}
+            was created on Whop, but checkout plan setup did not finish.
+            {whopDraft.lastPublishError ? ` Last error: ${whopDraft.lastPublishError}` : ""} Review the setup
+            before retrying.
+          </p>
         </div>
       ) : null}
       {aiError ? (
-        <div className={`${noteClass} mt-3`}>AI suggestion failed: {aiError}</div>
+        <div className={cn(noteClass, "mt-3 flex-col items-stretch")}>
+          <p className="min-w-0">AI suggestion failed: {aiError}</p>
+        </div>
       ) : null}
       {pendingSuggestion ? (
-        <div className={`${noteClass} mt-3`}>
-          <p className="font-semibold text-foreground">AI suggestion ready</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Title: <strong>{pendingSuggestion.title}</strong> · Headline:{" "}
-            {pendingSuggestion.headline} · Price: {money(pendingSuggestion.price)}
+        <div className={cn(noteClass, "mt-3 flex-col items-stretch")}>
+          <p className="min-w-0 font-semibold text-foreground">AI suggestion ready</p>
+          <p className="min-w-0 mt-1 text-xs text-muted-foreground">
+            Title: <strong>{pendingSuggestion.title}</strong> · Headline: {pendingSuggestion.headline} · Price:{" "}
+            {money(pendingSuggestion.price)}
           </p>
           {pendingSuggestion.description ? (
-            <p className="mt-1 text-xs text-muted-foreground">{pendingSuggestion.description}</p>
+            <p className="min-w-0 mt-1 text-xs text-muted-foreground">{pendingSuggestion.description}</p>
           ) : null}
           <div className="mt-2.5 flex flex-wrap gap-2">
             <button
