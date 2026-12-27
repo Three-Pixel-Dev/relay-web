@@ -32,7 +32,7 @@ apiClient.interceptors.response.use((response) => {
       meta?: { code?: string | number; service?: string }
     }
     if (!envelope.success) {
-      const rawCode = envelope.code ?? envelope.meta?.code
+      const rawCode = envelope.meta?.code ?? envelope.code
       throw Object.assign(new Error(envelope.message || "Request failed"), {
         code: rawCode != null ? String(rawCode) : undefined,
         service: envelope.meta?.service,

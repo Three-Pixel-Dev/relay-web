@@ -18,6 +18,7 @@ import {
   useMarkOnboardedMutation,
   useWorkspaceQuery,
 } from "@/shared/queries/workspace.query"
+import { openPlanPicker } from "@/lib/require-sub"
 import { useUiStore } from "@/shared/stores/ui.store"
 import { apiError } from "@/util/api-error"
 import { money } from "@/util/format"
@@ -123,20 +124,6 @@ export function StartPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fastConfirm, fastEstimateText])
 
-  function requireSub() {
-    openModal({
-      title: "Choose a plan to build a product",
-      body: (
-        <PlansPicker onPicked={closeModal} />
-      ),
-      actions: (
-        <button type="button" className={protoBtn({ variant: "ghost" })} onClick={closeModal}>
-          Not now
-        </button>
-      ),
-    })
-  }
-
   function start(
     text: string,
     extra?: { name?: string; forElse?: boolean; client?: string; sources?: SourceItem[] }
@@ -192,9 +179,7 @@ export function StartPage() {
           navigate(ROUTES.build(product.id))
         },
         onError: (error) => {
-          const parsed = apiError(error)
-          if (parsed.code === "SUB_REQUIRED") requireSub()
-          else showToast(parsed.message)
+          if (!openPlanPicker(error)) showToast(apiError(error).message)
         },
       }
     )

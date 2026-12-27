@@ -19,13 +19,20 @@ export function apiError(error: unknown) {
       service?: string
       meta?: { code?: string | number; service?: string }
     }
-    const rawCode = data.code ?? data.meta?.code
+    const rawCode = data.meta?.code ?? data.code
     return {
       message: friendlyFallbackMessage(data.message ?? error.message),
       code: rawCode != null ? String(rawCode) : undefined,
       service: data.service ?? data.meta?.service,
     }
   }
-  if (error instanceof Error) return { message: friendlyFallbackMessage(error.message) }
+  if (error instanceof Error) {
+    const withCode = error as Error & { code?: string | number; service?: string }
+    return {
+      message: friendlyFallbackMessage(error.message),
+      code: withCode.code != null ? String(withCode.code) : undefined,
+      service: withCode.service,
+    }
+  }
   return { message: "Something went wrong." }
 }

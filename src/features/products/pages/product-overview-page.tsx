@@ -20,6 +20,7 @@ import {
   useRenameProductMutation,
 } from "@/shared/queries/product.query"
 import { downloadProductFile } from "@/shared/services/product.service"
+import { openPlanPicker } from "@/lib/require-sub"
 import { useUiStore } from "@/shared/stores/ui.store"
 import type { ProductFile } from "@/shared/types/relay"
 import { apiError } from "@/util/api-error"
@@ -61,6 +62,8 @@ export function ProductOverviewPage() {
     setDownloadingId(file.id)
     try {
       await downloadProductFile(product!.id, file.id, `${file.fileType}-v${file.version}`)
+    } catch (error) {
+      if (!openPlanPicker(error)) showToast(apiError(error).message)
     } finally {
       setDownloadingId(null)
     }

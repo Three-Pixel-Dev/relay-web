@@ -9,7 +9,7 @@ import { useMemo, useState } from "react"
 import { useNavigate } from "react-router"
 
 import { ChipDot, Spin } from "@/components/common/spin"
-import { PlansPicker } from "@/components/common/plans-picker"
+import { openPlanPicker } from "@/lib/require-sub"
 import { ROUTES } from "@/constants/routes"
 import { openConnectModal } from "@/features/connections/components/connect-modal"
 import { OwnListForm } from "@/features/partners/components/own-list-form"
@@ -136,15 +136,7 @@ export function PartnersPage() {
   }
 
   function requireSub() {
-    openModal({
-      title: "Start your plan to find partners",
-      body: <PlansPicker onPicked={closeModal} />,
-      actions: (
-        <button type="button" className={protoBtn({ variant: "ghost" })} onClick={closeModal}>
-          Not now
-        </button>
-      ),
-    })
+    openPlanPicker(undefined, "Start your plan to find partners")
   }
 
   function ensureDraft(): OutreachTemplate {
@@ -205,7 +197,7 @@ export function PartnersPage() {
           : "No new creators for that search. Try another niche."
       )
     } catch (err) {
-      showToast(apiError(err).message)
+      if (!openPlanPicker(err)) showToast(apiError(err).message)
       setScoutDone(true)
     }
   }

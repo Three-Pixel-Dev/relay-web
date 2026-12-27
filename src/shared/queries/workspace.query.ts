@@ -31,7 +31,7 @@ export function useWorkspaceQuery() {
     if (liveSub.isLoading) return query.data
     const plan = fromApiPlan(liveSub.data?.plan)
     return { ...query.data, sub: plan }
-  }, [query.data, accessToken, liveSub.isLoading, liveSub.data?.plan])
+  }, [query.data, accessToken, liveSub.isLoading, liveSub.data])
 
   return {
     ...query,

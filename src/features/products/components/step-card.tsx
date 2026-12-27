@@ -22,6 +22,7 @@ import {
   useRemoveSourceMutation,
   useUpdateBrandMutation,
 } from "@/shared/queries/product.query"
+import { openPlanPicker } from "@/lib/require-sub"
 import { useUiStore } from "@/shared/stores/ui.store"
 import { useHandOverStore } from "@/shared/stores/hand-over.store"
 import { apiError } from "@/util/api-error"
@@ -464,6 +465,7 @@ const FILE_TYPE_LABELS: Record<string, string> = {
 function ReadyStepBody({ product, catalog }: { product: Product; catalog: RelayCatalog }) {
   const step = product.steps[6]
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
+  const showToast = useUiStore((state) => state.showToast)
   const files = product.files ?? []
   const palette = resolveBrandPalette(product.brand, catalog.palettes)
   const title = product.brand?.title || product.name || "Untitled product"
@@ -473,6 +475,8 @@ function ReadyStepBody({ product, catalog }: { product: Product; catalog: RelayC
     setDownloadingId(file.id)
     try {
       await downloadProductFile(product.id, file.id, `${file.fileType}-v${file.version}`)
+    } catch (error) {
+      if (!openPlanPicker(error)) showToast(apiError(error).message)
     } finally {
       setDownloadingId(null)
     }
