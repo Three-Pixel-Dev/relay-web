@@ -49,6 +49,7 @@ export function AffiliateCreatorsDialog({ productId }: AffiliateCreatorsDialogPr
     <div className="mt-3 text-[13px]">
       <input
         type="search"
+        data-autofocus
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder="Search name or email"
@@ -70,6 +71,7 @@ export function AffiliateCreatorsDialog({ productId }: AffiliateCreatorsDialogPr
           <span>Name</span>
           <span>Email</span>
           <span>Affiliate link</span>
+          <span className="text-right">Clicks</span>
           <span className="text-right">Sales</span>
         </div>
         <ul className="divide-y divide-border/70">

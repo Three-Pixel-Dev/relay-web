@@ -258,6 +258,13 @@ export async function getAffiliateCreators(id: string, query: string, before: nu
   return data
 }
 
+export async function findMoreAffiliateCreators(id: string) {
+  const { data } = await apiClient.post<AffiliateCreatorPage>(
+    `/products/${id}/distribute/affiliates/creators/find`
+  )
+  return data
+}
+
 export async function createAffiliateLink(id: string, creatorId: number) {
   const { data } = await apiClient.post<AffiliateCreator>(
     `/products/${id}/distribute/affiliates/creators/${creatorId}/link`

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { Spin } from "@/components/common/spin"
 import { AffiliateCreatorRow } from "@/features/products/components/affiliate-creator-row"
 import { AffiliateCreatorsDialog } from "@/features/products/components/affiliate-creators-dialog"
+import { FindCreatorsButton } from "@/features/products/components/find-creators-button"
 import { protoBtn } from "@/lib/proto"
 import { productKeys, useAffiliateCreatorsQuery } from "@/shared/queries/product.query"
 import { useUiStore } from "@/shared/stores/ui.store"
@@ -41,12 +41,19 @@ export function AffiliateCreators({ productId }: AffiliateCreatorsProps) {
       </p>
     )
   }
-  if (!first || (!first.items.length && !searching)) return null
+  if (!first) return null
+
+  const heading = first.total
+    ? `${first.total} creator${first.total === 1 ? "" : "s"} in your niche`
+    : searching
+      ? "Looking for creators"
+      : "No creators yet"
 
   function openAll() {
     openModal({
       title: "Affiliate creators",
       wide: true,
+      headerAction: <FindCreatorsButton productId={productId} />,
       body: <AffiliateCreatorsDialog productId={productId} />,
     })
   }
@@ -57,14 +64,8 @@ export function AffiliateCreators({ productId }: AffiliateCreatorsProps) {
       className="mt-2 rounded-lg border border-border/70 bg-background px-2.5 py-2 text-[12px]"
     >
       <div className="flex items-center justify-between gap-2">
-        <b className="text-foreground">
-          {first.total} creator{first.total === 1 ? "" : "s"} in your niche
-        </b>
-        {searching ? (
-          <span className="inline-flex items-center gap-1.5 text-muted-foreground" role="status">
-            <Spin /> Looking for more
-          </span>
-        ) : null}
+        <b className="text-foreground">{heading}</b>
+        <FindCreatorsButton productId={productId} />
       </div>
       <ul className="divide-y divide-border/70">
         {first.items.slice(0, SHOWN).map((creator) => (

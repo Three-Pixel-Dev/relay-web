@@ -38,7 +38,8 @@ export function AppModal() {
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const root = dialogRef.current
     const focusable = () => (root ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)] : [])
-    focusable()[0]?.focus()
+    const preferred = root?.querySelector<HTMLElement>("[data-autofocus]")
+    ;(preferred ?? focusable()[0])?.focus()
 
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -87,6 +88,7 @@ export function AppModal() {
             <DrawerTitle className="min-w-0 flex-1 text-lg font-semibold text-pretty">
               {spec?.title ?? ""}
             </DrawerTitle>
+            {spec?.headerAction}
             <button
               type="button"
               onClick={dismiss}
@@ -128,10 +130,13 @@ export function AppModal() {
         aria-labelledby="app-modal-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 id="app-modal-title" className="mb-2 flex items-center gap-3 text-xl">
-          <RelayGuyMark size={44} />
-          <span>{modal.title}</span>
-        </h2>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <h2 id="app-modal-title" className="flex min-w-0 items-center gap-3 text-xl">
+            <RelayGuyMark size={44} />
+            <span>{modal.title}</span>
+          </h2>
+          {modal.headerAction}
+        </div>
         {modal.body}
         {modal.actions ? (
           <div className="mt-[22px] flex flex-wrap justify-end gap-2.5">{modal.actions}</div>

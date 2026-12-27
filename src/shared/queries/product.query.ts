@@ -15,6 +15,7 @@ import {
   createAffiliateLink,
   createProduct,
   deleteProduct,
+  findMoreAffiliateCreators,
   generateListingDraft,
   generatePromotePins,
   getAffiliateCreators,
@@ -552,6 +553,18 @@ export function useAffiliateCreatorsQuery(id: string, query = "") {
     getNextPageParam: (page) => page.next,
     placeholderData: keepPreviousData,
     refetchInterval: ({ state }) => (state.data?.pages[0]?.searching ? 5000 : false),
+  })
+}
+
+/** Starts a search for more creators. Stays pending until the list knows about it, so it cannot start twice. */
+export function useFindMoreAffiliateCreatorsMutation(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => findMoreAffiliateCreators(id),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) })
+      return queryClient.invalidateQueries({ queryKey: productKeys.affiliateCreators(id) })
+    },
   })
 }
 

@@ -6,6 +6,8 @@ export interface ModalSpec {
   title: string
   body: ReactNode
   actions?: ReactNode
+  /** Shown beside the title. */
+  headerAction?: ReactNode
   wide?: boolean
   onClose?: () => void
 }

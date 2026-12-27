@@ -329,6 +329,8 @@ export interface AffiliateCreator {
   /** no_account: Whop has no account for this email, so it could not pay them. */
   linkStatus: "not_asked" | "ready" | "no_account"
   link: string | null
+  /** Times the link was opened. */
+  clicks: number
   sales: number
 }
 
@@ -340,6 +342,8 @@ export interface AffiliateCreatorPage {
   next: number | null
   /** True while RelayGuy is still looking for creators. */
   searching: boolean
+  /** True when the list has all the creators Find more may add. */
+  full: boolean
 }
 
 /** What approving one channel this week would start. */
