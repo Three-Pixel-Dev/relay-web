@@ -103,15 +103,17 @@ export function useProductQuery(id: string | undefined, pollFastGaps = false) {
     refetchInterval: (query) => {
       if (!pollFastGaps) return false
       const product = query.state.data as Product | undefined
-      if (!product || product.mode !== "fast" || product.stage !== "build") return false
+      if (!product || product.stage !== "build") return false
       const status = product.steps[product.cur]?.status
       // Running steps are driven by SSE, but a dropped stream or a
       // running -> running step change would otherwise leave the page stale.
       // Poll as a safety net; the 60 s cutoff below is only for review/todo.
+      // This applies to guided mode too, not just fast mode.
       if (status === "running") {
         lastProductChange.set(product.id, { updated: product.updated, status, at: Date.now() })
         return 10000
       }
+      if (product.mode !== "fast") return false
       if (status !== "todo" && status !== "review") return false
       if (product.cur > 3 && !(product.cur <= 6 && status === "todo")) return false
       const seen = lastProductChange.get(product.id)

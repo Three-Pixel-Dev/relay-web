@@ -17,11 +17,30 @@ export function subscribeProductEvents(
   id: string,
   handlers: ProductEventsHandlers
 ): () => void {
-  const controller = new AbortController()
-  const base = (env.apiBaseUrl || "/api").replace(/\/$/, "")
-  const token = localStorage.getItem("relay-access-token")
+  let closed = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let currentController: AbortController | undefined
+  let delayIndex = 0
+  const delays = [2000, 4000, 8000, 15000]
 
-  void (async () => {
+  const scheduleReconnect = () => {
+    if (closed) return
+    const delay = delays[Math.min(delayIndex, delays.length - 1)]
+    delayIndex += 1
+    timer = setTimeout(() => {
+      timer = undefined
+      void connect()
+    }, delay)
+  }
+
+  const connect = async () => {
+    if (closed) return
+    const controller = new AbortController()
+    currentController = controller
+    const base = (env.apiBaseUrl || "/api").replace(/\/$/, "")
+    const token = localStorage.getItem("relay-access-token")
+    let terminal = false
+
     try {
       const response = await fetch(`${base}/products/${encodeURIComponent(id)}/events`, {
         method: "GET",
@@ -32,10 +51,15 @@ export function subscribeProductEvents(
         signal: controller.signal,
       })
 
-      if (!response.ok || !response.body) {
+      if (response.status === 401 || response.status === 403 || response.status === 404) {
         handlers.onError?.({
           message: `SSE stream failed with status ${response.status}`,
         })
+        return
+      }
+
+      if (!response.ok || !response.body) {
+        scheduleReconnect()
         return
       }
 
@@ -43,7 +67,7 @@ export function subscribeProductEvents(
       const decoder = new TextDecoder()
       let buffer = ""
 
-      while (!controller.signal.aborted) {
+      while (!closed && !controller.signal.aborted) {
         const { value, done } = await reader.read()
         if (done) break
 
@@ -55,26 +79,43 @@ export function subscribeProductEvents(
           buffer = buffer.slice(boundary + 2)
           boundary = buffer.indexOf("\n\n")
 
-          const shouldClose = dispatchFrame(rawFrame, handlers)
-          if (shouldClose) {
-            controller.abort()
-            return
+          // A frame arrived, so the next drop starts the backoff from 2 s again.
+          delayIndex = 0
+          if (dispatchFrame(rawFrame, handlers)) {
+            terminal = true
+            break
           }
         }
+        if (terminal) break
       }
-    } catch (error) {
-      if (controller.signal.aborted) {
-        return
+      if (!closed && !terminal) {
+        scheduleReconnect()
       }
-      handlers.onError?.({
-        message: error instanceof Error ? error.message : "SSE connection error",
-      })
+    } catch {
+      if (closed || controller.signal.aborted) return
+      scheduleReconnect()
+    } finally {
+      controller.abort()
+      if (currentController === controller) {
+        currentController = undefined
+      }
     }
-  })()
+  }
+
+  void connect()
 
   return () => {
-    controller.abort()
+    closed = true
+    if (timer !== undefined) {
+      clearTimeout(timer)
+      timer = undefined
+    }
+    currentController?.abort()
   }
+}
+
+function isStillRunning(product: Product): boolean {
+  return product.stage === "build" && product.steps[product.cur]?.status === "running"
 }
 
 function dispatchFrame(rawFrame: string, handlers: ProductEventsHandlers): boolean {
@@ -98,7 +139,7 @@ function dispatchFrame(rawFrame: string, handlers: ProductEventsHandlers): boole
     const parsed = JSON.parse(rawData)
     if (eventName === "snapshot") {
       handlers.onSnapshot?.(parsed as Product)
-      return false
+      return !isStillRunning(parsed as Product)
     }
     if (eventName === "progress") {
       handlers.onProgress?.(parsed as ProductProgressEvent)
@@ -107,9 +148,7 @@ function dispatchFrame(rawFrame: string, handlers: ProductEventsHandlers): boole
     if (eventName === "product") {
       const next = parsed as Product
       handlers.onProduct?.(next)
-      const stillRunning =
-        next.stage === "build" && next.steps[next.cur]?.status === "running"
-      return !stillRunning
+      return !isStillRunning(next)
     }
     if (eventName === "error") {
       handlers.onError?.(parsed as { message: string })
