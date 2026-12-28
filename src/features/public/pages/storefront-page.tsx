@@ -36,7 +36,7 @@ export function StorefrontPage() {
       return (
         <PublicNotice
           title="The products did not load"
-          text="Something went wrong while loading this week. Try again in a moment."
+          text="Something went wrong while loading the shelf. Try again in a moment."
         >
           <button
             type="button"
@@ -52,8 +52,8 @@ export function StorefrontPage() {
     if (!data.items.length) {
       return (
         <PublicNotice
-          title="Nothing is featured yet this week"
-          text="The shelf starts empty every Monday. Leave your email and new products come to you."
+          title="Nothing is on the shelf yet"
+          text="Leave your email and new products come to you."
         >
           <button type="button" className={protoBtn()} onClick={goToEmail}>
             Get the weekly email
@@ -83,7 +83,7 @@ export function StorefrontPage() {
         <section className="mx-auto max-w-[1120px] px-4 pt-12 pb-16 sm:px-5 sm:pt-16 sm:pb-24">
           <div className="mb-8 grid items-end gap-4 sm:mb-12 lg:grid-cols-[1fr_auto] lg:gap-12">
             <h1 className="text-4xl tracking-[-0.035em] sm:text-6xl">
-              New this week
+              This week on RelayGuy
             </h1>
             <div className="max-w-[40ch] text-base text-muted-foreground">
               {week ? (
@@ -104,7 +104,7 @@ export function StorefrontPage() {
                 root={scrollRef}
                 lines={[
                   "Each one started with something a person knew.",
-                  "The shelf starts fresh every Monday.",
+                  "Find one you can use this week.",
                 ]}
               />
             </div>
