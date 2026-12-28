@@ -314,8 +314,11 @@ export function BuildActionBar({ product, catalog }: BuildActionBarProps) {
       })
     }
     return (
-      <div className={actionBarClass}>
-        <span className={hintClass}>
+      <div className={cn(actionBarClass, isFastGate && "flex-wrap")}>
+        <span
+          className={cn(hintClass, isFastGate && "line-clamp-2 sm:w-full sm:flex-none")}
+          title={isFastGate && product.pocket && typeName ? product.pocket.h : undefined}
+        >
           {isFastGate && product.pocket && typeName
             ? `Fast picked ${product.pocket.h} as a ${typeName}. Approve the voice to write the rest.`
             : "Approve the voice to write the rest."}
