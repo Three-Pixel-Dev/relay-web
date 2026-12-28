@@ -1,4 +1,4 @@
-import { BookOpen, Plug, Sparkles, Users } from "lucide-react"
+import { BookOpen, Compass, ExternalLink, Plug, Sparkles, Users } from "lucide-react"
 import { NavLink, useLocation } from "react-router"
 
 import { BrandLogo, RelayGuyMark } from "@/components/common/relayguy-mark"
@@ -22,11 +22,13 @@ export function Sidebar() {
     icon: typeof Sparkles
     end: boolean
     count?: number
+    newTab?: boolean
   }[] = [
     { to: ROUTES.start, label: "Start", icon: Sparkles, end: true },
     { to: ROUTES.products, label: "My products", icon: BookOpen, end: false, count: products.length },
     { to: ROUTES.partners, label: "Partners", icon: Users, end: true, count: partnerCount || undefined },
     { to: ROUTES.connections, label: "Connections", icon: Plug, end: true },
+    { to: ROUTES.discover, label: "Discover", icon: Compass, end: true, newTab: true },
   ]
 
   return (
@@ -44,14 +46,16 @@ export function Sidebar() {
         <BrandLogo size={42} />
       </NavLink>
       <nav className="flex flex-col gap-0.5 max-md:w-full max-md:flex-row max-md:gap-0.5" aria-label="Main">
-        {items.map(({ to, label, icon: Icon, end, count }) => (
+        {items.map(({ to, label, icon: Icon, end, count, newTab }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
+            target={newTab ? "_blank" : undefined}
+            aria-label={newTab ? `${label} (opens in a new tab)` : undefined}
             className={({ isActive }) =>
               cn(
-                "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-md:min-w-16 max-md:flex-1 max-md:flex-col max-md:gap-1 max-md:px-1.5 max-md:py-2 max-md:text-[11px]",
+                "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-md:min-w-12 max-md:flex-auto max-md:flex-col max-md:gap-1 max-md:px-1 max-md:py-2 max-md:text-[11px] max-md:whitespace-nowrap",
                 isActive && "bg-card text-foreground"
               )
             }
@@ -63,6 +67,7 @@ export function Sidebar() {
                 {count}
               </span>
             ) : null}
+            {newTab ? <ExternalLink className="ml-auto size-3.5 shrink-0 max-md:hidden" aria-hidden /> : null}
           </NavLink>
         ))}
       </nav>

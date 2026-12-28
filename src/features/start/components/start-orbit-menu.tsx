@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { BookOpen, ChevronLeft, Plug, Sparkles, Users } from "lucide-react"
+import { BookOpen, ChevronLeft, Compass, Plug, Sparkles, Users } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { NavLink } from "react-router"
 
@@ -7,10 +7,11 @@ import { ROUTES } from "@/constants/routes"
 import { cn } from "@/lib/utils"
 
 const NAV = [
-  { to: ROUTES.start, label: "Start", icon: Sparkles, end: true, angle: 114 },
-  { to: ROUTES.products, label: "My products", icon: BookOpen, end: false, angle: 158 },
-  { to: ROUTES.partners, label: "Partners", icon: Users, end: true, angle: 202 },
-  { to: ROUTES.connections, label: "Connections", icon: Plug, end: true, angle: 246 },
+  { to: ROUTES.start, label: "Start", icon: Sparkles, end: true, newTab: false, angle: 108 },
+  { to: ROUTES.products, label: "My products", icon: BookOpen, end: false, newTab: false, angle: 144 },
+  { to: ROUTES.partners, label: "Partners", icon: Users, end: true, newTab: false, angle: 180 },
+  { to: ROUTES.connections, label: "Connections", icon: Plug, end: true, newTab: false, angle: 216 },
+  { to: ROUTES.discover, label: "Discover", icon: Compass, end: true, newTab: true, angle: 252 },
 ] as const
 
 const WIDTH = 124
@@ -70,8 +71,9 @@ export function StartOrbitMenu() {
                   <NavLink
                     to={item.to}
                     end={item.end}
+                    target={item.newTab ? "_blank" : undefined}
                     title={item.label}
-                    aria-label={item.label}
+                    aria-label={item.newTab ? `${item.label} (opens in a new tab)` : item.label}
                     onClick={() => setOpen(false)}
                     className={({ isActive }) =>
                       cn(
