@@ -51,6 +51,7 @@ export function StartPage() {
     mode === "fast"
   )
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const lastPickedIdeaRef = useRef<string | null>(null)
   const didPromptOnboard = useRef(false)
   const fastConfirmingRef = useRef(false)
 
@@ -123,6 +124,17 @@ export function StartPage() {
     // Re-open when the pending start or its estimate changes; openModal replaces, never stacks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fastConfirm, fastEstimateText])
+
+  function pickIdea(title: string) {
+    setInput(title)
+    if (!name.trim() || name.trim() === lastPickedIdeaRef.current) {
+      setName(title)
+    }
+    lastPickedIdeaRef.current = title
+    setShowTrend(false)
+    nameInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+    showToast("Idea added. Add sources if you have any, then press Start.")
+  }
 
   function start(
     text: string,
@@ -231,7 +243,7 @@ export function StartPage() {
             type="button"
             className="rounded-xl border border-border bg-muted px-3.5 py-3 text-left hover:border-primary"
             key={idea.title}
-            onClick={() => start(idea.title, { name: name.trim() || idea.title })}
+            onClick={() => pickIdea(idea.title)}
           >
             <b className="block text-[13.5px]">{idea.title}</b>
             <small className="text-xs text-muted-foreground">{idea.stats}</small>
