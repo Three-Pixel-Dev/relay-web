@@ -4,7 +4,6 @@ import type {
   ProductType,
   RelayCatalog,
   ServiceCatalogItem,
-  TrendingIdea,
 } from "@/shared/types/relay"
 
 export const SERVICE_CATALOG: ServiceCatalogItem[] = [
@@ -235,8 +234,6 @@ export const SERVICE_KEY_HELP: Record<string, ServiceKeyHelp> = {
   },
 }
 
-export const TRENDING: TrendingIdea[] = []
-
 // Note: `pages` and `price` are deprecated for TypeCard UI (TypeCard reads live `typePriceSuggestions` only).
 // `sections` is actively used for Structure generation.
 export const PRODUCT_TYPES: ProductType[] = [
@@ -408,7 +405,6 @@ export const PLATFORMS = ["whop", "etsy", "gumroad", "payhip", "kdp"]
 export function getCatalog(): RelayCatalog {
   return {
     services: SERVICE_CATALOG,
-    trending: TRENDING,
     types: PRODUCT_TYPES,
     channels: CHANNELS,
     palettes: PALETTES,

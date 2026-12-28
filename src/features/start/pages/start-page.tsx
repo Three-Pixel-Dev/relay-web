@@ -5,15 +5,15 @@ import { useNavigate } from "react-router"
 import { PlansPicker } from "@/components/common/plans-picker"
 import { RelayGuyMark } from "@/components/common/relayguy-mark"
 import { SourceChips } from "@/components/common/source-chips"
-import { ChipDot } from "@/components/common/spin"
+import { ChipDot, Spin } from "@/components/common/spin"
 import { ROUTES } from "@/constants/routes"
 import { useOwnershipConfirm } from "@/features/products/hooks/use-ownership-confirm"
 import { openSourceDialog } from "@/features/start/components/source-dialog"
 import { StartOrbitMenu } from "@/features/start/components/start-orbit-menu"
 import { fieldClass, labelClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
-import { useCatalogQuery } from "@/shared/queries/catalog.query"
 import { useCreateProductMutation, useFastEstimateQuery } from "@/shared/queries/product.query"
+import { useTrendingIdeasQuery } from "@/shared/queries/trending.query"
 import {
   useMarkOnboardedMutation,
   useWorkspaceQuery,
@@ -21,14 +21,13 @@ import {
 import { openPlanPicker } from "@/lib/require-sub"
 import { useUiStore } from "@/shared/stores/ui.store"
 import { apiError } from "@/util/api-error"
-import { money } from "@/util/format"
+import { formatDate, money } from "@/util/format"
 import { isValidSourceLink, linkKind, linkName, sourceChipLabel, uid } from "@/util/source"
 
 import type { BuildMode, SourceItem } from "@/shared/types/relay"
 
 export function StartPage() {
   const navigate = useNavigate()
-  const { data: catalog } = useCatalogQuery()
   const { data: workspace } = useWorkspaceQuery()
   const createProduct = useCreateProductMutation()
   const markOnboarded = useMarkOnboardedMutation()
@@ -41,6 +40,7 @@ export function StartPage() {
   const [input, setInput] = useState("")
   const [sources, setSources] = useState<SourceItem[]>([])
   const [showTrend, setShowTrend] = useState(false)
+  const trending = useTrendingIdeasQuery(showTrend)
   const [fastConfirm, setFastConfirm] = useState<{
     text: string
     name: string
@@ -210,10 +210,23 @@ export function StartPage() {
     start(input.trim())
   }
 
-  const trendingPanel = showTrend ? (
-    catalog?.trending.length ? (
+  const trendingPanel = !showTrend ? null : trending.isPending ? (
+    <p className="mt-3.5 flex items-center gap-2 text-[13px] text-muted-foreground">
+      <Spin />
+      Loading ideas…
+    </p>
+  ) : trending.isError ? (
+    <p className="mt-3.5 text-[13px] text-muted-foreground">
+      Trending ideas could not load. Try again in a moment.
+    </p>
+  ) : !trending.data?.ideas.length ? (
+    <p className="mt-3.5 text-[13px] text-muted-foreground">
+      New ideas are being prepared. Check back a bit later.
+    </p>
+  ) : (
+    <>
       <div className="mt-3.5 grid grid-cols-3 gap-2.5 text-left max-md:grid-cols-1">
-        {catalog.trending.map((idea) => (
+        {trending.data.ideas.map((idea) => (
           <button
             type="button"
             className="rounded-xl border border-border bg-muted px-3.5 py-3 text-left hover:border-primary"
@@ -225,10 +238,14 @@ export function StartPage() {
           </button>
         ))}
       </div>
-    ) : (
-      <p className="mt-3.5 text-[13px] text-muted-foreground">No trending ideas yet.</p>
-    )
-  ) : null
+      {trending.data.updatedAt ? (
+        <p className="mt-2.5 text-xs text-muted-foreground">
+          Checked on {formatDate(trending.data.updatedAt)}. Numbers from YouTube (last 30 days), Etsy
+          and Google Trends.
+        </p>
+      ) : null}
+    </>
+  )
 
   return (
     <section className="start-page relative mx-auto mt-4 max-w-[760px] text-center max-md:mt-1 max-md:pb-[11rem]">

@@ -29,11 +29,6 @@ export interface ServiceCatalogItem {
   price: string
 }
 
-export interface TrendingIdea {
-  title: string
-  stats: string
-}
-
 export interface ProductType {
   id: string
   name: string
@@ -87,7 +82,6 @@ export interface Palette {
 
 export interface RelayCatalog {
   services: ServiceCatalogItem[]
-  trending: TrendingIdea[]
   types: ProductType[]
   channels: ChannelCatalogItem[]
   palettes: Palette[]
