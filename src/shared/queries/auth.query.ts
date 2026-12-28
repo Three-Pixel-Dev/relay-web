@@ -40,8 +40,9 @@ export function useSignupMutation() {
   return useMutation({
     mutationFn: authService.signup,
     onSuccess: (tokens) => {
+      // Nothing from the previous session may survive.
+      queryClient.removeQueries()
       persistAuthTokens(tokens.accessToken, tokens.refreshToken)
-      void queryClient.invalidateQueries({ queryKey: authKeys.me })
     },
   })
 }
@@ -51,8 +52,9 @@ export function useLoginMutation() {
   return useMutation({
     mutationFn: authService.login,
     onSuccess: (tokens) => {
+      // Nothing from the previous session may survive.
+      queryClient.removeQueries()
       persistAuthTokens(tokens.accessToken, tokens.refreshToken)
-      void queryClient.invalidateQueries({ queryKey: authKeys.me })
     },
   })
 }
@@ -62,8 +64,9 @@ export function useGoogleLoginMutation() {
   return useMutation({
     mutationFn: (idToken: string) => authService.loginWithGoogle(idToken),
     onSuccess: (tokens) => {
+      // Nothing from the previous session may survive.
+      queryClient.removeQueries()
       persistAuthTokens(tokens.accessToken, tokens.refreshToken)
-      void queryClient.invalidateQueries({ queryKey: authKeys.me })
     },
   })
 }

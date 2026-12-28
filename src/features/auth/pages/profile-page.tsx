@@ -1,13 +1,16 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
+import { useNavigate } from "react-router"
 import { z } from "zod"
 
 import { Spin } from "@/components/common/spin"
 import { UserAvatar } from "@/components/common/user-avatar"
+import { ROUTES } from "@/constants/routes"
 import { cardClass, fieldClass, noteClass, protoBtn, protoChip } from "@/lib/proto"
 import { cn } from "@/lib/utils"
 import {
+  useLogoutMutation,
   useMeQuery,
   useSetPasswordMutation,
   useUpdateProfileMutation,
@@ -34,9 +37,11 @@ type ProfileValues = z.infer<typeof profileSchema>
 type PasswordValues = z.infer<typeof passwordSchema>
 
 export function ProfilePage() {
+  const navigate = useNavigate()
   const { data: me, isLoading } = useMeQuery()
   const updateProfile = useUpdateProfileMutation()
   const setPassword = useSetPasswordMutation()
+  const logout = useLogoutMutation()
   const showToast = useUiStore((s) => s.showToast)
 
   const profileForm = useForm<ProfileValues>({
@@ -142,6 +147,18 @@ export function ProfilePage() {
             Save profile
           </button>
         </form>
+        <button
+          type="button"
+          className={cn(protoBtn({ variant: "ghost" }), "mt-3 w-full border-border-strong md:hidden")}
+          disabled={logout.isPending}
+          onClick={() =>
+            logout.mutate(undefined, {
+              onSuccess: () => void navigate(ROUTES.login),
+            })
+          }
+        >
+          Sign out
+        </button>
       </section>
 
       <section className={cardClass}>
