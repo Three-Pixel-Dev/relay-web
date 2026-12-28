@@ -852,10 +852,20 @@ function PromoPostChipRow({
   ) : null
 
   if (post.status === "posted") {
+    const isPrivate = post.platform === "tiktok" && post.privacy === "SELF_ONLY"
+    const linkComingSoon =
+      post.platform === "tiktok" && Boolean(post.privacy) && post.privacy !== "SELF_ONLY" && !post.url
     return (
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className={cn(protoChip({ variant: "mint" }), "px-2 py-0.5 text-[11px]")}>
-          {label} · Posted
+        <span
+          className={cn(protoChip({ variant: "mint" }), "px-2 py-0.5 text-[11px]")}
+          title={
+            isPrivate
+              ? "Only the connected TikTok account can see this. In TikTok, open Profile, then the lock tab."
+              : undefined
+          }
+        >
+          {label} · Posted{isPrivate ? " (private)" : ""}
         </span>
         {post.url ? (
           <a
@@ -867,6 +877,14 @@ function PromoPostChipRow({
             View
             <ExternalLink className="size-2.5" />
           </a>
+        ) : null}
+        {linkComingSoon ? (
+          <span
+            className="text-[11px] text-muted-foreground"
+            title="TikTok shares the link after it has checked the video. This can take a few hours."
+          >
+            Link coming soon
+          </span>
         ) : null}
       </div>
     )
@@ -1115,8 +1133,8 @@ function ScheduleShortsDialog({
       </div>
 
       <p className="text-[12px] leading-relaxed text-muted-foreground">
-        TikTok posts are private (only you) until RelayGuy's TikTok app is approved; YouTube may
-        also keep uploads private until Google's review.
+        Shorts post publicly on TikTok when your account allows it, otherwise as private. YouTube
+        may keep uploads private until Google's review.
       </p>
 
       {error ? (

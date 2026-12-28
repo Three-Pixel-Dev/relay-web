@@ -385,6 +385,7 @@ export interface PromoPost {
   status: PromoPostStatus
   url: string | null
   error: string | null
+  privacy?: string | null
 }
 
 export interface PromoReach {
