@@ -1241,7 +1241,7 @@ function EditPromoVideoDialog({
           }}
         />
         <p className="mt-1.5 text-[12px] text-muted-foreground">
-          We add your Whop link and hashtags automatically.
+          We add hashtags, plus your Whop link on YouTube or &quot;Link in bio&quot; on TikTok.
         </p>
       </div>
 
