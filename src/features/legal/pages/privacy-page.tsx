@@ -4,7 +4,7 @@ import { LegalDocShell, LegalSection } from "@/features/legal/components/legal-d
 import { ROUTES } from "@/constants/routes"
 import { linkClass } from "@/lib/proto"
 
-const LAST_UPDATED = "14 December 2026"
+const LAST_UPDATED = "29 December 2026"
 
 export function PrivacyPage() {
   return (
@@ -89,7 +89,7 @@ export function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Gmail and Google user data">
+      <LegalSection title="Gmail data">
         <p>
           If you connect Gmail, RelayGuy asks Google for permission to see your email address, send
           email, and read email. We use this only to run your Partners outreach:
@@ -123,6 +123,68 @@ export function PrivacyPage() {
             support@relayguy.com
           </a>
           .
+        </p>
+      </LegalSection>
+
+      <LegalSection title="YouTube data">
+        <p>
+          If you connect YouTube, RelayGuy asks Google for permission to manage your YouTube videos
+          and see your email address. We use this only to upload the promo videos you schedule on
+          Promote:
+        </p>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5">
+          <li>
+            <strong className="font-semibold text-foreground">Uploading:</strong> at the times you
+            choose, we send each scheduled video, its title and its description to your own YouTube
+            channel. Nothing is uploaded until you press Schedule, and you can cancel the videos
+            that have not been posted yet.
+          </li>
+          <li>
+            <strong className="font-semibold text-foreground">Reading:</strong> we do not use this
+            permission to read, edit or delete your existing videos, comments, subscribers or other
+            channel data.
+          </li>
+          <li>
+            <strong className="font-semibold text-foreground">Storing:</strong> we keep your access
+            tokens (encrypted) and, for each video we post, its YouTube video ID, the time it was
+            posted and whether the upload worked.
+          </li>
+        </ul>
+        <p className="mt-3">
+          You can disconnect YouTube in Connections, which deletes the access tokens we hold. You
+          can also remove RelayGuy’s access at{" "}
+          <a className={linkClass} href="https://myaccount.google.com/permissions">
+            myaccount.google.com/permissions
+          </a>
+          . Videos already posted stay on your channel until you delete them on YouTube. Posting
+          records stay until you ask us to delete them at{" "}
+          <a className={linkClass} href="mailto:support@relayguy.com">
+            support@relayguy.com
+          </a>
+          .
+        </p>
+        <p className="mt-3">
+          RelayGuy also uses public YouTube information, such as video titles and channel names, for
+          sources you add, creator search and trending ideas. This does not use your connected
+          YouTube account.
+        </p>
+        <p className="mt-3">
+          RelayGuy uses YouTube API Services. By connecting YouTube you also agree to the{" "}
+          <a className={linkClass} href="https://www.youtube.com/t/terms">
+            YouTube Terms of Service
+          </a>
+          , and Google handles your data under the{" "}
+          <a className={linkClass} href="https://policies.google.com/privacy">
+            Google Privacy Policy
+          </a>
+          .
+        </p>
+      </LegalSection>
+
+      <LegalSection title="How we protect and share Google user data">
+        <p>
+          This applies to the Google Sign-In, Gmail and YouTube data described above. Data travels
+          over HTTPS, and access tokens are stored encrypted with AES-GCM.
         </p>
         <p className="mt-3">
           RelayGuy’s use and transfer to any other app of information received from Google APIs will
